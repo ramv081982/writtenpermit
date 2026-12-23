@@ -1,0 +1,517 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import type { Locale, PermitQuestion } from '../types/permit';
+import { CATEGORY_LABELS } from '../lib/i18n';
+import { evaluateSimulation, shuffleItems } from '../lib/simulatorEngine';
+
+interface PermitSimulatorProps {
+  readonly stateSlug: string;
+  readonly stateName: string;
+  readonly locale: Locale;
+  readonly passingScorePercent: number;
+  readonly officialQuestionCount: number;
+  readonly contactEmail: string;
+  readonly donationHref: string;
+  readonly questions: readonly PermitQuestion[];
+}
+
+interface SavedScore {
+  readonly dateIso: string;
+  readonly mode: 'study' | 'exam';
+  readonly scorePercent: number;
+  readonly correctCount: number;
+  readonly totalQuestions: number;
+  readonly passed: boolean;
+}
+
+const LETTERS = ['A', 'B', 'C', 'D'] as const;
+
+export default function PermitSimulator({
+  stateSlug,
+  stateName,
+  locale,
+  passingScorePercent,
+  officialQuestionCount,
+  contactEmail,
+  donationHref,
+  questions,
+}: PermitSimulatorProps) {
+  const isEs = locale === 'es';
+  const storageKey = `permitcommons_scores_${stateSlug}`;
+
+  const categories = useMemo(() => {
+    return Array.from(new Set(questions.map((q) => q.category)));
+  }, [questions]);
+
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [mode, setMode] = useState<'study' | 'exam'>('study');
+  const [activeQuestions, setActiveQuestions] = useState<readonly PermitQuestion[]>(questions);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [showReview, setShowReview] = useState(false);
+  const [history, setHistory] = useState<readonly SavedScore[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as SavedScore[];
+        if (Array.isArray(parsed)) setHistory(parsed.slice(0, 5));
+      }
+    } catch {
+      // Ignore browser storage errors
+    }
+  }, [storageKey]);
+
+  const currentQuestion = activeQuestions[currentIndex];
+  const evaluation = useMemo(
+    () => evaluateSimulation(activeQuestions, answers, passingScorePercent),
+    [activeQuestions, answers, passingScorePercent]
+  );
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') {
+        setCurrentIndex((i) => Math.min(activeQuestions.length - 1, i + 1));
+      } else if (e.key === 'ArrowLeft') {
+        setCurrentIndex((i) => Math.max(0, i - 1));
+      } else if (!submitted && ['1', '2', '3', '4'].includes(e.key) && currentQuestion) {
+        const idx = Number(e.key) - 1;
+        if (!(mode === 'study' && typeof answers[currentQuestion.id] === 'number')) {
+          setAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx }));
+        }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeQuestions.length, answers, currentQuestion, mode, submitted]);
+
+  function startSession(
+    nextCategory: string,
+    nextMode: 'study' | 'exam',
+    options?: { shuffle?: boolean; subset?: readonly PermitQuestion[] }
+  ) {
+    const basePool =
+      options?.subset ??
+      (nextCategory === 'all' ? questions : questions.filter((q) => q.category === nextCategory));
+    const finalPool = options?.shuffle ? shuffleItems(basePool) : basePool;
+
+    setSelectedCategory(nextCategory);
+    setMode(nextMode);
+    setActiveQuestions(finalPool);
+    setCurrentIndex(0);
+    setAnswers({});
+    setFlagged({});
+    setSubmitted(false);
+    setShowReview(false);
+  }
+
+  function selectOption(optionIdx: number) {
+    if (!currentQuestion || submitted) return;
+    if (mode === 'study' && typeof answers[currentQuestion.id] === 'number') return;
+    setAnswers((prev) => ({ ...prev, [currentQuestion.id]: optionIdx }));
+  }
+
+  function toggleFlag() {
+    if (!currentQuestion) return;
+    setFlagged((prev) => ({ ...prev, [currentQuestion.id]: !prev[currentQuestion.id] }));
+  }
+
+  function finishExam() {
+    const finalEval = evaluateSimulation(activeQuestions, answers, passingScorePercent);
+    setSubmitted(true);
+    const entry: SavedScore = {
+      dateIso: new Date().toISOString(),
+      mode,
+      scorePercent: finalEval.scorePercent,
+      correctCount: finalEval.correctCount,
+      totalQuestions: finalEval.totalQuestions,
+      passed: finalEval.passed,
+    };
+    const next = [entry, ...history].slice(0, 5);
+    setHistory(next);
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      // Ignore storage access errors
+    }
+    window.requestAnimationFrame(() => {
+      document.getElementById('simulator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  function practiceMissed() {
+    const missedSet = new Set(evaluation.missedIds);
+    const missed = activeQuestions.filter((q) => missedSet.has(q.id));
+    if (missed.length > 0) {
+      startSession(selectedCategory, 'study', { subset: missed });
+    }
+  }
+
+  function buildReportUrl(q: PermitQuestion): string {
+    const subject = isEs
+      ? `[PermitCommons] Reporte de regla (${stateName} / ${q.id})`
+      : `[PermitCommons] Rule report (${stateName} / ${q.id})`;
+    const body = isEs
+      ? `Estado: ${stateName}\nID pregunta: ${q.id}\nSección citada: ${q.manualSection.es} (${q.manualYear})\nQué debería corregirse:\n`
+      : `State: ${stateName}\nQuestion ID: ${q.id}\nCited section: ${q.manualSection.en} (${q.manualYear})\nWhat should be updated:\n`;
+    return `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  const picked = currentQuestion ? answers[currentQuestion.id] : undefined;
+  const showExplanation =
+    Boolean(currentQuestion) && (submitted || (mode === 'study' && typeof picked === 'number'));
+
+  return (
+    <div id="simulator" aria-label={isEs ? `Simulador de ${stateName}` : `${stateName} practice simulator`}>
+      <div className="panel sim-toolbar">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-end' }}>
+          <div style={{ minWidth: '190px' }}>
+            <label htmlFor="sim-category" className="field-label" style={{ fontSize: '0.78rem', marginBottom: '4px' }}>
+              {isEs ? 'Filtrar tema' : 'Topic filter'}
+            </label>
+            <select
+              id="sim-category"
+              className="field-select"
+              style={{ padding: '7px 10px', fontSize: '0.88rem' }}
+              value={selectedCategory}
+              onChange={(e) => startSession(e.target.value, mode)}
+            >
+              <option value="all">
+                {isEs ? `Todos los temas (${questions.length})` : `All topics (${questions.length})`}
+              </option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {CATEGORY_LABELS[cat][locale]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <span className="field-label" style={{ fontSize: '0.78rem', marginBottom: '4px' }}>
+              {isEs ? 'Modo de práctica' : 'Session mode'}
+            </span>
+            <div role="group" aria-label={isEs ? 'Modo de sesión' : 'Session mode'} style={{ display: 'flex', gap: '6px' }}>
+              <button
+                type="button"
+                className={mode === 'study' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm'}
+                onClick={() => startSession(selectedCategory, 'study')}
+              >
+                {isEs ? 'Estudio (con cita)' : 'Study (instant cite)'}
+              </button>
+              <button
+                type="button"
+                className={mode === 'exam' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm'}
+                onClick={() => startSession(selectedCategory, 'exam', { shuffle: true })}
+              >
+                {isEs ? 'Modo examen' : 'Exam mode'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>
+            {isEs ? 'Respondidas' : 'Answered'}: {evaluation.answeredCount}/{activeQuestions.length}
+          </span>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => startSession(selectedCategory, mode, { shuffle: true })}
+          >
+            {isEs ? 'Mezclar y reiniciar' : 'Shuffle & restart'}
+          </button>
+        </div>
+      </div>
+
+      {submitted && (
+        <div
+          className="panel"
+          style={{
+            marginBottom: '20px',
+            background: evaluation.passed ? 'var(--correct-bg)' : 'var(--wrong-bg)',
+            borderColor: evaluation.passed ? 'var(--correct-border)' : 'var(--wrong-border)',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '16px', alignItems: 'center' }}>
+            <div>
+              <h2 style={{ marginBottom: '6px', color: evaluation.passed ? 'var(--correct-text)' : 'var(--wrong-text)' }}>
+                {evaluation.passed
+                  ? isEs ? 'Puntaje aprobatorio alcanzado' : 'Passing score achieved'
+                  : isEs ? 'Debajo del mínimo requerido' : 'Below passing threshold'}{' '}
+                — {evaluation.scorePercent}%
+              </h2>
+              <p style={{ margin: 0, color: 'var(--ink-primary)' }}>
+                {isEs
+                  ? `Acertaste ${evaluation.correctCount} de ${evaluation.totalQuestions} preguntas. Referencia oficial en ${stateName}: ${passingScorePercent}% (examen real de ${officialQuestionCount} preguntas).`
+                  : `You answered ${evaluation.correctCount} of ${evaluation.totalQuestions} correctly. Official ${stateName} benchmark: ${passingScorePercent}% (${officialQuestionCount}-question real exam).`}
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {evaluation.missedIds.length > 0 && (
+                <button type="button" className="btn btn-primary btn-sm" onClick={practiceMissed}>
+                  {isEs
+                    ? `Repasar ${evaluation.missedIds.length} fallos (gratis)`
+                    : `Review ${evaluation.missedIds.length} missed (free)`}
+                </button>
+              )}
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setShowReview((v) => !v)}>
+                {showReview
+                  ? isEs ? 'Ocultar hoja de respuestas' : 'Hide answer sheet'
+                  : isEs ? 'Ver todas las respuestas y citas' : 'View full answer sheet & citations'}
+              </button>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => startSession(selectedCategory, mode)}>
+                {isEs ? 'Reintentar' : 'Retake'}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid-2" style={{ gap: '10px', marginTop: '18px' }}>
+            {evaluation.byCategory.map((cat) => (
+              <div key={cat.category} style={{ background: '#fff', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-light)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', fontWeight: 700, marginBottom: '5px' }}>
+                  <span>{CATEGORY_LABELS[cat.category][locale]}</span>
+                  <span>{cat.correct}/{cat.total} ({cat.percent}%)</span>
+                </div>
+                <div className="progress-track" style={{ margin: 0 }}>
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: `${cat.percent}%`,
+                      background: cat.percent >= passingScorePercent ? 'var(--correct-text)' : 'var(--wrong-text)',
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(20, 34, 30, 0.12)', fontSize: '0.88rem', color: 'var(--ink-primary)' }}>
+            {isEs ? '¿Te ayudó practicar sin registro ni pagos?' : 'Did this free, no-paywall practice test help?'}{' '}
+            <a href={donationHref} style={{ fontWeight: 700 }}>
+              {isEs ? 'Apoya el proyecto (opcional)' : 'Support PermitCommons (optional)'}
+            </a>
+          </div>
+
+          {showReview && (
+            <div style={{ marginTop: '18px', display: 'grid', gap: '10px' }}>
+              {activeQuestions.map((q, idx) => {
+                const chosen = answers[q.id];
+                const ok = chosen === q.correctIndex;
+                return (
+                  <div
+                    key={q.id}
+                    style={{
+                      background: '#fff',
+                      padding: '12px 14px',
+                      borderRadius: '8px',
+                      border: `1px solid ${ok ? 'var(--correct-border)' : 'var(--wrong-border)'}`,
+                    }}
+                  >
+                    <p style={{ margin: '0 0 4px', fontWeight: 700, color: 'var(--ink-primary)', fontSize: '0.92rem' }}>
+                      {idx + 1}. {q.prompt[locale]}
+                    </p>
+                    <p style={{ margin: '0 0 4px', fontSize: '0.86rem', color: ok ? 'var(--correct-text)' : 'var(--wrong-text)' }}>
+                      {isEs ? 'Tu respuesta' : 'Your answer'}:{' '}
+                      {typeof chosen === 'number' ? `${LETTERS[chosen]} — ${q.options[locale][chosen]}` : isEs ? 'Sin responder' : 'Unanswered'}{' '}
+                      | {isEs ? 'Correcta' : 'Correct'}: {LETTERS[q.correctIndex]} — {q.options[locale][q.correctIndex]}
+                    </p>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--ink-secondary)' }}>
+                      {q.explanation[locale]}{' '}
+                      <a href={q.sourceUrl[locale]} target="_blank" rel="noopener noreferrer">
+                        [{q.manualSection[locale]}, {q.manualYear}]
+                      </a>
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {currentQuestion && (
+        <div className="sim-layout">
+          <div className="panel">
+            <div className="progress-track" aria-hidden="true">
+              <div
+                className="progress-fill"
+                style={{ width: `${Math.round(((currentIndex + 1) / Math.max(1, activeQuestions.length)) * 100)}%` }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
+              <span className="badge badge-forest">
+                {isEs ? `Pregunta ${currentIndex + 1} de ${activeQuestions.length}` : `Question ${currentIndex + 1} of ${activeQuestions.length}`} ·{' '}
+                {CATEGORY_LABELS[currentQuestion.category][locale]}
+              </span>
+              <button type="button" className="btn btn-outline btn-sm" onClick={toggleFlag} aria-pressed={Boolean(flagged[currentQuestion.id])}>
+                {flagged[currentQuestion.id]
+                  ? isEs ? 'Marcada' : 'Flagged'
+                  : isEs ? 'Marcar duda' : 'Flag'}
+              </button>
+            </div>
+
+            <h3 style={{ fontSize: '1.28rem', lineHeight: 1.35, marginBottom: '18px' }}>
+              {currentQuestion.prompt[locale]}
+            </h3>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }} role="radiogroup" aria-label={isEs ? 'Opciones de respuesta' : 'Answer choices'}>
+              {currentQuestion.options[locale].map((label, idx) => {
+                const isSelected = picked === idx;
+                const isCorrect = idx === currentQuestion.correctIndex;
+                let cls = 'quiz-option';
+                if (showExplanation) {
+                  if (isCorrect) cls += ' is-correct';
+                  else if (isSelected) cls += ' is-wrong';
+                } else if (isSelected) {
+                  cls += ' is-selected';
+                }
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    className={cls}
+                    onClick={() => selectOption(idx)}
+                  >
+                    <span className="quiz-letter">{LETTERS[idx]}</span>
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {showExplanation && (
+              <div className={`citation-box ${picked === currentQuestion.correctIndex ? 'is-correct' : ''}`} role="status">
+                <p style={{ margin: '0 0 6px', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                  {picked === currentQuestion.correctIndex
+                    ? isEs ? 'Respuesta correcta' : 'Correct answer'
+                    : isEs
+                      ? `Respuesta correcta: ${LETTERS[currentQuestion.correctIndex]}`
+                      : `Correct answer: ${LETTERS[currentQuestion.correctIndex]}`}
+                </p>
+                <p style={{ margin: 0, color: 'var(--ink-primary)', fontSize: '0.94rem' }}>
+                  {currentQuestion.explanation[locale]}
+                </p>
+                <div className="citation-meta">
+                  <span>
+                    {isEs ? 'Fuente oficial' : 'Official source'}:{' '}
+                    <a href={currentQuestion.sourceUrl[locale]} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700 }}>
+                      {currentQuestion.manualSection[locale]} ({currentQuestion.manualYear})
+                    </a>{' '}
+                    · {isEs ? 'Verificado' : 'Verified'} {currentQuestion.lastVerified}
+                  </span>
+                  <a href={buildReportUrl(currentQuestion)} style={{ fontWeight: 600 }}>
+                    {isEs ? 'Reportar regla cambiada' : 'Report outdated rule'}
+                  </a>
+                </div>
+              </div>
+            )}
+
+            <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={currentIndex === 0}
+                onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+              >
+                {isEs ? 'Anterior' : 'Previous'}
+              </button>
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {!submitted && (
+                  <button type="button" className="btn btn-outline" onClick={finishExam}>
+                    {isEs ? 'Calificar ahora' : 'Grade now'}
+                  </button>
+                )}
+                {currentIndex < activeQuestions.length - 1 ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => setCurrentIndex((i) => Math.min(activeQuestions.length - 1, i + 1))}
+                  >
+                    {isEs ? 'Siguiente' : 'Next'}
+                  </button>
+                ) : (
+                  !submitted && (
+                    <button type="button" className="btn btn-amber" onClick={finishExam}>
+                      {isEs ? 'Finalizar y calificar' : 'Finish & score'}
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
+
+          <aside style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div className="panel" style={{ padding: '16px' }}>
+              <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: '0.9rem', marginBottom: '10px' }}>
+                {isEs ? 'Navegador de preguntas' : 'Question navigator'}
+              </h3>
+              <div className="q-grid">
+                {activeQuestions.map((q, idx) => {
+                  const sel = answers[q.id];
+                  const reveal = submitted || (mode === 'study' && typeof sel === 'number');
+                  let cls = 'q-dot';
+                  if (idx === currentIndex) cls += ' is-current';
+                  if (reveal && typeof sel === 'number') {
+                    cls += sel === q.correctIndex ? ' is-correct' : ' is-wrong';
+                  } else if (typeof sel === 'number') {
+                    cls += ' is-answered';
+                  }
+                  if (flagged[q.id]) cls += ' is-flagged';
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      className={cls}
+                      aria-label={isEs ? `Ir a pregunta ${idx + 1}` : `Jump to question ${idx + 1}`}
+                      onClick={() => setCurrentIndex(idx)}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+              <p style={{ margin: '10px 0 0', fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+                {isEs
+                  ? 'Teclado: 1–4 para responder, flechas izquierda/derecha para avanzar.'
+                  : 'Keyboard: 1–4 select an answer, Left/Right arrows navigate.'}
+              </p>
+            </div>
+
+            {history.length > 0 && (
+              <div className="panel" style={{ padding: '16px' }}>
+                <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: '0.9rem', marginBottom: '8px' }}>
+                  {isEs ? 'Tus puntajes guardados' : 'Recent local scores'}
+                </h3>
+                <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '6px' }}>
+                  {history.map((h, i) => (
+                    <li
+                      key={`${h.dateIso}-${i}`}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: '0.84rem',
+                        color: 'var(--ink-secondary)',
+                      }}
+                    >
+                      <span>{h.mode === 'exam' ? (isEs ? 'Examen' : 'Exam') : (isEs ? 'Estudio' : 'Study')} ({h.correctCount}/{h.totalQuestions})</span>
+                      <strong style={{ color: h.passed ? 'var(--correct-text)' : 'var(--wrong-text)' }}>{h.scorePercent}%</strong>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

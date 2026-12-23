@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title="Política de Privacidad | PermitCommons"
+  description="Política de privacidad de PermitCommons: almacenamiento local, cero cookies de anuncios, analítica opcional con consentimiento, GPC, CCPA, GDPR y COPPA."
+  locale="es"
+>
+  <section class="section">
+    <div class="container-narrow prose">
+      <h1>Política de privacidad</h1>
+      <p><strong>Fecha de entrada en vigor:</strong> 23 de diciembre de 2026</p>
+      <p>
+        {SITE.name} no solicita cuentas, registros, teléfonos ni datos de pago para practicar para el examen de manejo.
+      </p>
+
+      <h2>1. Almacenamiento local</h2>
+      <p>
+        Tus puntajes recientes y preferencias se guardan únicamente en el <code>localStorage</code> de tu navegador. Esta información no sale de tu dispositivo y puedes borrarla cuando quieras.
+      </p>
+
+      <h2>2. Cero rastreadores publicitarios</h2>
+      <p>
+        {SITE.name} no carga redes publicitarias de terceros ni cookies de publicidad entre sitios.
+      </p>
+
+      <h2>3. Analítica opcional y Global Privacy Control (GPC)</h2>
+      <p>
+        Podemos usar métricas agregadas sin cookies (Cloudflare Web Analytics). Si se activa analítica opcional (GA4), solo se carga con tu consentimiento explícito y se mantiene bloqueada automáticamente cuando tu navegador envía una señal <strong>Global Privacy Control (GPC)</strong>.
+      </p>
+
+      <h2>4. Derechos de privacidad y menores</h2>
+      <p>
+        Respetamos derechos de acceso, eliminación y exclusión bajo CCPA/CPRA (California), TDPSA (Texas), FDBR (Florida) y GDPR/UK GDPR. No recopilamos intencionalmente datos personales de menores de 13 años (COPPA).
+      </p>
+
+      <h2>5. Contacto</h2>
+      <p>
+        Solicitudes de privacidad o eliminación: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

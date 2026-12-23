@@ -1,0 +1,15 @@
+---
+import StateView from '../../components/StateView.astro';
+import { STATE_SPECS } from '../../data/states';
+import type { StateExamSpec } from '../../types/permit';
+
+export function getStaticPaths() {
+  return STATE_SPECS.map((spec) => ({ params: { state: spec.slug }, props: { spec } }));
+}
+
+interface Props {
+  spec: StateExamSpec;
+}
+const { spec } = Astro.props;
+---
+<StateView spec={spec} locale="en" />

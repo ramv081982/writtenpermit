@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { STATE_SPECS } from '../data/states';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title="Verification Methodology & .gov Sources | PermitCommons"
+  description="How PermitCommons authors original, non-copied driver permit questions tied directly to official state .gov handbooks and federal MUTCD standards."
+  locale="en"
+>
+  <section class="page-hero">
+    <div class="container">
+      <h1>Verification Methodology &amp; Official Sources</h1>
+      <p style="max-width: 70ch; margin-bottom: 0;">
+        Every practice question on {SITE.name} is written in our own words around rules published in official U.S. state <code>.gov</code> driver handbooks and the federal MUTCD 11th Edition.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container">
+      <div class="prose" style="margin-bottom: 32px;">
+        <h2>Why we cite every single question</h2>
+        <ol>
+          <li><strong>No stolen or leaked exam questions:</strong> Live DMV written exam banks are confidential. We never copy, scrape, or claim to distribute confidential test items.</li>
+          <li><strong>Original wording, official facts:</strong> Traffic laws, speed limits, distances, and BAC thresholds are public facts. We write every question, answer choice, and rationale from scratch while citing the corresponding handbook section.</li>
+          <li><strong>Automated integrity checks:</strong> Before every build, automated tests confirm unique IDs, four answer choices, English/Spanish parity, valid <code>.gov</code> URLs, and verification dates on every question.</li>
+          <li><strong>Public corrections:</strong> Every explanation includes a direct link to report an outdated rule so learners and instructors can flag legislative updates immediately.</li>
+        </ol>
+      </div>
+
+      <h2>Official 2026 State &amp; Federal Sources</h2>
+      <div class="table-wrap" style="max-width: 960px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Jurisdiction</th>
+              <th>Agency</th>
+              <th>Exam Benchmark</th>
+              <th>Last Verified</th>
+              <th>Official Handbook</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STATE_SPECS.map((s) => (
+              <tr>
+                <td><strong>{s.stateName.en}</strong></td>
+                <td>{s.agencyName.en} ({s.agencyAcronym})</td>
+                <td>{s.passingScoreLabel.en}</td>
+                <td>{s.lastVerified}</td>
+                <td>
+                  <a href={s.officialHandbookUrl.en} target="_blank" rel="noopener noreferrer">EN Handbook</a>
+                  {' · '}
+                  <a href={s.officialHandbookUrl.es} target="_blank" rel="noopener noreferrer">ES Handbook</a>
+                </td>
+              </tr>
+            ))}
+            <tr>
+              <td><strong>Federal (All States)</strong></td>
+              <td>FHWA — MUTCD 11th Edition</td>
+              <td>Sign shapes, colors &amp; meanings</td>
+              <td>{SITE.lastVerified}</td>
+              <td><a href="https://mutcd.fhwa.dot.gov/" target="_blank" rel="noopener noreferrer">mutcd.fhwa.dot.gov</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

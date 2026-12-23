@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RoadSignsQuiz from './RoadSignsQuiz';
+import RoadSignSvg from './RoadSignSvg';
+import { ROAD_SIGNS } from '../data/roadSigns';
+import type { Locale } from '../config/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+const homeHref = isEs ? '/es/' : '/';
+
+const title = isEs
+  ? 'Quiz Visual de Señales de Tránsito (EE. UU.) | Gratis'
+  : 'U.S. Road Signs Practice Quiz (MUTCD SVG) | Free';
+const description = isEs
+  ? `Practica ${ROAD_SIGNS.length} señales de tránsito de EE. UU. con gráficos vectoriales propios: formas, colores y acciones según el estándar federal MUTCD.`
+  : `Practice ${ROAD_SIGNS.length} U.S. traffic signs with crisp original SVG graphics, shape/color rules, and MUTCD 11th Edition references.`;
+---
+
+<BaseLayout title={title} description={description} locale={locale}>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label={isEs ? 'Ruta de navegación' : 'Breadcrumb'}>
+        <a href={homeHref}>{isEs ? 'Inicio' : 'Home'}</a>
+        <span>/</span>
+        <span>{isEs ? 'Señales de tránsito' : 'Road Signs'}</span>
+      </nav>
+      <h1>
+        {isEs ? 'Quiz visual de señales de tránsito' : 'U.S. Road Signs Practice Quiz'}
+      </h1>
+      <p style="max-width: 70ch; font-size: 1.03rem; margin-bottom: 0;">
+        {isEs
+          ? `Las preguntas sobre señales representan hasta la mitad del examen escrito en estados como Texas. Practica las ${ROAD_SIGNS.length} señales esenciales dibujadas en vector propio según el estándar federal MUTCD.`
+          : `Traffic signs make up a major portion of every state permit exam (half of the written test in Texas). Practice ${ROAD_SIGNS.length} core signs rendered as original vector art following federal MUTCD standards.`}
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <RoadSignsQuiz client:load locale={locale} signs={ROAD_SIGNS} />
+    </div>
+  </section>
+
+  <section class="section section-surface section-border">
+    <div class="container">
+      <h2>{isEs ? 'Guía rápida de referencia' : 'Visual sign reference guide'}</h2>
+      <p style="max-width: 68ch; margin-bottom: 24px;">
+        {isEs
+          ? 'Aprende primero la forma y el color: en carretera (y en el examen) identifican el tipo de mensaje antes de leer la leyenda.'
+          : 'Memorize shape and color first — they tell you a sign’s legal meaning before you even read its lettering.'}
+      </p>
+
+      <div class="grid-4">
+        {ROAD_SIGNS.map((sign) => (
+          <article class="sign-card">
+            <div class="sign-card-art">
+              <RoadSignSvg code={sign.code} size={96} label={sign.name[locale]} />
+            </div>
+            <h3 style="font-size: 1.05rem; margin-bottom: 2px;">{sign.name[locale]}</h3>
+            <p style="font-size: 0.84rem; margin: 0;">{sign.colorMeaning[locale]}</p>
+            <span style="font-size: 0.74rem; color: var(--ink-muted); font-weight: 600;">{sign.mutcdRef}</span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

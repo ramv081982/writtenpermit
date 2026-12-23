@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import { STATE_SPECS } from '../src/data/states';
+import { ROAD_SIGNS } from '../src/data/roadSigns';
+import { evaluateSimulation, shuffleItems } from '../src/lib/simulatorEngine';
+import { ROUTE_PAIRS, getAlternatePaths } from '../src/lib/i18n';
+
+describe('Question Bank Integrity & Official .gov Traceability', () => {
+  it('enforces complete EN/ES parity and .gov citations on every question', () => {
+    expect(STATE_SPECS.length).toBe(3);
+    const seenIds = new Set<string>();
+
+    for (const spec of STATE_SPECS) {
+      expect(spec.officialPortalUrl.startsWith('https://')).toBe(true);
+      expect(new URL(spec.officialPortalUrl).hostname.endsWith('.gov')).toBe(true);
+      expect(new URL(spec.officialHandbookUrl.en).hostname.endsWith('.gov')).toBe(true);
+      expect(new URL(spec.officialHandbookUrl.es).hostname.endsWith('.gov')).toBe(true);
+      expect(spec.questions.length).toBeGreaterThanOrEqual(20);
+      expect(spec.changelog.length).toBeGreaterThanOrEqual(1);
+
+      for (const q of spec.questions) {
+        expect(seenIds.has(q.id)).toBe(false);
+        seenIds.add(q.id);
+        expect(q.state).toBe(spec.slug);
+        expect(q.prompt.en.trim().length).toBeGreaterThan(10);
+        expect(q.prompt.es.trim().length).toBeGreaterThan(10);
+        expect(q.options.en.length).toBe(4);
+        expect(q.options.es.length).toBe(4);
+        expect(new Set(q.options.en).size).toBe(4);
+        expect(new Set(q.options.es).size).toBe(4);
+        expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+        expect(q.correctIndex).toBeLessThanOrEqual(3);
+        expect(q.explanation.en.trim().length).toBeGreaterThan(15);
+        expect(q.explanation.es.trim().length).toBeGreaterThan(15);
+        expect(q.manualYear).toBeGreaterThanOrEqual(2026);
+        expect(q.manualSection.en.trim().length).toBeGreaterThan(3);
+        expect(q.manualSection.es.trim().length).toBeGreaterThan(3);
+        expect(q.lastVerified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(new URL(q.sourceUrl.en).hostname.endsWith('.gov')).toBe(true);
+        expect(new URL(q.sourceUrl.es).hostname.endsWith('.gov')).toBe(true);
+      }
+    }
+  });
+
+  it('balances correct answer indexes so tests are not predictable', () => {
+    const counts = [0, 0, 0, 0];
+    for (const spec of STATE_SPECS) {
+      for (const q of spec.questions) counts[q.correctIndex] += 1;
+    }
+    for (const c of counts) {
+      expect(c).toBeGreaterThanOrEqual(8);
+    }
+  });
+});
+
+describe('MUTCD Road Signs Integrity', () => {
+  it('ensures every road sign has unique id/code, EN/ES options, and .gov reference', () => {
+    expect(ROAD_SIGNS.length).toBeGreaterThanOrEqual(16);
+    const ids = new Set<string>();
+    const codes = new Set<string>();
+
+    for (const s of ROAD_SIGNS) {
+      expect(ids.has(s.id)).toBe(false);
+      expect(codes.has(s.code)).toBe(false);
+      ids.add(s.id);
+      codes.add(s.code);
+      expect(s.options.en.length).toBe(4);
+      expect(s.options.es.length).toBe(4);
+      expect(new Set(s.options.en).size).toBe(4);
+      expect(new Set(s.options.es).size).toBe(4);
+      expect(new URL(s.sourceUrl).hostname.endsWith('.gov')).toBe(true);
+      expect(s.mutcdRef).toContain('MUTCD');
+    }
+  });
+});
+
+describe('Simulator Engine & Bilingual Route Pairs', () => {
+  it('grades simulations, flags missed IDs, and sorts weak categories first', () => {
+    const qs = STATE_SPECS[0].questions.slice(0, 4);
+    const answers: Record<string, number> = {
+      [qs[0].id]: qs[0].correctIndex,
+      [qs[1].id]: qs[1].correctIndex,
+      [qs[2].id]: qs[2].correctIndex,
+      [qs[3].id]: (qs[3].correctIndex + 1) % 4,
+    };
+    const res = evaluateSimulation(qs, answers, 75);
+    expect(res.scorePercent).toBe(75);
+    expect(res.passed).toBe(true);
+    expect(res.missedIds).toEqual([qs[3].id]);
+    expect(res.wrongCount).toBe(1);
+    expect(res.byCategory[0].percent).toBeLessThanOrEqual(res.byCategory[res.byCategory.length - 1].percent);
+  });
+
+  it('handles empty pools and preserves items on shuffle', () => {
+    expect(evaluateSimulation([], {}, 80).passed).toBe(false);
+    const orig = [1, 2, 3, 4, 5];
+    const mixed = shuffleItems(orig, () => 0.42);
+    expect([...mixed].sort()).toEqual(orig);
+  });
+
+  it('maps every EN/ES route symmetrically', () => {
+    for (const pair of ROUTE_PAIRS) {
+      expect(getAlternatePaths(pair.en)).toEqual(pair);
+      expect(getAlternatePaths(pair.es)).toEqual(pair);
+    }
+  });
+});

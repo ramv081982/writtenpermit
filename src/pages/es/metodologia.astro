@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { STATE_SPECS } from '../../data/states';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title="Metodología de Verificación y Fuentes .gov | PermitCommons"
+  description="Cómo redactamos preguntas originales y verificadas contra los manuales oficiales estatales .gov y el estándar federal MUTCD."
+  locale="es"
+>
+  <section class="page-hero">
+    <div class="container">
+      <h1>Metodología de verificación y fuentes oficiales</h1>
+      <p style="max-width: 70ch; margin-bottom: 0;">
+        Cada pregunta de {SITE.name} está redactada con palabras propias a partir de los manuales oficiales <code>.gov</code> de cada estado y la 11.ª edición del estándar federal MUTCD.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container">
+      <div class="prose" style="margin-bottom: 32px;">
+        <h2>Por qué citamos cada respuesta</h2>
+        <ol>
+          <li><strong>Sin exámenes filtrados ni robados:</strong> Los bancos reales de examen del DMV son confidenciales. Nunca copiamos ni distribuimos reactivos confidenciales.</li>
+          <li><strong>Redacción original, reglas oficiales:</strong> Las leyes de tránsito, límites de velocidad, distancias y límites de alcohol son datos públicos. Redactamos cada pregunta desde cero citando la sección del manual.</li>
+          <li><strong>Validación automática:</strong> Antes de cada compilación, pruebas automáticas verifican IDs únicos, 4 opciones, paridad entre inglés y español, enlaces <code>.gov</code> válidos y fechas de revisión.</li>
+          <li><strong>Correcciones abiertas:</strong> Cada explicación incluye un enlace directo para reportar cualquier cambio legal y mantener actualizado el registro por estado.</li>
+        </ol>
+      </div>
+
+      <h2>Fuentes oficiales verificadas (2026)</h2>
+      <div class="table-wrap" style="max-width: 960px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Jurisdicción</th>
+              <th>Agencia</th>
+              <th>Mínimo para aprobar</th>
+              <th>Última revisión</th>
+              <th>Manual oficial</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STATE_SPECS.map((s) => (
+              <tr>
+                <td><strong>{s.stateName.es}</strong></td>
+                <td>{s.agencyName.es} ({s.agencyAcronym})</td>
+                <td>{s.passingScoreLabel.es}</td>
+                <td>{s.lastVerified}</td>
+                <td>
+                  <a href={s.officialHandbookUrl.es} target="_blank" rel="noopener noreferrer">Manual ES</a>
+                  {' · '}
+                  <a href={s.officialHandbookUrl.en} target="_blank" rel="noopener noreferrer">Manual EN</a>
+                </td>
+              </tr>
+            ))}
+            <tr>
+              <td><strong>Federal (todo EE. UU.)</strong></td>
+              <td>FHWA — MUTCD 11.ª edición</td>
+              <td>Formas, colores y señales</td>
+              <td>{SITE.lastVerified}</td>
+              <td><a href="https://mutcd.fhwa.dot.gov/" target="_blank" rel="noopener noreferrer">mutcd.fhwa.dot.gov</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

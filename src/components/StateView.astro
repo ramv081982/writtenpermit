@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PermitSimulator from './PermitSimulator';
+import type { StateExamSpec } from '../types/permit';
+import { SITE, type Locale } from '../config/site';
+
+interface Props {
+  spec: StateExamSpec;
+  locale: Locale;
+}
+
+const { spec, locale } = Astro.props;
+const isEs = locale === 'es';
+const homeHref = isEs ? '/es/' : '/';
+const signsHref = isEs ? '/es/senales/' : '/road-signs/';
+const donateHref = isEs ? '/es/apoyar/' : '/donate/';
+
+const title = isEs
+  ? `Examen de Manejo ${spec.stateName.es} (${spec.manualYear}) | Gratis`
+  : `${spec.stateName.en} Permit Practice Test (${spec.manualYear}) | Free`;
+const description = isEs
+  ? `Simulador gratis del examen escrito de ${spec.stateName.es} (${spec.agencyAcronym}): ${spec.questions.length} preguntas bilingües citadas al manual oficial .gov.`
+  : `Free ${spec.stateName.en} (${spec.agencyAcronym}) permit practice test: ${spec.questions.length} bilingual questions with direct .gov handbook citations and missed-question review.`;
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: spec.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q[locale],
+    acceptedAnswer: { '@type': 'Answer', text: f.a[locale] },
+  })),
+};
+
+const quizSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Quiz',
+  name: title,
+  inLanguage: locale === 'es' ? 'es-US' : 'en-US',
+  educationalAlignment: {
+    '@type': 'AlignmentObject',
+    targetName: spec.agencyName[locale],
+  },
+  hasPart: spec.questions.slice(0, 5).map((q) => ({
+    '@type': 'Question',
+    eduQuestionType: 'Multiple choice',
+    text: q.prompt[locale],
+    acceptedAnswer: { '@type': 'Answer', text: q.options[locale][q.correctIndex] },
+  })),
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} jsonLd={[faqSchema, quizSchema]}>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label={isEs ? 'Ruta de navegación' : 'Breadcrumb'}>
+        <a href={homeHref}>{isEs ? 'Inicio' : 'Home'}</a>
+        <span>/</span>
+        <span>{spec.stateName[locale]}</span>
+      </nav>
+
+      <span class="badge badge-forest" style="margin-bottom: 10px;">
+        {spec.agencyAcronym} · {isEs ? 'Verificado' : 'Verified'} {spec.lastVerified}
+      </span>
+      <h1>
+        {isEs
+          ? `Examen de manejo de ${spec.stateName.es} (${spec.manualYear})`
+          : `${spec.stateName.en} Permit Practice Test (${spec.manualYear})`}
+      </h1>
+      <p style="max-width: 70ch; font-size: 1.03rem; margin-bottom: 12px;">
+        {spec.summary[locale]}
+      </p>
+      <p style="margin: 0; font-size: 0.9rem;">
+        {isEs ? 'Manual oficial:' : 'Official source:'}{' '}
+        <a href={spec.officialHandbookUrl[locale]} target="_blank" rel="noopener noreferrer" style="font-weight: 700;">
+          {spec.officialHandbookLabel[locale]}
+        </a>
+        {' · '}
+        <a href={spec.officialPortalUrl} target="_blank" rel="noopener noreferrer">
+          {spec.agencyAcronym} .gov
+        </a>
+      </p>
+
+      <div class="meta-strip">
+        {spec.examFacts.map((fact) => (
+          <div class="meta-chip">
+            <span class="meta-chip-label">{fact.label[locale]}</span>
+            <span class="meta-chip-value">{fact.value[locale]}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <PermitSimulator
+        client:load
+        stateSlug={spec.slug}
+        stateName={spec.stateName[locale]}
+        locale={locale}
+        passingScorePercent={spec.passingScorePercent}
+        officialQuestionCount={spec.officialQuestionCount}
+        contactEmail={SITE.contactEmail}
+        donationHref={donateHref}
+        questions={spec.questions}
+      />
+    </div>
+  </section>
+
+  <section class="section section-surface section-border">
+    <div class="container">
+      <div class="prose">
+        <h2>
+          {isEs
+            ? `Cómo funciona el examen de ${spec.stateName.es}`
+            : `How the ${spec.stateName.en} written exam works`}
+        </h2>
+        {spec.guideParagraphs[locale].map((para) => (
+          <p>{para}</p>
+        ))}
+
+        <p style="padding: 12px 14px; background: var(--bg-tint); border-radius: 8px; border-left: 4px solid var(--accent-amber); font-size: 0.92rem; color: var(--ink-primary);">
+          <strong>{isEs ? 'Idioma oficial:' : 'Official language note:'}</strong> {spec.languagesNote[locale]}
+        </p>
+
+        <h2>{isEs ? 'Reglas clave que suelen preguntar' : 'Key state rules tested frequently'}</h2>
+      </div>
+
+      <div class="table-wrap" style="margin-block: 16px 32px; max-width: 900px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>{isEs ? 'Tema' : 'Topic'}</th>
+              <th>{isEs ? 'Regla verificada' : 'Verified rule'}</th>
+              <th>{isEs ? 'Referencia' : 'Reference'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {spec.keyRules.map((item) => (
+              <tr>
+                <td><strong>{item.topic[locale]}</strong></td>
+                <td>{item.rule[locale]}</td>
+                <td><code>{item.section}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose">
+        <h2>{isEs ? 'Preguntas frecuentes' : 'Frequently asked questions'}</h2>
+        {spec.faqs.map((faq) => (
+          <div style="margin-bottom: 18px;">
+            <h3>{faq.q[locale]}</h3>
+            <p>{faq.a[locale]}</p>
+          </div>
+        ))}
+
+        <h2>{isEs ? 'Registro de verificación' : 'Verification changelog'}</h2>
+        <ul>
+          {spec.changelog.map((entry) => (
+            <li>
+              <strong>{entry.date}:</strong> {entry.note[locale]}
+            </li>
+          ))}
+        </ul>
+
+        <p style="margin-top: 24px;">
+          {isEs ? '¿Necesitas practicar señales visuales?' : 'Want dedicated road-sign practice?'}{' '}
+          <a href={signsHref} style="font-weight: 700;">
+            {isEs ? 'Abre el Quiz Visual de Señales (MUTCD)' : 'Open the Visual Road Signs Quiz (MUTCD)'}
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

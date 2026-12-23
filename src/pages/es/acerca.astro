@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title="Acerca de PermitCommons | Práctica Libre y Bilingüe"
+  description="Por qué creamos PermitCommons: práctica gratuita y bilingüe para el permiso de manejo en EE. UU., sin muros de pago y con citas a manuales .gov."
+  locale="es"
+>
+  <section class="section">
+    <div class="container-narrow prose">
+      <h1>Acerca de {SITE.name}</h1>
+      <p>
+        {SITE.name} nace para resolver dos problemas comunes en los sitios de práctica para el examen de manejo en EE. UU.: los muros de pago que bloquean el repaso de errores y las respuestas desactualizadas o mal traducidas que contradicen el manual oficial.
+      </p>
+      <h2>Qué nos hace diferentes</h2>
+      <ul>
+        <li><strong>Abierto para todos:</strong> Estudiantes, familias, escuelas de manejo y bibliotecas pueden usar todo sin registrarse.</li>
+        <li><strong>Bilingüe real (EN/ES):</strong> Preguntas redactadas de forma natural en español e inglés para comprender las normas sin traducciones confusas.</li>
+        <li><strong>Citas oficiales directas:</strong> Cada explicación enlaza al manual <code>.gov</code> del estado o al estándar federal MUTCD para que puedas verificarla.</li>
+        <li><strong>Independiente y honesto:</strong> No imitamos ningún DMV ni vendemos tus datos a aseguradoras.</li>
+      </ul>
+      <p>
+        Consulta nuestra <a href="/es/metodologia/">Metodología de verificación</a> o reporta un cambio desde la página de <a href="/es/contacto/">reportes</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

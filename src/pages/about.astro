@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title="About PermitCommons | Free Bilingual Permit Prep"
+  description="Why PermitCommons was created: free, accurate, bilingual U.S. driver permit practice tests with direct .gov handbook citations and zero paywalls."
+  locale="en"
+>
+  <section class="section">
+    <div class="container-narrow prose">
+      <h1>About {SITE.name}</h1>
+      <p>
+        {SITE.name} was built to fix two common frustrations with online U.S. driver permit practice sites: aggressive paywalls that lock missed-question reviews behind subscriptions, and outdated or poorly translated answers that contradict official state manuals.
+      </p>
+      <h2>What makes this site different</h2>
+      <ul>
+        <li><strong>Open to all:</strong> Students, families, driving instructors, and public libraries can use every tool without creating an account.</li>
+        <li><strong>True English &amp; Spanish parity:</strong> Questions are written natively in both languages so Spanish-speaking drivers can study the real rules clearly.</li>
+        <li><strong>Direct official citations:</strong> Every rationale links back to the state agency’s <code>.gov</code> manual or the federal MUTCD so you can verify the rule yourself.</li>
+        <li><strong>Independent and clear:</strong> We do not impersonate any DMV or sell insurance leads. We state clearly that we are an independent educational project.</li>
+      </ul>
+      <p>
+        Read our <a href="/methodology/">Verification Methodology</a> or report a handbook change via our <a href="/contact/">correction desk</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

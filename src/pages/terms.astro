@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title="Terms, DMCA & Non-Affiliation Notice | PermitCommons"
+  description="Terms of use, independent non-governmental notice, DMCA policy, and disclaimer for PermitCommons."
+  locale="en"
+>
+  <section class="section">
+    <div class="container-narrow prose">
+      <h1>Terms of Use &amp; Non-Affiliation Disclaimer</h1>
+      <p><strong>Effective Date:</strong> December 23, 2026</p>
+      <h2>1. Independent Educational Resource</h2>
+      <p>
+        {SITE.name} is an independent, free educational site. It is <strong>not affiliated with, endorsed by, or operated by</strong> the California DMV, Texas DPS, Florida FLHSMV, FHWA, or any U.S. government agency.
+      </p>
+      <h2>2. Educational Use &amp; Official Authority</h2>
+      <p>
+        Practice questions are written to reinforce rules from public state handbooks and the MUTCD. Laws, fees, and testing rules change over time; always verify current requirements on your state’s official <code>.gov</code> portal. Nothing on this site is legal advice or a guarantee of passing.
+      </p>
+      <h2>3. Copyright &amp; DMCA (17 U.S.C. § 512)</h2>
+      <p>
+        Original questions, explanations, software, and custom SVG sign illustrations are copyright {SITE.name}. Send copyright notices with the exact URL and required § 512 details to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+      </p>
+      <h2>4. Donations</h2>
+      <p>
+        Optional contributions are voluntary gifts supporting hosting and editorial updates. {SITE.name} is not a 501(c)(3) charity, and donations are not tax-deductible.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title="Apoyar a PermitCommons (Donaciones Voluntarias)"
+  description="PermitCommons es 100% gratis y sin muros de pago. Descubre cómo las donaciones voluntarias ayudan a mantenerlo en línea y actualizado."
+  locale="es"
+>
+  <section class="section">
+    <div class="container-narrow prose">
+      <h1>Apoya a PermitCommons</h1>
+      <p>
+        Todos los exámenes, el repaso de errores y el quiz visual de señales en {SITE.name} son gratuitos para todos: sin muros de pago, sin registros y sin ventas de "guías mágicas".
+      </p>
+
+      <div class="panel" style="margin-block: 24px;">
+        <h2 style="margin-top: 0;">Contribución voluntaria</h2>
+        {SITE.donationUrl ? (
+          <>
+            <p style="margin-bottom: 16px;">
+              Si {SITE.name} te ayudó a estudiar para tu examen, puedes hacer un aporte voluntario para cubrir dominio, alojamiento y actualización anual de manuales en más estados.
+            </p>
+            <a href={SITE.donationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-amber">
+              Hacer una donación voluntaria
+            </a>
+          </>
+        ) : (
+          <p style="margin-bottom: 0;">
+            El enlace de donaciones opcionales se activará junto con el dominio definitivo. Mientras tanto, la mejor forma de apoyar es <strong>compartir la página con amigos, escuelas o bibliotecas</strong>, o enviarnos una actualización desde el <a href="/es/contacto/">formulario de reportes</a>.
+          </p>
+        )}
+      </div>
+
+      <h2>Transparencia</h2>
+      <ul>
+        <li><strong>En qué se usa el apoyo:</strong> Renovación anual del dominio, hosting y tiempo dedicado a revisar manuales oficiales <code>.gov</code> y añadir nuevos estados.</li>
+        <li><strong>No es organización benéfica:</strong> {SITE.name} es un proyecto educativo independiente, no una entidad 501(c)(3) sin fines de lucro. Los aportes voluntarios <strong>no son deducibles de impuestos</strong>.</li>
+        <li><strong>Sin bloqueos:</strong> Dones o no, todo el sitio permanece completamente abierto y gratis.</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

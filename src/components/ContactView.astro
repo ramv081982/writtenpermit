@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, type Locale } from '../config/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+const title = isEs ? 'Reportar un error o cambio legal | PermitCommons' : 'Report an Outdated Rule | PermitCommons';
+const description = isEs
+  ? 'Ayuda a mantener las preguntas actualizadas reportando cambios en el manual oficial .gov de tu estado.'
+  : 'Help keep our free practice banks accurate by reporting updated state handbook rules or typos.';
+---
+
+<BaseLayout title={title} description={description} locale={locale}>
+  <section class="section">
+    <div class="container-narrow">
+      <div class="prose" style="margin-bottom: 24px;">
+        <h1>{isEs ? 'Reportar un error o cambio legal' : 'Report an Error or Rule Change'}</h1>
+        <p>
+          {isEs
+            ? 'Si detectaste un cambio reciente en el manual oficial de tu estado, prepara un reporte estructurado para '
+            : 'Spotted an updated rule in your state driver handbook? Prepare a structured report for '}
+          <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+          {isEs
+            ? ' Este formulario no envía datos por sí solo: abre tu cliente de correo o te permite copiar el texto.'
+            : ' This static form does not transmit data automatically; it opens your email app or lets you copy the message.'}
+        </p>
+      </div>
+
+      <form id="report-form" class="panel" data-email={SITE.contactEmail} data-locale={locale} style="display: grid; gap: 14px;">
+        <div>
+          <label for="rep-state" class="field-label">{isEs ? 'Estado o sección' : 'State or section'}</label>
+          <select id="rep-state" name="state" class="field-select">
+            <option value="California">California (CA DMV)</option>
+            <option value="Texas">Texas (TxDPS)</option>
+            <option value="Florida">Florida (FLHSMV)</option>
+            <option value="Road Signs">Road Signs (MUTCD)</option>
+            <option value="New state request">{isEs ? 'Solicitar otro estado' : 'Request another state'}</option>
+          </select>
+        </div>
+        <div>
+          <label for="rep-qid" class="field-label">{isEs ? 'ID de pregunta (opcional, ej. ca-01)' : 'Question ID (optional, e.g. ca-01)'}</label>
+          <input id="rep-qid" name="qid" type="text" class="field-input" />
+        </div>
+        <div>
+          <label for="rep-url" class="field-label">{isEs ? 'Enlace oficial .gov (opcional)' : 'Official .gov source link (optional)'}</label>
+          <input id="rep-url" name="source" type="url" class="field-input" placeholder="https://..." />
+        </div>
+        <div>
+          <label for="rep-msg" class="field-label">{isEs ? 'Detalles de la corrección' : 'Correction details'}</label>
+          <textarea id="rep-msg" name="message" rows="5" required class="field-textarea"></textarea>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-primary">
+            {isEs ? 'Preparar correo' : 'Prepare email report'}
+          </button>
+          <button type="button" id="copy-report-btn" class="btn btn-outline" hidden>
+            {isEs ? 'Copiar texto' : 'Copy message'}
+          </button>
+        </div>
+        <div
+          id="report-status"
+          role="status"
+          aria-live="polite"
+          style="display: none; padding: 12px 14px; border-radius: 8px; background: var(--correct-bg); border: 1px solid var(--correct-border); color: var(--correct-text); font-size: 0.9rem;"
+        ></div>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    const form = document.getElementById('report-form') as HTMLFormElement | null;
+    const status = document.getElementById('report-status');
+    const copyBtn = document.getElementById('copy-report-btn') as HTMLButtonElement | null;
+    let formatted = '';
+
+    if (form && status && copyBtn) {
+      const email = form.dataset.email || 'hello@permitcommons.org';
+      const isEs = form.dataset.locale === 'es';
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const state = String(fd.get('state') || '').trim();
+        const qid = String(fd.get('qid') || '').trim();
+        const source = String(fd.get('source') || '').trim();
+        const message = String(fd.get('message') || '').trim();
+
+        formatted = `State: ${state}\nQuestion ID: ${qid || 'N/A'}\nSource URL: ${source || 'N/A'}\n\n${message}`;
+        const mailto = `mailto:${email}?subject=${encodeURIComponent(`[PermitCommons] ${state} report`)}&body=${encodeURIComponent(formatted)}`;
+
+        status.style.display = 'block';
+        status.textContent = '';
+        status.append(isEs ? 'Reporte listo. ' : 'Report ready. ');
+        const link = document.createElement('a');
+        link.href = mailto;
+        link.style.fontWeight = '700';
+        link.style.color = 'inherit';
+        link.textContent = isEs ? 'Abrir en tu correo' : 'Open in your email app';
+        status.append(link, isEs ? ` o copia el texto para enviarlo a ${email}.` : ` or copy the text to send to ${email}.`);
+        copyBtn.hidden = false;
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        if (!formatted) return;
+        try {
+          await navigator.clipboard.writeText(formatted);
+          copyBtn.textContent = isEs ? 'Copiado' : 'Copied';
+        } catch {
+          copyBtn.textContent = isEs ? 'No disponible' : 'Copy unavailable';
+        }
+      });
+    }
+  </script>
+</BaseLayout>

@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title="Términos de Uso y Aviso de No Afiliación | PermitCommons"
+  description="Términos de uso, aviso de independencia frente al gobierno, política DMCA y descargo de responsabilidad de PermitCommons."
+  locale="es"
+>
+  <section class="section">
+    <div class="container-narrow prose">
+      <h1>Términos de uso y aviso legal</h1>
+      <p><strong>Fecha de entrada en vigor:</strong> 23 de diciembre de 2026</p>
+      <h2>1. Recurso educativo independiente</h2>
+      <p>
+        {SITE.name} es un sitio educativo independiente y gratuito. <strong>No está afiliado, respaldado ni operado</strong> por el DMV de California, Texas DPS, Florida FLHSMV, FHWA ni ninguna agencia gubernamental de EE. UU.
+      </p>
+      <h2>2. Uso educativo y fuente oficial</h2>
+      <p>
+        Las preguntas están redactadas para reforzar reglas de manuales estatales públicos y del MUTCD. Las leyes, tarifas y formatos de examen cambian; verifica siempre los requisitos vigentes en el portal <code>.gov</code> oficial de tu estado. No garantizamos la aprobación del examen ni ofrecemos asesoría legal.
+      </p>
+      <h2>3. Derechos de autor y DMCA</h2>
+      <p>
+        Las preguntas originales, explicaciones, código e ilustraciones vectoriales SVG pertenecen a {SITE.name}. Para avisos de derechos de autor escribe a <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> con la URL exacta.
+      </p>
+      <h2>4. Donaciones</h2>
+      <p>
+        Los aportes opcionales son donaciones voluntarias para gastos de hosting y mantenimiento editorial. {SITE.name} no es una organización 501(c)(3), por lo que las donaciones no son deducibles de impuestos.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,215 @@
+---
+import '../styles/global.css';
+import BrandMark from '../components/BrandMark.astro';
+import ConsentBanner from '../components/ConsentBanner';
+import { SITE, type Locale } from '../config/site';
+import { getAlternatePaths, getHomeUrl, UI_COPY } from '../lib/i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  locale?: Locale;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | readonly Record<string, unknown>[];
+}
+
+const { title, description, locale = 'en', noindex = false, jsonLd } = Astro.props;
+const t = UI_COPY[locale];
+const homeUrl = getHomeUrl(locale);
+const alt = getAlternatePaths(Astro.url.pathname);
+const canonicalUrl = `${SITE.url}${Astro.url.pathname}`;
+const enUrl = `${SITE.url}${alt.en}`;
+const esUrl = `${SITE.url}${alt.es}`;
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOrganization',
+  name: SITE.name,
+  url: SITE.url,
+  description: SITE.tagline[locale],
+};
+
+const schemas = Array.isArray(jsonLd) ? [orgSchema, ...jsonLd] : jsonLd ? [orgSchema, jsonLd] : [orgSchema];
+const currentPath = Astro.url.pathname;
+const navBase = locale === 'es' ? '/es' : '';
+const statesHref = locale === 'es' ? '/es/#estados' : '/#states';
+const signsHref = locale === 'es' ? '/es/senales/' : '/road-signs/';
+const methHref = locale === 'es' ? '/es/metodologia/' : '/methodology/';
+const donateHref = locale === 'es' ? '/es/apoyar/' : '/donate/';
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonicalUrl} />
+    {!noindex && (
+      <>
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="es" href={esUrl} />
+        <link rel="alternate" hreflang="x-default" href={enUrl} />
+      </>
+    )}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={locale === 'es' ? 'es_US' : 'en_US'} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {schemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{t.skipToContent}</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href={homeUrl} class="brand-link" aria-label={`${SITE.name} ${locale === 'es' ? 'inicio' : 'home'}`}>
+          <BrandMark variant="light" />
+        </a>
+
+        <div class="nav-wrap">
+          <nav aria-label={locale === 'es' ? 'Navegación principal' : 'Primary navigation'}>
+            <ul class="nav-links" id="primary-nav">
+              <li>
+                <a
+                  href={statesHref}
+                  aria-current={currentPath.includes('/states/') || currentPath.includes('/estados/') ? 'page' : undefined}
+                >
+                  {t.navStates}
+                </a>
+              </li>
+              <li>
+                <a href={signsHref} aria-current={currentPath === signsHref ? 'page' : undefined}>
+                  {t.navSigns}
+                </a>
+              </li>
+              <li>
+                <a href={methHref} aria-current={currentPath === methHref ? 'page' : undefined}>
+                  {t.navMethodology}
+                </a>
+              </li>
+              <li>
+                <a href={donateHref} aria-current={currentPath === donateHref ? 'page' : undefined}>
+                  {t.navDonate}
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <div class="lang-switch" role="group" aria-label="Language">
+            <a href={alt.en} class={locale === 'en' ? 'is-active' : undefined} hreflang="en" lang="en">EN</a>
+            <a href={alt.es} class={locale === 'es' ? 'is-active' : undefined} hreflang="es" lang="es">ES</a>
+          </div>
+
+          <button
+            type="button"
+            class="nav-toggle"
+            id="nav-toggle-btn"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+          >
+            {t.navMenu}
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href={homeUrl} class="brand-link" style="margin-bottom: 12px;">
+              <BrandMark variant="dark" />
+            </a>
+            <p style="color: #cfe0da; font-size: 0.9rem; max-width: 340px; margin-top: 8px;">
+              {SITE.tagline[locale]}
+            </p>
+          </div>
+
+          <div>
+            <div class="footer-heading">{t.footerStudy}</div>
+            <ul class="footer-list">
+              <li><a href={locale === 'es' ? '/es/estados/california/' : '/states/california/'}>California (DMV)</a></li>
+              <li><a href={locale === 'es' ? '/es/estados/texas/' : '/states/texas/'}>Texas (DPS)</a></li>
+              <li><a href={locale === 'es' ? '/es/estados/florida/' : '/states/florida/'}>Florida (FLHSMV)</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="footer-heading">{t.footerResources}</div>
+            <ul class="footer-list">
+              <li><a href={signsHref}>{t.navSigns}</a></li>
+              <li><a href={methHref}>{t.footerMethodology}</a></li>
+              <li><a href={donateHref}>{t.navDonate}</a></li>
+              <li><a href={navBase ? alt.en : alt.es}>{locale === 'es' ? 'English Version' : 'Versión en Español'}</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="footer-heading">{t.footerProject}</div>
+            <ul class="footer-list">
+              <li><a href={locale === 'es' ? '/es/acerca/' : '/about/'}>{t.footerAbout}</a></li>
+              <li><a href={locale === 'es' ? '/es/contacto/' : '/contact/'}>{t.footerContact}</a></li>
+              <li><a href={locale === 'es' ? '/es/privacidad/' : '/privacy-policy/'}>{t.footerPrivacy}</a></li>
+              <li><a href={locale === 'es' ? '/es/terminos/' : '/terms/'}>{t.footerTerms}</a></li>
+              <li>
+                <button type="button" id="footer-privacy-btn" class="footer-link-btn">
+                  {t.footerChoices}
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>&copy; {SITE.year} {SITE.name}</span>
+          <span>{t.footerDisclaimer}</span>
+        </div>
+      </div>
+    </footer>
+
+    <ConsentBanner client:load locale={locale} gaMeasurementId={SITE.gaMeasurementId} />
+
+    <script>
+      const toggleBtn = document.getElementById('nav-toggle-btn');
+      const navList = document.getElementById('primary-nav');
+      if (toggleBtn && navList) {
+        toggleBtn.addEventListener('click', () => {
+          const open = navList.classList.toggle('is-open');
+          toggleBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+
+      const privacyBtn = document.getElementById('footer-privacy-btn');
+      if (privacyBtn) {
+        privacyBtn.addEventListener('click', () => {
+          window.dispatchEvent(new CustomEvent('permitcommons:open-privacy'));
+        });
+      }
+    </script>
+  </body>
+</html>
