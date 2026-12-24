@@ -151,15 +151,18 @@ export default function RoadSignSvg({ code, size = 148, label }: RoadSignSvgProp
 
       {code === 'railroad-crossbuck' && (
         <>
-          <g transform="rotate(28 60 60)">
-            <rect x="6" y="49" width="108" height="22" rx="3" fill="#FFFFFF" stroke="#111111" strokeWidth="3" />
-            <text x="60" y="64" textAnchor="middle" fill="#111111" fontSize="11.5" fontWeight="800" fontFamily="sans-serif">
-              RAILROAD
+          <g transform="rotate(34 60 60)">
+            <rect x="4" y="50" width="112" height="20" rx="2" fill="#FFFFFF" stroke="#111111" strokeWidth="2.8" />
+            <text x="27" y="63.5" textAnchor="middle" fill="#111111" fontSize="9.2" fontWeight="800" fontFamily="sans-serif" letterSpacing="0.3">
+              RAIL
+            </text>
+            <text x="93" y="63.5" textAnchor="middle" fill="#111111" fontSize="9.2" fontWeight="800" fontFamily="sans-serif" letterSpacing="0.3">
+              ROAD
             </text>
           </g>
-          <g transform="rotate(-28 60 60)">
-            <rect x="6" y="49" width="108" height="22" rx="3" fill="#FFFFFF" stroke="#111111" strokeWidth="3" />
-            <text x="60" y="64" textAnchor="middle" fill="#111111" fontSize="11.5" fontWeight="800" fontFamily="sans-serif">
+          <g transform="rotate(-34 60 60)">
+            <rect x="4" y="50" width="112" height="20" rx="2" fill="#FFFFFF" stroke="#111111" strokeWidth="2.8" />
+            <text x="60" y="63.5" textAnchor="middle" fill="#111111" fontSize="9.2" fontWeight="800" fontFamily="sans-serif" letterSpacing="0.6">
               CROSSING
             </text>
           </g>

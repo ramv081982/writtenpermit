@@ -8,8 +8,8 @@ export const SITE = {
   year: 2026,
   lastVerified: '2026-12-23',
   tagline: {
-    en: 'Free, manual-cited U.S. driver permit practice tests in English & Spanish.',
-    es: 'Simuladores gratuitos para el examen de manejo en EE. UU., citados al manual oficial.',
+    en: 'Written driving test practice tied directly to official U.S. state handbooks.',
+    es: 'Práctica para el examen escrito de manejo basada en manuales oficiales de EE. UU.',
   },
 } as const;
 

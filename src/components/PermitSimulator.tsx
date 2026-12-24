@@ -303,7 +303,7 @@ export default function PermitSimulator({
                 {evaluation.passed
                   ? isEs ? 'Puntaje aprobatorio alcanzado' : 'Passing score achieved'
                   : isEs ? 'Debajo del mínimo requerido' : 'Below passing threshold'}{' '}
-                — {evaluation.scorePercent}%
+                ({evaluation.scorePercent}%)
               </h2>
               <p style={{ margin: 0, color: 'var(--ink-primary)' }}>
                 {isEs
@@ -348,7 +348,7 @@ export default function PermitSimulator({
 
           <div className="grid-2" style={{ gap: '10px', marginTop: '18px' }}>
             {evaluation.byCategory.map((cat) => (
-              <div key={cat.category} style={{ background: '#fff', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-light)' }}>
+              <div key={cat.category} style={{ background: '#fff', padding: '10px 12px', borderRadius: '3px', border: '1px solid var(--border-light)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', fontWeight: 700, marginBottom: '5px' }}>
                   <span>{CATEGORY_LABELS[cat.category][locale]}</span>
                   <span>{cat.correct}/{cat.total} ({cat.percent}%)</span>
@@ -384,7 +384,7 @@ export default function PermitSimulator({
                     style={{
                       background: '#fff',
                       padding: '12px 14px',
-                      borderRadius: '8px',
+                      borderRadius: '3px',
                       border: `1px solid ${ok ? 'var(--correct-border)' : 'var(--wrong-border)'}`,
                     }}
                   >

@@ -13,12 +13,55 @@ const { locale } = Astro.props;
 const isEs = locale === 'es';
 const homeHref = isEs ? '/es/' : '/';
 
+const groups = [
+  {
+    key: 'regulatory',
+    swatch: '#C8102E',
+    title: { en: 'Regulatory signs', es: 'Señales reglamentarias' },
+    note: {
+      en: 'Red, white, and black. These are laws you must obey.',
+      es: 'Rojo, blanco y negro. Indican normas obligatorias.',
+    },
+    items: ROAD_SIGNS.filter((s) => s.category === 'regulatory'),
+  },
+  {
+    key: 'warning',
+    swatch: '#FACC15',
+    title: { en: 'Warning signs', es: 'Señales de advertencia' },
+    note: {
+      en: 'Yellow diamonds and the yellow pennant warn of hazards ahead.',
+      es: 'Rombos amarillos y el banderín alertan peligros adelante.',
+    },
+    items: ROAD_SIGNS.filter((s) => s.category === 'warning'),
+  },
+  {
+    key: 'school',
+    swatch: '#DDF000',
+    title: { en: 'School & pedestrian signs', es: 'Zonas escolares y peatones' },
+    note: {
+      en: 'Fluorescent yellow-green marks children and crossings.',
+      es: 'Amarillo-verde fluorescente para escuelas y peatones.',
+    },
+    items: ROAD_SIGNS.filter((s) => s.category === 'school'),
+  },
+  {
+    key: 'work-rail',
+    swatch: '#EA580C',
+    title: { en: 'Work zones & railroad crossings', es: 'Zonas de obra y cruces de tren' },
+    note: {
+      en: 'Orange for temporary road work. Round yellow and X crossbuck for tracks.',
+      es: 'Naranja para obras temporales. Círculo amarillo y cruz blanca para vías férreas.',
+    },
+    items: ROAD_SIGNS.filter((s) => s.category === 'work-zone' || s.category === 'railroad'),
+  },
+];
+
 const title = isEs
-  ? 'Quiz Visual de Señales de Tránsito (EE. UU.) | Gratis'
-  : 'U.S. Road Signs Practice Quiz (MUTCD SVG) | Free';
+  ? 'Señales de Tránsito en EE. UU. (Guía y Quiz) | PermitCommons'
+  : 'U.S. Road Signs Chart & Practice Quiz | PermitCommons';
 const description = isEs
-  ? `Practica ${ROAD_SIGNS.length} señales de tránsito de EE. UU. con gráficos vectoriales propios: formas, colores y acciones según el estándar federal MUTCD.`
-  : `Practice ${ROAD_SIGNS.length} U.S. traffic signs with crisp original SVG graphics, shape/color rules, and MUTCD 11th Edition references.`;
+  ? `Repasa ${ROAD_SIGNS.length} señales de tránsito de EE. UU. agrupadas por color y forma según el manual federal MUTCD, con quiz interactivo.`
+  : `Study ${ROAD_SIGNS.length} common U.S. road signs grouped by color and shape using federal MUTCD standards, plus a free practice quiz.`;
 ---
 
 <BaseLayout title={title} description={description} locale={locale}>
@@ -29,13 +72,13 @@ const description = isEs
         <span>/</span>
         <span>{isEs ? 'Señales de tránsito' : 'Road Signs'}</span>
       </nav>
-      <h1>
-        {isEs ? 'Quiz visual de señales de tránsito' : 'U.S. Road Signs Practice Quiz'}
+      <h1 style="margin-bottom: 10px;">
+        {isEs ? 'Señales de tránsito de EE. UU.' : 'U.S. Road Signs Chart & Quiz'}
       </h1>
-      <p style="max-width: 70ch; font-size: 1.03rem; margin-bottom: 0;">
+      <p style="max-width: 66ch; font-size: 1rem; margin-bottom: 0;">
         {isEs
-          ? `Las preguntas sobre señales representan hasta la mitad del examen escrito en estados como Texas. Practica las ${ROAD_SIGNS.length} señales esenciales dibujadas en vector propio según el estándar federal MUTCD.`
-          : `Traffic signs make up a major portion of every state permit exam (half of the written test in Texas). Practice ${ROAD_SIGNS.length} core signs rendered as original vector art following federal MUTCD standards.`}
+          ? `Las señales ocupan gran parte del examen escrito (en Texas son exactamente la mitad: 15 de 30). Primero haz el quiz rápido y abajo tienes la tabla completa de ${ROAD_SIGNS.length} señales agrupadas por tipo.`
+          : `Signs take up a big chunk of the written exam (exactly half in Texas: 15 of 30). Run the quick quiz first, or scroll down for all ${ROAD_SIGNS.length} signs organized by MUTCD category like a printed handbook.`}
       </p>
     </div>
   </section>
@@ -48,25 +91,45 @@ const description = isEs
 
   <section class="section section-surface section-border">
     <div class="container">
-      <h2>{isEs ? 'Guía rápida de referencia' : 'Visual sign reference guide'}</h2>
-      <p style="max-width: 68ch; margin-bottom: 24px;">
+      <h2 style="margin-bottom: 6px;">
+        {isEs ? 'Tabla de referencia por color y forma' : 'Reference chart by sign type'}
+      </h2>
+      <p style="max-width: 64ch; margin-bottom: 6px;">
         {isEs
-          ? 'Aprende primero la forma y el color: en carretera (y en el examen) identifican el tipo de mensaje antes de leer la leyenda.'
-          : 'Memorize shape and color first — they tell you a sign’s legal meaning before you even read its lettering.'}
+          ? 'En carretera y en el examen, el color y la silueta te adelantan qué hacer incluso antes de leer el texto.'
+          : 'On the road and on the test, shape and color tell you what kind of rule applies before you read a single word.'}
       </p>
 
-      <div class="grid-4">
-        {ROAD_SIGNS.map((sign) => (
-          <article class="sign-card">
-            <div class="sign-card-art">
-              <RoadSignSvg code={sign.code} size={96} label={sign.name[locale]} />
-            </div>
-            <h3 style="font-size: 1.05rem; margin-bottom: 2px;">{sign.name[locale]}</h3>
-            <p style="font-size: 0.84rem; margin: 0;">{sign.colorMeaning[locale]}</p>
-            <span style="font-size: 0.74rem; color: var(--ink-muted); font-weight: 600;">{sign.mutcdRef}</span>
-          </article>
-        ))}
-      </div>
+      {groups.map((group) => (
+        <div class="sign-group" id={`group-${group.key}`}>
+          <div class="sign-group-head">
+            <h3 class="sign-group-title" style="font-size: 1.2rem;">
+              <span class="sign-swatch" style={`background: ${group.swatch};`} aria-hidden="true" />
+              {group.title[locale]}
+            </h3>
+            <span style="font-size: 0.86rem; color: var(--ink-muted);">{group.note[locale]}</span>
+          </div>
+
+          <div class="sign-entry-grid">
+            {group.items.map((sign) => (
+              <article class="sign-entry">
+                <div class="sign-entry-art">
+                  <RoadSignSvg code={sign.code} size={80} label={sign.name[locale]} />
+                </div>
+                <div>
+                  <h4 style="margin: 0 0 4px; font-size: 0.98rem; font-weight: 700; color: var(--ink);">
+                    {sign.name[locale]}
+                  </h4>
+                  <p style="font-size: 0.84rem; margin: 0 0 4px; color: var(--ink-2); line-height: 1.44;">
+                    {sign.actionRequired[locale]}
+                  </p>
+                  <span class="sign-code-line">{sign.mutcdRef}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   </section>
 </BaseLayout>

@@ -3,25 +3,27 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config/site';
 ---
 <BaseLayout
-  title="About PermitCommons | Free Bilingual Permit Prep"
-  description="Why PermitCommons was created: free, accurate, bilingual U.S. driver permit practice tests with direct .gov handbook citations and zero paywalls."
+  title="About PermitCommons | Written Driving Test Practice"
+  description="Why PermitCommons exists: straightforward English and Spanish practice tests for California, Texas, and Florida linked to official state handbooks."
   locale="en"
 >
   <section class="section">
     <div class="container-narrow prose">
       <h1>About {SITE.name}</h1>
       <p>
-        {SITE.name} was built to fix two common frustrations with online U.S. driver permit practice sites: aggressive paywalls that lock missed-question reviews behind subscriptions, and outdated or poorly translated answers that contradict official state manuals.
+        Studying for a written driving test online is more frustrating than it needs to be. Half the sites lock missed questions behind a monthly subscription; the other half recycle outdated numbers or rough machine translations that disagree with the actual handbook.
       </p>
-      <h2>What makes this site different</h2>
+      <p>
+        {SITE.name} is a plain, free alternative built around the published state manuals for California, Texas, and Florida. Every question is written from scratch in both English and Spanish, and every explanation links back to the state agency's own <code>.gov</code> page so you can double-check it yourself.
+      </p>
+      <h2>How the site is run</h2>
       <ul>
-        <li><strong>Open to all:</strong> Students, families, driving instructors, and public libraries can use every tool without creating an account.</li>
-        <li><strong>True English &amp; Spanish parity:</strong> Questions are written natively in both languages so Spanish-speaking drivers can study the real rules clearly.</li>
-        <li><strong>Direct official citations:</strong> Every rationale links back to the state agency’s <code>.gov</code> manual or the federal MUTCD so you can verify the rule yourself.</li>
-        <li><strong>Independent and clear:</strong> We do not impersonate any DMV or sell insurance leads. We state clearly that we are an independent educational project.</li>
+        <li>No accounts, popups, or paid review locks. Anyone studying (or teaching in a school or library) can open a test right away.</li>
+        <li>Independent from every state agency. We are not a DMV, we do not sell insurance quotes, and we do not copy confidential office exam questions.</li>
+        <li>If a rule changes, readers can flag the exact question ID from the answer box so it gets fixed promptly.</li>
       </ul>
       <p>
-        Read our <a href="/methodology/">Verification Methodology</a> or report a handbook change via our <a href="/contact/">correction desk</a>.
+        See the <a href="/methodology/">sources and methodology</a> page for official handbook links, or <a href="/contact/">send a correction</a> if you spot an outdated rule.
       </p>
     </div>
   </section>

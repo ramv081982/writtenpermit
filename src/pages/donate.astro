@@ -3,23 +3,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config/site';
 ---
 <BaseLayout
-  title="Support PermitCommons (Optional Donations) | Free Forever"
-  description="PermitCommons is 100% free with zero paywalls. Learn how optional voluntary donations help cover domain, hosting, and handbook updates."
+  title="Support PermitCommons | Optional Contributions"
+  description="PermitCommons stays free for every learner. Optional contributions help cover domain renewal, hosting, and annual state handbook checks."
   locale="en"
 >
   <section class="section">
     <div class="container-narrow prose">
-      <h1>Support PermitCommons</h1>
+      <h1>Support {SITE.name}</h1>
       <p>
-        Every practice test, missed-question review, and road-sign quiz on {SITE.name} is free for everyone — no paywalls, no accounts, and no "cheat sheet" upsells.
+        Every practice test, missed-question review, and road signs chart on this site stays open for free. You do not need to pay or create an account to use any part of it.
       </p>
 
-      <div class="panel" style="margin-block: 24px;">
-        <h2 style="margin-top: 0;">Voluntary Support</h2>
+      <div class="panel" style="margin-block: 22px;">
+        <h2 style="margin-top: 0;">Optional contribution</h2>
         {SITE.donationUrl ? (
           <>
             <p style="margin-bottom: 16px;">
-              If {SITE.name} helped you pass your permit exam, you can leave a voluntary contribution to help cover domain registration, hosting, and annual handbook verification across more states.
+              If these practice sheets helped you get ready for your exam, you can leave a voluntary contribution to help cover domain costs, hosting, and annual handbook updates.
             </p>
             <a href={SITE.donationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-amber">
               Make a voluntary donation
@@ -27,16 +27,16 @@ import { SITE } from '../config/site';
           </>
         ) : (
           <p style="margin-bottom: 0;">
-            Our optional donation link is being finalized as we move to our permanent domain. Meanwhile, the best way to support the project is to <strong>share it with friends, schools, or local libraries</strong> — or send a handbook update through our <a href="/contact/">correction form</a>.
+            The donation link will be turned on once we move to the permanent domain. For now, sharing the site with someone preparing for their permit (or <a href="/contact/">flagging an outdated rule</a>) helps the most.
           </p>
         )}
       </div>
 
-      <h2>Transparency</h2>
+      <h2>A few straight facts</h2>
       <ul>
-        <li><strong>What donations pay for:</strong> Annual domain renewal, static hosting, and time spent auditing state <code>.gov</code> handbook updates and expanding to additional states.</li>
-        <li><strong>Not a charity:</strong> {SITE.name} is an independent educational project, not a 501(c)(3) nonprofit organization. Voluntary contributions are <strong>not tax-deductible</strong>.</li>
-        <li><strong>Never gated:</strong> Whether you contribute or not, every feature on this site stays 100% unlocked.</li>
+        <li><strong>What it covers:</strong> Annual domain renewal, static hosting, and the time spent reviewing state <code>.gov</code> handbooks.</li>
+        <li><strong>Not tax-deductible:</strong> {SITE.name} is an independent educational project, not a 501(c)(3) charity. Contributions are not tax-deductible.</li>
+        <li><strong>Nothing locked:</strong> Contributing does not unlock extra questions because nothing is locked in the first place.</li>
       </ul>
     </div>
   </section>

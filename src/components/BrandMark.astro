@@ -1,26 +1,54 @@
 ---
 interface Props {
   variant?: 'light' | 'dark';
+  locale?: 'en' | 'es';
 }
 
-const { variant = 'light' } = Astro.props;
+const { variant = 'light', locale = 'en' } = Astro.props;
 const isDark = variant === 'dark';
 ---
 
 <span class="brand-mark">
-  <svg width="32" height="32" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-    <rect x="2" y="2" width="36" height="36" rx="9" fill={isDark ? '#1D463D' : '#13312B'} />
-    <path d="M20 7.5L30.5 18L20 32.5L9.5 18L20 7.5Z" fill="#D97706" />
-    <path d="M20 11.2L27 18.2L20 28.2L13 18.2L20 11.2Z" fill={isDark ? '#1D463D' : '#13312B'} />
+  <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <rect
+      x="1.5"
+      y="1.5"
+      width="29"
+      height="29"
+      rx="3"
+      fill={isDark ? '#F2C200' : '#0B4F8A'}
+      stroke={isDark ? '#1C1B19' : '#1C1B19'}
+      stroke-width="2"
+    />
     <path
-      d="M16 19.6L19.1 22.7L24.6 16.3"
-      stroke="#FEF3C7"
-      stroke-width="2.6"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      d="M11 24L13.6 8H18.4L21 24"
+      stroke={isDark ? '#1C1B19' : '#FFFFFF'}
+      stroke-width="2.4"
+      stroke-linecap="square"
+    />
+    <line
+      x1="16"
+      y1="9"
+      x2="16"
+      y2="13.5"
+      stroke={isDark ? '#1C1B19' : '#F2C200'}
+      stroke-width="2.2"
+    />
+    <line
+      x1="16"
+      y1="17.5"
+      x2="16"
+      y2="23"
+      stroke={isDark ? '#1C1B19' : '#F2C200'}
+      stroke-width="2.2"
     />
   </svg>
-  <span class="brand-wordmark" style={`color: ${isDark ? '#FFFFFF' : '#13312B'};`}>
-    Permit<span style={`color: ${isDark ? '#FCD34D' : '#B45309'};`}>Commons</span>
+  <span>
+    <span class="brand-wordmark" style={`color: ${isDark ? '#FFFFFF' : '#1C1B19'};`}>
+      PermitCommons
+    </span>
+    <span class="brand-sub" style={`color: ${isDark ? '#C5C0B5' : '#625E55'};`}>
+      {locale === 'es' ? 'Manuales de EE. UU.' : 'U.S. Driving Manuals'}
+    </span>
   </span>
 </span>
