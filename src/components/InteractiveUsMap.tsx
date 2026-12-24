@@ -94,12 +94,12 @@ export default function InteractiveUsMap({
       <div className="us-map-stage">
         {variant === 'dashboard' && activeState && (
           <div className="dash-map-caption">
-            <span>
+            <span className="dash-map-active-pill">
               <i className="legend-dot is-selected" />{' '}
-              <strong>{activeState.name}</strong> ({activeState.agencyAcronym})
+              <strong>{activeState.name}</strong> · {activeState.agencyAcronym}
             </span>
             <span className="dash-map-hint">
-              {isEs ? 'Haz clic en otro estado en el mapa' : 'Click any highlighted state'}
+              {isEs ? 'Clic en otro estado para cambiar' : 'Click any emerald state to switch'}
             </span>
           </div>
         )}
@@ -116,12 +116,12 @@ export default function InteractiveUsMap({
         >
           <defs>
             <linearGradient id={gradActiveId} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={variant === 'dashboard' ? '#3B82F6' : '#2563EB'} />
-              <stop offset="100%" stopColor={variant === 'dashboard' ? '#1D4ED8' : '#1D4ED8'} />
+              <stop offset="0%" stopColor="#14967F" />
+              <stop offset="100%" stopColor="#0F6D5E" />
             </linearGradient>
             <linearGradient id={gradSelId} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#FBBF24" />
-              <stop offset="100%" stopColor="#D97706" />
+              <stop offset="0%" stopColor="#FB923C" />
+              <stop offset="100%" stopColor="#EA580C" />
             </linearGradient>
           </defs>
 
@@ -194,7 +194,7 @@ export default function InteractiveUsMap({
                       y1={s.cy}
                       x2={lx - 13}
                       y2={ly}
-                      stroke={variant === 'dashboard' ? 'rgba(255,255,255,0.65)' : '#1D56B8'}
+                      stroke="#0F6D5E"
                       strokeWidth="1.4"
                       pointerEvents="none"
                     />
@@ -205,9 +205,9 @@ export default function InteractiveUsMap({
                       y="-10"
                       width="28"
                       height="19"
-                      rx="5"
-                      fill={isSel ? '#141413' : 'rgba(255,255,255,0.95)'}
-                      stroke={isSel ? '#FBBF24' : '#1D56B8'}
+                      rx="5.5"
+                      fill={isSel ? '#111827' : 'rgba(255,255,255,0.96)'}
+                      stroke={isSel ? '#FB923C' : '#0F6D5E'}
                       strokeWidth={isSel ? '1.6' : '1.2'}
                       pointerEvents="none"
                     />
@@ -215,7 +215,7 @@ export default function InteractiveUsMap({
                       x="0"
                       y="3.5"
                       textAnchor="middle"
-                      fill={isSel ? '#FFFFFF' : '#141413'}
+                      fill={isSel ? '#FFFFFF' : '#0F172A'}
                       fontSize="10.5"
                       fontWeight="800"
                       fontFamily="Inter, system-ui, sans-serif"
@@ -252,18 +252,18 @@ export default function InteractiveUsMap({
               <span className="map-card-code">
                 {activeState.stateCode} · {activeState.agencyAcronym}
               </span>
-              <h3 style={{ margin: '3px 0 0', fontSize: '1.38rem' }}>{activeState.name}</h3>
+              <h3 style={{ margin: '3px 0 0', fontSize: '1.4rem' }}>{activeState.name}</h3>
             </div>
             <div className="mini-ring" title={`${masteryPct}%`}>
               <svg viewBox="0 0 44 44" width="48" height="48" aria-hidden="true">
-                <circle cx="22" cy="22" r="18" fill="none" stroke="#E5E2DB" strokeWidth="4" />
+                <circle cx="22" cy="22" r="18" fill="none" stroke="#E2ECE9" strokeWidth="4.2" />
                 <circle
                   cx="22"
                   cy="22"
                   r="18"
                   fill="none"
-                  stroke="#1D56B8"
-                  strokeWidth="4"
+                  stroke="#0F6D5E"
+                  strokeWidth="4.2"
                   strokeDasharray={`${Math.round((masteryPct / 100) * 113.1)} 113.1`}
                   strokeLinecap="round"
                   transform="rotate(-90 22 22)"
@@ -294,14 +294,14 @@ export default function InteractiveUsMap({
             {onLaunchOfficial ? (
               <button
                 type="button"
-                className="btn btn-dark"
+                className="btn btn-coral"
                 style={{ width: '100%' }}
                 onClick={() => onLaunchOfficial(activeState.slug)}
               >
                 {isEs ? `Abrir examen de ${activeState.name} →` : `Start ${activeState.name} exam →`}
               </button>
             ) : (
-              <a href={activeState.dashHref} className="btn btn-dark" style={{ width: '100%' }}>
+              <a href={activeState.dashHref} className="btn btn-coral" style={{ width: '100%' }}>
                 {isEs ? `Entrar al panel de ${activeState.name} →` : `Open ${activeState.name} dashboard →`}
               </a>
             )}

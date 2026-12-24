@@ -57,27 +57,33 @@ const description = isEs
 ---
 
 <BaseLayout title={title} description={description} locale={locale}>
-  {/* LAYERED EDITORIAL HERO COLLAGE */}
+  {/* CHAPTER 1: DAYLIGHT LAYERED EDITORIAL HERO COLLAGE */}
   <section class="home-hero-layered">
     <div class="container home-hero-grid">
       <div class="home-hero-copy">
         <h1>
-          {isEs
-            ? 'Domina el examen escrito de manejo en 10 estados.'
-            : 'Master your written driving test across 10 states.'}
+          {isEs ? (
+            <>
+              Aprueba tu examen de manejo <span class="text-emerald-accent">a la primera.</span>
+            </>
+          ) : (
+            <>
+              Pass your written driving test <span class="text-emerald-accent">on your first try.</span>
+            </>
+          )}
         </h1>
         <p class="home-subtitle">
           {isEs
-            ? 'Explora el mapa interactivo de EE. UU., practica maniobras reales en pantalla y lanza simuladores oficiales en superposición sin salir de tu panel. Gratis, bilingüe y citado a manuales .gov.'
-            : 'Pick your state on our live U.S. map, rehearse real road maneuvers interactively, and launch full-length official simulators in a clean focus overlay. Free, bilingual, and cited to .gov manuals.'}
+            ? 'Elige tu estado en el mapa interactivo, practica maniobras viales en vivo y abre simuladores oficiales en superposición. 100% gratis, bilingüe y citado a manuales .gov.'
+            : 'Pick your state on our live U.S. map, rehearse real road maneuvers interactively, and launch official full-length tests in a clean focus overlay. 100% free, bilingual, and cited to .gov manuals.'}
         </p>
 
         <div class="hero-cta-row">
-          <a href={dashBase} class="btn btn-dark hero-btn-lg">
+          <a href={dashBase} class="btn btn-coral hero-btn-lg">
             {isEs ? 'Abrir Panel de Estudio' : 'Open Study Dashboard'} →
           </a>
           <a href={isEs ? '#mapa' : '#map'} class="btn btn-outline hero-btn-lg">
-            {isEs ? 'Explorar mapa interactivo' : 'Explore live U.S. map'} ↓
+            {isEs ? 'Elegir en el mapa' : 'Pick on U.S. map'} ↓
           </a>
         </div>
 
@@ -99,7 +105,7 @@ const description = isEs
         </div>
       </div>
 
-      {/* TRUE MULTI-PLANE OVERLAPPING COLLAGE: Editorial Photo + Tilted Sticker + Floating Interactive Quiz */}
+      {/* MULTI-PLANE OVERLAPPING COLLAGE: Editorial Photo + Tilted Sticker + Floating Interactive Quiz */}
       <div class="hero-collage">
         <figure class="collage-photo-frame">
           <img
@@ -116,12 +122,10 @@ const description = isEs
           />
         </figure>
 
-        {/* Overlapping Sign Sticker (Plane 2A) */}
         <div class="collage-sign-sticker" aria-hidden="true">
           <RoadSignSvg code="school-zone" size={50} />
         </div>
 
-        {/* Overlapping Verified Fact Tag (Plane 2B) */}
         <div class="collage-float-tag">
           <span class="collage-tag-dot" aria-hidden="true" />
           <div>
@@ -130,7 +134,6 @@ const description = isEs
           </div>
         </div>
 
-        {/* Overlapping Floating Interactive Sample Question (Plane 3) */}
         <div class="collage-float-widget">
           <QuickCheckWidget client:load locale={locale} items={quickItems} />
         </div>
@@ -138,13 +141,13 @@ const description = isEs
     </div>
   </section>
 
-  {/* SECTION 2: DYNAMIC INTERACTIVE U.S. MAP WITH OVERLAPPING TELEMETRY CARD */}
-  <section class="section section-surface section-border" id={isEs ? 'mapa' : 'map'}>
+  {/* CHAPTER 2: DYNAMIC INTERACTIVE U.S. MAP IN SOFT MINT-DAYLIGHT BAND */}
+  <section class="section section-mint section-border" id={isEs ? 'mapa' : 'map'}>
     <div class="container">
       <div class="section-head-split">
         <div style="max-width: 660px;">
-          <span class="badge badge-forest" style="margin-bottom: 8px;">
-            {isEs ? 'Mapa dinámico interactivo' : 'Live interactive U.S. map'}
+          <span class="badge badge-emerald" style="margin-bottom: 8px;">
+            {isEs ? 'Paso 1 · Mapa interactivo' : 'Step 1 · Live U.S. map'}
           </span>
           <h2 style="margin-bottom: 6px;">
             {isEs ? 'Selecciona tu estado directamente en el mapa' : 'Pick your state straight from the map'}
@@ -155,8 +158,8 @@ const description = isEs
               : 'Every state enforces distinct traffic laws, pass marks, and exam sections. Hover or click any of the 10 active states to inspect its live telemetry card and your saved readiness ring.'}
           </p>
         </div>
-        <a href={dashBase} class="btn btn-outline btn-sm">
-          {isEs ? 'Ver los 10 en el Panel →' : 'Open all 10 in Dashboard →'}
+        <a href={dashBase} class="btn btn-emerald btn-sm">
+          {isEs ? 'Abrir Panel con los 10 estados →' : 'Open 10-state Dashboard →'}
         </a>
       </div>
 
@@ -164,15 +167,66 @@ const description = isEs
     </div>
   </section>
 
-  {/* SECTION 3: INTERACTIVE ROAD SCENARIO LAB */}
-  <section class="section section-tint section-border" id={isEs ? 'laboratorio' : 'road-lab'}>
+  {/* CHAPTER 3: INTERACTIVE ROAD SCENARIO LAB + 3D VISUAL PREVIEW */}
+  <section class="section section-surface section-border" id={isEs ? 'laboratorio' : 'road-lab'}>
     <div class="container">
       <RoadScenarioLab client:load locale={locale} />
+
+      {/* Clean 2-Card 3D Visual Showcase leading directly into the Dashboard */}
+      <div class="showcase-3d-grid" style="margin-top: 32px;">
+        <article class="showcase-3d-card">
+          <div class="showcase-3d-media">
+            <img
+              src="/images/sim-highway-3d.jpg"
+              alt={isEs ? 'Escena 3D de autopista e incorporación segura' : '3D isometric highway merge scene'}
+              width="960"
+              height="540"
+              loading="lazy"
+            />
+            <span class="ribbon-pill is-coral">{isEs ? 'Simulador Oficial' : 'Official Simulator'}</span>
+          </div>
+          <div class="showcase-3d-body">
+            <h3>{isEs ? 'Exámenes completos sin distracciones' : 'Full-length exams in focus overlay'}</h3>
+            <p>
+              {isEs
+                ? 'Entra al Panel de Estudio y abre exámenes reales (46 preg. en CA, 30 en TX, 50 en FL, 20 con mínimo de señales en NY) en capa superpuesta.'
+                : 'Open your Study Dashboard and run full state exam formats (46 Qs in CA, 30 in TX, 50 in FL, dual-section NY & GA) inside a focused overlay.'}
+            </p>
+            <a href={dashBase} class="btn btn-emerald btn-sm">
+              {isEs ? 'Ir a la ruta de estudio →' : 'Go to study path →'}
+            </a>
+          </div>
+        </article>
+
+        <article class="showcase-3d-card">
+          <div class="showcase-3d-media">
+            <img
+              src="/images/sim-intersection-3d.jpg"
+              alt={isEs ? 'Escena 3D de intersección con autobús escolar y cruce peatonal' : '3D isometric intersection with school bus and crosswalk'}
+              width="960"
+              height="540"
+              loading="lazy"
+            />
+            <span class="ribbon-pill is-emerald">{isEs ? 'Señales y Prioridad' : 'Signs & Right-of-Way'}</span>
+          </div>
+          <div class="showcase-3d-body">
+            <h3>{isEs ? `${ROAD_SIGNS.length} señales federales MUTCD con quiz visual` : `${ROAD_SIGNS.length} MUTCD road signs with visual quiz`}</h3>
+            <p>
+              {isEs
+                ? 'En Texas, Ohio y Georgia las señales valen hasta la mitad de la prueba. Reconoce formas, colores y acciones obligatorias sin memorizar a ciegas.'
+                : 'In Texas, Ohio, and Georgia, road signs count for up to half the exam. Master shapes, colors, and mandatory actions visually.'}
+            </p>
+            <a href={signsHref} class="btn btn-outline btn-sm">
+              {isEs ? 'Abrir guía visual de señales →' : 'Open visual signs chart →'}
+            </a>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
-  {/* SECTION 4: FULL 10-STATE COMPARISON TABLE + ROAD SIGNS STRIP */}
-  <section class="section section-surface section-border" id={isEs ? 'estados' : 'states'}>
+  {/* CHAPTER 4: CLEAN 10-STATE COMPARISON TABLE + VERIFIED .GOV NOTES */}
+  <section class="section section-tint section-border" id={isEs ? 'estados' : 'states'}>
     <div class="container">
       <div class="section-head-split" style="margin-bottom: 22px;">
         <div style="max-width: 640px;">
@@ -181,12 +235,12 @@ const description = isEs
           </h2>
           <p style="margin-bottom: 0;">
             {isEs
-              ? 'Números oficiales verificados en las agencias estatales: cantidad de preguntas en ventanilla, mínimo para aprobar y acceso directo al panel o simulador.'
-              : 'Verified state agency specifications: official test length, passing threshold, and direct launch into either the layered dashboard or standalone simulator.'}
+              ? 'Números verificados directamente en los portales estatales: preguntas en ventanilla, mínimo para aprobar y entrada rápida al panel o simulador.'
+              : 'Verified state agency specifications: official test length, passing threshold, and quick launch into the dashboard or standalone simulator.'}
           </p>
         </div>
-        <a href={signsHref} class="btn btn-outline btn-sm">
-          {isEs ? `Guía visual de ${ROAD_SIGNS.length} señales →` : `${ROAD_SIGNS.length} MUTCD road signs →`}
+        <a href={dashBase} class="btn btn-coral btn-sm">
+          {isEs ? 'Empezar ahora gratis →' : 'Start free now →'}
         </a>
       </div>
 
@@ -228,44 +282,24 @@ const description = isEs
         </table>
       </div>
 
-      <div class="signs-callout" style="margin-top: 34px;">
-        <div style="max-width: 520px;">
-          <h2 style="margin-bottom: 8px;">{isEs ? 'Señales de tránsito (MUTCD)' : 'Road signs practice & chart'}</h2>
-          <p style="margin-bottom: 16px;">
-            {isEs
-              ? `En Texas, Ohio y Georgia las señales valen hasta la mitad de la prueba. Practica las ${ROAD_SIGNS.length} señales esenciales por forma y color.`
-              : `In Texas, Ohio, and Georgia, road signs count for up to half the exam. Drill all ${ROAD_SIGNS.length} core signs grouped by shape and color.`}
-          </p>
-          <a href={signsHref} class="btn btn-outline">
-            {isEs ? 'Abrir guía y quiz de señales' : 'Open road signs chart'} →
-          </a>
-        </div>
-        <div class="signs-callout-row" aria-hidden="true">
-          <RoadSignSvg code="stop" size={58} />
-          <RoadSignSvg code="yield" size={58} />
-          <RoadSignSvg code="school-zone" size={58} />
-          <RoadSignSvg code="railroad-crossbuck" size={58} />
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-top: 40px; gap: 36px;">
-        <div>
-          <h3>{isEs ? 'Florida: botón en inglés dentro de cada pregunta' : 'Testing in Florida? Read the English terms'}</h3>
-          <p style="font-size: 0.94rem;">
+      <div class="grid-2" style="margin-top: 38px; gap: 36px;">
+        <div class="panel">
+          <h3>{isEs ? 'Florida: botón en inglés dentro de cada pregunta' : 'Testing in Florida? Check official English terms'}</h3>
+          <p style="font-size: 0.93rem; margin-bottom: 0;">
             {isEs
               ? 'Desde el 6 de febrero de 2026, Florida aplica el examen Clase E únicamente en inglés. Tanto en el panel superpuesto como en cada simulador tienes el botón "Ver en inglés" sin perder tu avance.'
               : 'Since February 6, 2026, Florida administers all Class E knowledge and skills exams exclusively in English. Use the inline language toggle inside any question to check both languages.'}
           </p>
         </div>
-        <div>
-          <h3>{isEs ? 'De dónde salen las respuestas' : 'Where the answers come from'}</h3>
-          <p style="font-size: 0.94rem;">
+        <div class="panel">
+          <h3>{isEs ? 'Transparencia total sobre las preguntas' : 'Where every answer comes from'}</h3>
+          <p style="font-size: 0.93rem; margin-bottom: 12px;">
             {isEs
-              ? 'Los exámenes reales en ventanilla son confidenciales. Cada reactivo está redactado con palabras propias sobre los manuales públicos .gov de los 10 estados. Si una regla cambia, puedes reportarla desde la misma explicación.'
-              : 'Live exam banks at state offices are confidential. Every question here is written fresh from the public .gov handbooks across all 10 states. Spot a law change? Report it right from the explanation.'}
+              ? 'Los exámenes oficiales en ventanilla son confidenciales. Cada reactivo aquí se redacta con palabras propias sobre los manuales públicos .gov de los 10 estados.'
+              : 'Live exam banks at state offices are confidential. Every question here is written fresh from public .gov handbooks across all 10 states.'}
           </p>
-          <div style="display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; font-weight: 600;">
-            <a href={methHref}>{isEs ? 'Fuentes y metodología' : 'Sources & methodology'}</a>
+          <div style="display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.88rem; font-weight: 600;">
+            <a href={methHref}>{isEs ? 'Fuentes y metodología →' : 'Sources & methodology →'}</a>
             <a href={donateHref}>{isEs ? 'Apoyar (opcional)' : 'Support this site'}</a>
           </div>
         </div>

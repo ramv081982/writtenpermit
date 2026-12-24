@@ -8,13 +8,19 @@ const isDark = variant === 'dark';
 ---
 
 <span class="brand-mark">
-  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-    <rect width="28" height="28" rx="7" fill={isDark ? '#FFFFFF' : '#141413'} />
-    <path d="M9.5 20.5L11.7 7.5H16.3L18.5 20.5" stroke={isDark ? '#141413' : '#FFFFFF'} stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-    <line x1="14" y1="8.8" x2="14" y2="12.2" stroke="#5B93F0" stroke-width="2" stroke-linecap="round" />
-    <line x1="14" y1="15.8" x2="14" y2="19.2" stroke="#5B93F0" stroke-width="2" stroke-linecap="round" />
+  <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+    <rect width="30" height="30" rx="8.5" fill={isDark ? '#FFFFFF' : '#0F6D5E'} />
+    <path
+      d="M10 22L12.4 8H17.6L20 22"
+      stroke={isDark ? '#0F6D5E' : '#FFFFFF'}
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <line x1="15" y1="9.5" x2="15" y2="13.1" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" />
+    <line x1="15" y1="16.9" x2="15" y2="20.5" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" />
   </svg>
-  <span class="brand-wordmark" style={`color: ${isDark ? '#FFFFFF' : '#141413'};`}>
-    PermitCommons
+  <span class="brand-wordmark" style={`color: ${isDark ? '#FFFFFF' : '#111827'};`}>
+    Permit<span style={`color: ${isDark ? '#6EE7B7' : '#0F6D5E'};`}>Commons</span>
   </span>
 </span>

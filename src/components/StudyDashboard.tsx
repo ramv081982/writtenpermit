@@ -13,6 +13,7 @@ import PermitSimulator from './PermitSimulator';
 import RoadScenarioLab from './RoadScenarioLab';
 import RoadSignsQuiz from './RoadSignsQuiz';
 import RoadSignSvg from './RoadSignSvg';
+import TopicIconSvg, { getTopicTierLabel, TOPIC_VISUAL_META } from './TopicIconSvg';
 
 interface StudyDashboardProps {
   readonly locale: Locale;
@@ -115,7 +116,7 @@ export default function StudyDashboard({
   const missedSet = new Set(progress.missedIds);
   const masteredCount = activeSpec.questions.filter((q) => masteredSet.has(q.id)).length;
   const masteryPct = Math.round((masteredCount / Math.max(1, activeSpec.questions.length)) * 100);
-  const ringCircumference = 2 * Math.PI * 22; // ~138.23
+  const ringCircumference = 2 * Math.PI * 22;
   const ringFilled = (masteryPct / 100) * ringCircumference;
   const missedQuestions = activeSpec.questions.filter((q) => missedSet.has(q.id));
   const examScores = progress.scores.filter((s) => s.mode === 'exam');
@@ -177,7 +178,6 @@ export default function StudyDashboard({
     });
   }
 
-  // Contextual real exam prep spotlight grounded strictly in verified agency rules
   const spotlightTip = useMemo(() => {
     if (activeSpec.slug === 'florida') {
       return {
@@ -208,10 +208,10 @@ export default function StudyDashboard({
     return {
       kicker: `${activeSpec.agencyAcronym} · ${activeSpec.passingScoreLabel[locale]}`,
       title: isEs
-        ? 'Practica maniobras reales antes de pasar al simulacro cronometrado'
+        ? 'Practica maniobras reales antes de pasar al simulacro oficial'
         : 'Visualize real maneuvers before launching your mock exam',
       body: isEs
-        ? 'Combina los quizzes superpuestos con el Laboratorio Vial interactivo (llantas en pendiente, autobús escolar con mediana y cruces de 4 altos) para memorizar la lógica del manual sin adivinar.'
+        ? 'Combina los quizzes superpuestos con el Laboratorio Vial interactivo (llantas en pendiente, autobús escolar con mediana y cruces de 4 altos) para dominar la lógica del manual.'
         : 'Pair focus-overlay quizzes with the interactive Road Scenario Lab (hill parking wheels, school bus medians, and 4-way stops) so you understand the logic behind every rule.',
     };
   }, [activeSpec, isEs, locale]);
@@ -220,21 +220,10 @@ export default function StudyDashboard({
     <div className="dash-shell">
       {/* Depth-scaled background wrapper: gently recedes & blurs when Focus Overlay is active */}
       <div className={`dash-bg-wrap ${overlay ? 'is-overlay-open' : ''}`} aria-hidden={Boolean(overlay)}>
-        {/* LAYER 1: Atmospheric Driving-Cockpit Photo Band + Embedded Interactive U.S. Map */}
-        <section className="dash-band dash-band-photo">
-          <img
-            src="/images/driver-cockpit.jpg"
-            alt=""
-            aria-hidden="true"
-            className="dash-band-bg-img"
-            width="1344"
-            height="756"
-            loading="eager"
-          />
-          <div className="dash-band-scrim" aria-hidden="true" />
-
-          <div className="container dash-band-inner">
-            <div className="dash-state-bar" role="tablist" aria-label={isEs ? 'Elegir estado' : 'Choose state'}>
+        {/* LAYER 1: LUMINOUS DAYLIGHT MOBILITY HEADER + DYNAMIC PERMIT CARD + EMBEDDED LIVE U.S. MAP */}
+        <section className="dash-hero-light">
+          <div className="container">
+            <div className="dash-state-bar-light" role="tablist" aria-label={isEs ? 'Elegir estado' : 'Choose state'}>
               {states.map((st) => {
                 const active = st.slug === activeSpec.slug;
                 return (
@@ -243,7 +232,7 @@ export default function StudyDashboard({
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    className={`dash-state-pill ${active ? 'is-active' : ''}`}
+                    className={`dash-state-pill-light ${active ? 'is-active' : ''}`}
                     onClick={() => selectState(st.slug)}
                   >
                     <span className="dash-pill-code">{st.stateCode}</span>
@@ -255,20 +244,42 @@ export default function StudyDashboard({
 
             <div className="dash-hero-split">
               <div className="dash-hero-text">
-                <span className="dash-agency-tag">
-                  {activeSpec.stateCode} · {activeSpec.agencyAcronym} · {activeSpec.passingScoreLabel[locale]}
-                </span>
-                <h1 className="dash-title">
-                  {isEs
-                    ? `Panel de estudio: ${activeSpec.stateName.es}`
-                    : `${activeSpec.stateName.en} Study Dashboard`}
+                {/* Dynamic Verified State Practice Permit Pass (zero fake persona data) */}
+                <div className="permit-pass-card">
+                  <div className="permit-pass-stripe" aria-hidden="true" />
+                  <div className="permit-pass-inner">
+                    <div className="permit-pass-meta">
+                      <span className="permit-pass-code">{activeSpec.stateCode}</span>
+                      <div>
+                        <span className="permit-pass-kicker">
+                          {isEs ? 'META OFICIAL DEL ESTADO' : 'OFFICIAL STATE TARGET'} · {activeSpec.agencyAcronym}
+                        </span>
+                        <strong className="permit-pass-rule">{activeSpec.passingScoreLabel[locale]}</strong>
+                      </div>
+                    </div>
+                    <span className="permit-pass-readiness">
+                      {masteryPct}% {isEs ? 'listo' : 'ready'}
+                    </span>
+                  </div>
+                </div>
+
+                <h1 className="dash-title-light">
+                  {isEs ? (
+                    <>
+                      Panel de estudio: <span className="text-emerald-accent">{activeSpec.stateName.es}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-emerald-accent">{activeSpec.stateName.en}</span> Study Dashboard
+                    </>
+                  )}
                 </h1>
-                <p className="dash-subtitle">{activeSpec.summary[locale]}</p>
+                <p className="dash-subtitle-light">{activeSpec.summary[locale]}</p>
 
                 <div className="dash-band-actions-row">
                   <button
                     type="button"
-                    className="btn btn-light-solid"
+                    className="btn btn-coral hero-btn-lg"
                     onClick={() =>
                       openExamPreset(
                         activeSpec.examPresets[0].id,
@@ -278,14 +289,14 @@ export default function StudyDashboard({
                   >
                     {isEs ? 'Iniciar examen en superposición' : 'Launch overlay exam'} →
                   </button>
-                  <a href={`${stateBase}/${activeSpec.slug}/`} className="btn btn-glass-outline">
+                  <a href={`${stateBase}/${activeSpec.slug}/`} className="btn btn-outline hero-btn-lg">
                     {isEs ? 'Guía completa del estado' : 'Full state guide'} ↗
                   </a>
                 </div>
               </div>
 
-              {/* Embedded Live U.S. Map right inside the Dashboard Header */}
-              <div className="dash-map-glass">
+              {/* Elevated Porcelain White Card housing the Live Interactive U.S. Map */}
+              <div className="dash-map-card-light">
                 <InteractiveUsMap
                   locale={locale}
                   states={mapSummaries}
@@ -298,21 +309,21 @@ export default function StudyDashboard({
           </div>
         </section>
 
-        {/* LAYER 2: Overlapping Floating KPI Bento Deck with Animated Radial Readiness Ring */}
+        {/* LAYER 2: OVERLAPPING FLOATING KPI BENTO DECK */}
         <div className="container dash-kpi-overlap">
           <div className="dash-kpi-grid">
             <div className="dash-kpi-card dash-kpi-ring-card">
               <div className="dash-ring-row">
                 <div className="dash-radial" aria-hidden="true">
                   <svg viewBox="0 0 56 56" width="58" height="58">
-                    <circle cx="28" cy="28" r="22" fill="none" stroke="#E5E2DB" strokeWidth="5" />
+                    <circle cx="28" cy="28" r="22" fill="none" stroke="#E2ECE9" strokeWidth="5.2" />
                     <circle
                       cx="28"
                       cy="28"
                       r="22"
                       fill="none"
-                      stroke="#1D56B8"
-                      strokeWidth="5"
+                      stroke="#0F6D5E"
+                      strokeWidth="5.2"
                       strokeDasharray={`${ringFilled.toFixed(1)} ${ringCircumference.toFixed(1)}`}
                       strokeLinecap="round"
                       transform="rotate(-90 28 28)"
@@ -361,14 +372,14 @@ export default function StudyDashboard({
               </span>
             </div>
 
-            <div className="dash-kpi-card">
+            <div className={`dash-kpi-card ${missedQuestions.length > 0 ? 'is-alert-tint' : ''}`}>
               <span className="dash-kpi-label">{isEs ? 'Banco de errores' : 'Mistake bank'}</span>
               <strong className="dash-kpi-val">{missedQuestions.length}</strong>
               {missedQuestions.length > 0 ? (
                 <button
                   type="button"
                   className="inline-lang-toggle"
-                  style={{ marginTop: '4px', alignSelf: 'flex-start' }}
+                  style={{ marginTop: '4px', alignSelf: 'flex-start', color: 'var(--coral-dark)' }}
                   onClick={openMistakeBank}
                 >
                   {isEs ? 'Repasar errores →' : 'Clear mistakes →'}
@@ -382,7 +393,7 @@ export default function StudyDashboard({
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                 <div>
                   <span className="dash-kpi-label">{isEs ? 'Señales MUTCD' : 'MUTCD road signs'}</span>
-                  <strong className="dash-kpi-val" style={{ display: 'block' }}>
+                  <strong className="dash-kpi-val">
                     {progress.signsMasteredIds.length} / {signs.length}
                   </strong>
                 </div>
@@ -394,7 +405,7 @@ export default function StudyDashboard({
               <button
                 type="button"
                 className="inline-lang-toggle"
-                style={{ marginTop: '6px', alignSelf: 'flex-start' }}
+                style={{ marginTop: '6px', alignSelf: 'flex-start', color: 'var(--emerald)' }}
                 onClick={() => setOverlay({ kind: 'signs', key: `signs-${Date.now()}` })}
               >
                 {isEs ? 'Practicar señales →' : 'Practice signs →'}
@@ -403,23 +414,23 @@ export default function StudyDashboard({
           </div>
         </div>
 
-        {/* LAYER 3: Workspace Tabs, Layered Editorial Spotlight & Interactive Road Lab */}
+        {/* LAYER 3: GUIDED WORKSPACE WITH SEGMENTED NAVIGATION */}
         <section className="container dash-workspace">
-          <div className="dash-tabs" role="tablist">
+          <div className="dash-tabs-pills" role="tablist">
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'modules'}
-              className={`dash-tab ${tab === 'modules' ? 'is-active' : ''}`}
+              className={`dash-tab-pill ${tab === 'modules' ? 'is-active' : ''}`}
               onClick={() => setTab('modules')}
             >
-              {isEs ? 'Quizzes y Simuladores' : 'Quizzes & Simulators'}
+              {isEs ? 'Ruta de estudio' : 'Study path'}
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'lab'}
-              className={`dash-tab ${tab === 'lab' ? 'is-active' : ''}`}
+              className={`dash-tab-pill ${tab === 'lab' ? 'is-active' : ''}`}
               onClick={() => setTab('lab')}
             >
               {isEs ? 'Laboratorio vial interactivo' : 'Interactive road lab'}
@@ -428,7 +439,7 @@ export default function StudyDashboard({
               type="button"
               role="tab"
               aria-selected={tab === 'rules'}
-              className={`dash-tab ${tab === 'rules' ? 'is-active' : ''}`}
+              className={`dash-tab-pill ${tab === 'rules' ? 'is-active' : ''}`}
               onClick={() => setTab('rules')}
             >
               {isEs ? 'Cifras clave del manual' : 'Key manual rules'}
@@ -437,7 +448,7 @@ export default function StudyDashboard({
               type="button"
               role="tab"
               aria-selected={tab === 'history'}
-              className={`dash-tab ${tab === 'history' ? 'is-active' : ''}`}
+              className={`dash-tab-pill ${tab === 'history' ? 'is-active' : ''}`}
               onClick={() => setTab('history')}
             >
               {isEs ? `Historial (${progress.scores.length})` : `History (${progress.scores.length})`}
@@ -445,236 +456,275 @@ export default function StudyDashboard({
           </div>
 
           {tab === 'modules' && (
-            <div style={{ display: 'grid', gap: '30px' }}>
-              {/* Official Exam Presets */}
-              <div>
-                <h2 className="dash-sec-heading">
-                  {isEs ? '1. Simuladores de examen oficial' : '1. Official exam simulators'}
-                </h2>
+            <div className="dash-route-stage">
+              {/* STAGE 1: OFFICIAL 3D-ILLUSTRATED EXAM SIMULATORS */}
+              <div className="route-step-block">
+                <div className="route-step-head">
+                  <span className="route-step-num">1</span>
+                  <div>
+                    <h2 className="dash-sec-heading" style={{ margin: 0 }}>
+                      {isEs ? 'Simuladores de examen oficial' : 'Official exam simulators'}
+                    </h2>
+                    <p style={{ margin: '2px 0 0', fontSize: '0.88rem' }}>
+                      {isEs
+                        ? 'Formato idéntico al examen de ventanilla. Se abre en superposición enfocada sin salir de tu panel.'
+                        : 'Matches your state agency exam rules. Opens in a clean focus overlay without leaving your dashboard.'}
+                    </p>
+                  </div>
+                </div>
+
                 <div className="grid-2">
-                  {activeSpec.examPresets.map((preset) => (
-                    <article key={preset.id} className="dash-module-card is-featured">
-                      <div>
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            gap: '8px',
-                            alignItems: 'center',
-                            marginBottom: '8px',
-                          }}
-                        >
-                          <span className="badge badge-forest">{activeSpec.agencyAcronym}</span>
-                          <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                            {isEs
-                              ? `Aprueba con ${preset.minCorrect}/${preset.totalQuestions}`
-                              : `Pass: ${preset.minCorrect}/${preset.totalQuestions}`}
-                          </span>
-                        </div>
-                        <h3 style={{ marginBottom: '6px' }}>{preset.label[locale]}</h3>
-                        <p style={{ fontSize: '0.88rem', margin: 0 }}>
-                          {isEs
-                            ? 'Sin pistas hasta terminar. Se abre en capa superpuesta elevada con el panel desenfocado detrás.'
-                            : 'No hints until graded. Launches in an elevated focus overlay above your blurred dashboard.'}
-                        </p>
+                  {activeSpec.examPresets.map((preset, idx) => (
+                    <article key={preset.id} className="dash-3d-module-card">
+                      <div className="dash-3d-thumb">
+                        <img
+                          src={idx === 0 ? '/images/sim-highway-3d.jpg' : '/images/sim-intersection-3d.jpg'}
+                          alt=""
+                          aria-hidden="true"
+                          width="960"
+                          height="540"
+                          loading="lazy"
+                        />
+                        <span className="ribbon-pill is-coral">
+                          {isEs ? 'EXAMEN OFICIAL' : 'OFFICIAL EXAM'}
+                        </span>
+                        <span className="thumb-pass-chip mono">
+                          {preset.minCorrect}/{preset.totalQuestions}
+                        </span>
                       </div>
-                      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-                        <button
-                          type="button"
-                          className="btn btn-dark btn-sm"
-                          onClick={() => openExamPreset(preset.id, preset.label[locale])}
-                        >
-                          {isEs ? 'Abrir en superposición' : 'Open in overlay'}
-                        </button>
-                        <a
-                          href={`${stateBase}/${activeSpec.slug}/?mode=exam&preset=${preset.id}`}
-                          className="btn btn-outline btn-sm"
-                        >
-                          {isEs ? 'Ir al simulador' : 'Go to simulator URL'} →
-                        </a>
+                      <div className="dash-3d-body">
+                        <div>
+                          <span className="badge badge-emerald" style={{ marginBottom: '6px' }}>
+                            {activeSpec.agencyAcronym}
+                          </span>
+                          <h3 style={{ marginBottom: '6px', fontSize: '1.14rem' }}>{preset.label[locale]}</h3>
+                          <p style={{ fontSize: '0.88rem', margin: 0 }}>
+                            {isEs
+                              ? `Aprueba con ${preset.minCorrect} de ${preset.totalQuestions} aciertos. Incluye botón "Ver en inglés" y cita .gov al calificar.`
+                              : `Pass with ${preset.minCorrect} of ${preset.totalQuestions} right. Includes inline language toggle and .gov citations after grading.`}
+                          </p>
+                        </div>
+                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            className="btn btn-coral btn-sm"
+                            onClick={() => openExamPreset(preset.id, preset.label[locale])}
+                          >
+                            {isEs ? 'Abrir en superposición' : 'Open in overlay'} →
+                          </button>
+                          <a
+                            href={`${stateBase}/${activeSpec.slug}/?mode=exam&preset=${preset.id}`}
+                            className="btn btn-outline btn-sm"
+                          >
+                            {isEs ? 'Abrir URL' : 'Open URL'} ↗
+                          </a>
+                        </div>
                       </div>
                     </article>
                   ))}
 
-                  {/* Mistake Bank Utility Card */}
-                  <article className="dash-module-card">
-                    <div>
-                      <span className="badge badge-amber" style={{ marginBottom: '8px' }}>
-                        {isEs ? 'Repaso inteligente' : 'Targeted review'}
+                  {/* Mistake Bank Visual 3D Card */}
+                  <article className="dash-3d-module-card">
+                    <div className="dash-3d-thumb">
+                      <img
+                        src={
+                          activeSpec.examPresets.length > 1
+                            ? '/images/driver-cockpit.jpg'
+                            : '/images/sim-intersection-3d.jpg'
+                        }
+                        alt=""
+                        aria-hidden="true"
+                        width="960"
+                        height="540"
+                        loading="lazy"
+                      />
+                      <span className="ribbon-pill is-amber">
+                        {isEs ? 'REPASO INTELIGENTE' : 'SMART REVIEW'}
                       </span>
-                      <h3 style={{ marginBottom: '6px' }}>
-                        {isEs ? 'Banco personal de errores' : 'Personal mistake bank'} ({missedQuestions.length})
-                      </h3>
-                      <p style={{ fontSize: '0.88rem', margin: 0 }}>
-                        {missedQuestions.length > 0
-                          ? isEs
-                            ? `Tienes ${missedQuestions.length} ${missedQuestions.length === 1 ? 'pregunta pendiente' : 'preguntas pendientes'} en ${activeSpec.stateName.es}. Al responder bien se limpia automáticamente.`
-                            : `You have ${missedQuestions.length} ${missedQuestions.length === 1 ? 'missed question' : 'missed questions'} in ${activeSpec.stateName.en}. Answering right clears it automatically.`
-                          : isEs
-                            ? 'Cada pregunta que falles en estudio o examen aparecerá aquí automáticamente para que la domines.'
-                            : 'Any question you miss in study or exam sessions lands here automatically until you master it.'}
-                      </p>
+                      <span className="thumb-pass-chip mono">
+                        {missedQuestions.length} {isEs ? 'pend.' : 'left'}
+                      </span>
                     </div>
-                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        disabled={missedQuestions.length === 0}
-                        onClick={openMistakeBank}
-                      >
-                        {isEs ? 'Practicar mis errores' : 'Practice missed questions'}
-                      </button>
-                      {missedQuestions.length > 0 && (
-                        <a href={`${stateBase}/${activeSpec.slug}/?mode=missed`} className="btn btn-outline btn-sm">
-                          {isEs ? 'Abrir en página' : 'Open page'} →
-                        </a>
-                      )}
+                    <div className="dash-3d-body">
+                      <div>
+                        <span className="badge badge-amber" style={{ marginBottom: '6px' }}>
+                          {isEs ? 'Personalizado' : 'Personalized'}
+                        </span>
+                        <h3 style={{ marginBottom: '6px', fontSize: '1.14rem' }}>
+                          {isEs ? 'Banco personal de errores' : 'Personal mistake bank'} ({missedQuestions.length})
+                        </h3>
+                        <p style={{ fontSize: '0.88rem', margin: 0 }}>
+                          {missedQuestions.length > 0
+                            ? isEs
+                              ? `Tienes ${missedQuestions.length} ${missedQuestions.length === 1 ? 'pregunta pendiente' : 'preguntas pendientes'} en ${activeSpec.stateName.es}. Al acertar se limpia sola.`
+                              : `You have ${missedQuestions.length} ${missedQuestions.length === 1 ? 'missed question' : 'missed questions'} in ${activeSpec.stateName.en}. Answering right clears it automatically.`
+                            : isEs
+                              ? 'Cada reactivo que falles en estudio o simulacro aparecerá aquí automáticamente para dominarlo.'
+                              : 'Any question you miss in study or exam sessions lands here automatically until you master it.'}
+                        </p>
+                      </div>
+                      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="btn btn-emerald btn-sm"
+                          disabled={missedQuestions.length === 0}
+                          onClick={openMistakeBank}
+                        >
+                          {isEs ? 'Practicar mis errores' : 'Practice missed questions'}
+                        </button>
+                        {missedQuestions.length > 0 && (
+                          <a href={`${stateBase}/${activeSpec.slug}/?mode=missed`} className="btn btn-outline btn-sm">
+                            {isEs ? 'Abrir página' : 'Open page'} ↗
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </article>
                 </div>
               </div>
 
-              {/* Layered Human Editorial Study Card (Photo + Overlapping Strategy Card) */}
-              <div className="dash-editorial-overlap">
-                <figure className="dash-editorial-photo">
-                  <img
-                    src="/images/learner-focus.jpg"
-                    alt={
-                      isEs
-                        ? 'Persona practicando su examen de manejo desde una tableta'
-                        : 'Student practicing driver knowledge questions on a tablet'
-                    }
-                    width="960"
-                    height="720"
-                    loading="lazy"
-                  />
-                </figure>
-                <div className="dash-editorial-card">
-                  <span className="badge badge-forest" style={{ marginBottom: '8px' }}>
-                    {spotlightTip.kicker}
-                  </span>
-                  <h3 style={{ fontSize: '1.22rem', marginBottom: '8px' }}>{spotlightTip.title}</h3>
-                  <p style={{ fontSize: '0.92rem', marginBottom: '16px' }}>{spotlightTip.body}</p>
-                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                    <button type="button" className="btn btn-dark btn-sm" onClick={() => setTab('lab')}>
-                      {isEs ? 'Probar Laboratorio vial interactivo →' : 'Try interactive road lab →'}
-                    </button>
-                    <a
-                      href={activeSpec.officialHandbookUrl[locale]}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn-outline btn-sm"
-                    >
-                      {isEs ? 'Manual oficial .gov ↗' : 'Official .gov manual ↗'}
-                    </a>
+              {/* STAGE 2: ILLUSTRATED TOPIC QUIZZES BY DIFFICULTY LEVEL */}
+              <div className="route-step-block">
+                <div className="route-step-head">
+                  <span className="route-step-num">2</span>
+                  <div>
+                    <h2 className="dash-sec-heading" style={{ margin: 0 }}>
+                      {isEs ? 'Quizzes guiados por tema del manual' : 'Guided topic quizzes from the manual'}
+                    </h2>
+                    <p style={{ margin: '2px 0 0', fontSize: '0.88rem' }}>
+                      {isEs
+                        ? 'Retroalimentación instantánea con la sección oficial .gov después de cada respuesta.'
+                        : 'Instant rationale and verified .gov handbook section after every single answer.'}
+                    </p>
                   </div>
-                </div>
-              </div>
-
-              {/* Topic Quizzes */}
-              <div>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'baseline',
-                    flexWrap: 'wrap',
-                    gap: '8px',
-                    marginBottom: '14px',
-                  }}
-                >
-                  <h2 className="dash-sec-heading" style={{ margin: 0 }}>
-                    {isEs ? '2. Quizzes por tema del manual' : '2. Topic quizzes from the manual'}
-                  </h2>
-                  <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-                    {isEs ? 'Retroalimentación inmediata + cita oficial .gov' : 'Instant rationale + official .gov citation'}
-                  </span>
                 </div>
 
                 <div className="grid-3">
-                  {topicCards.map((item) => (
-                    <article key={item.category} className="dash-module-card">
-                      <div>
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            fontSize: '0.8rem',
-                            color: 'var(--ink-muted)',
-                            marginBottom: '6px',
-                          }}
-                        >
-                          <span>
-                            {item.total} {isEs ? 'preguntas' : 'questions'}
-                          </span>
-                          <span className="mono">
-                            {item.mastered}/{item.total}
-                          </span>
+                  {topicCards.map((item) => {
+                    const meta = TOPIC_VISUAL_META[item.category];
+                    return (
+                      <article key={item.category} className="dash-topic-card">
+                        <div>
+                          <div className="dash-topic-top">
+                            <TopicIconSvg category={item.category} />
+                            <span className={`tier-pill is-${meta.tierTone}`}>
+                              {getTopicTierLabel(item.category, locale)}
+                            </span>
+                          </div>
+                          <h3 style={{ fontSize: '1.04rem', margin: '12px 0 4px' }}>
+                            {CATEGORY_LABELS[item.category][locale]}
+                          </h3>
+                          <div className="dash-topic-meta">
+                            <span>
+                              {item.total} {isEs ? 'preguntas' : 'questions'}
+                            </span>
+                            <span className="mono">
+                              {item.mastered}/{item.total}
+                            </span>
+                          </div>
+                          <div className="progress-track" style={{ margin: '8px 0 0' }}>
+                            <div className="progress-fill" style={{ width: `${item.pct}%` }} />
+                          </div>
                         </div>
-                        <h3 style={{ fontSize: '1.02rem', marginBottom: '10px' }}>
-                          {CATEGORY_LABELS[item.category][locale]}
-                        </h3>
-                        <div className="progress-track" style={{ margin: 0 }}>
-                          <div className="progress-fill" style={{ width: `${item.pct}%` }} />
+
+                        <div className="dash-topic-foot">
+                          <button
+                            type="button"
+                            className="btn btn-emerald-soft btn-sm"
+                            onClick={() => openTopicQuiz(item.category)}
+                          >
+                            {isEs ? 'Practicar tema' : 'Start quiz'} →
+                          </button>
+                          <a
+                            href={`${stateBase}/${activeSpec.slug}/?mode=study&topic=${item.category}`}
+                            className="dash-topic-url"
+                          >
+                            URL ↗
+                          </a>
                         </div>
-                      </div>
+                      </article>
+                    );
+                  })}
 
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => openTopicQuiz(item.category)}
-                        >
-                          {isEs ? 'Practicar tema' : 'Start quiz'}
-                        </button>
-                        <a
-                          href={`${stateBase}/${activeSpec.slug}/?mode=study&topic=${item.category}`}
-                          style={{ fontSize: '0.8rem', fontWeight: 600, textDecoration: 'none' }}
-                        >
-                          URL ↗
-                        </a>
-                      </div>
-                    </article>
-                  ))}
-
-                  {/* Dedicated Visual Signs Drill Card */}
-                  <article className="dash-module-card">
+                  {/* Dedicated Visual MUTCD Signs Card */}
+                  <article className="dash-topic-card is-signs-card">
                     <div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          marginBottom: '8px',
-                        }}
-                      >
-                        <span className="badge badge-forest">MUTCD</span>
-                        <div style={{ display: 'flex', gap: '6px' }} aria-hidden="true">
-                          <RoadSignSvg code="stop" size={26} />
-                          <RoadSignSvg code="yield" size={26} />
-                          <RoadSignSvg code="railroad-crossbuck" size={26} />
+                      <div className="dash-topic-top">
+                        <div style={{ display: 'flex', gap: '5px' }} aria-hidden="true">
+                          <RoadSignSvg code="stop" size={32} />
+                          <RoadSignSvg code="yield" size={32} />
+                          <RoadSignSvg code="school-zone" size={32} />
                         </div>
+                        <span className="tier-pill is-base">MUTCD</span>
                       </div>
-                      <h3 style={{ fontSize: '1.02rem', marginBottom: '6px' }}>
+                      <h3 style={{ fontSize: '1.04rem', margin: '12px 0 4px' }}>
                         {isEs ? `Quiz visual de ${signs.length} señales` : `Visual ${signs.length}-sign drill`}
                       </h3>
                       <p style={{ fontSize: '0.84rem', margin: 0 }}>
                         {isEs ? 'Formas, colores y significado federal.' : 'Shapes, colors, and federal meanings.'}
                       </p>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                    <div className="dash-topic-foot">
                       <button
                         type="button"
-                        className="btn btn-outline btn-sm"
+                        className="btn btn-emerald-soft btn-sm"
                         onClick={() => setOverlay({ kind: 'signs', key: `signs-${Date.now()}` })}
                       >
-                        {isEs ? 'Abrir quiz visual' : 'Open signs quiz'}
+                        {isEs ? 'Abrir quiz visual' : 'Open signs quiz'} →
                       </button>
-                      <a href={signsPageHref} style={{ fontSize: '0.8rem', fontWeight: 600, textDecoration: 'none' }}>
+                      <a href={signsPageHref} className="dash-topic-url">
                         {isEs ? 'Tabla ↗' : 'Chart ↗'}
                       </a>
                     </div>
                   </article>
+                </div>
+              </div>
+
+              {/* STAGE 3: LAYERED HUMAN STRATEGY & ROAD LAB SPOTLIGHT */}
+              <div className="route-step-block is-last">
+                <div className="route-step-head">
+                  <span className="route-step-num">3</span>
+                  <div>
+                    <h2 className="dash-sec-heading" style={{ margin: 0 }}>
+                      {isEs ? 'Práctica visual y clave de tu estado' : 'Visual practice & state exam tip'}
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="dash-editorial-overlap">
+                  <figure className="dash-editorial-photo">
+                    <img
+                      src="/images/learner-focus.jpg"
+                      alt={
+                        isEs
+                          ? 'Persona practicando su examen de manejo desde una tableta'
+                          : 'Student practicing driver knowledge questions on a tablet'
+                      }
+                      width="960"
+                      height="720"
+                      loading="lazy"
+                    />
+                  </figure>
+                  <div className="dash-editorial-card">
+                    <span className="badge badge-emerald" style={{ marginBottom: '8px' }}>
+                      {spotlightTip.kicker}
+                    </span>
+                    <h3 style={{ fontSize: '1.22rem', marginBottom: '8px' }}>{spotlightTip.title}</h3>
+                    <p style={{ fontSize: '0.92rem', marginBottom: '16px' }}>{spotlightTip.body}</p>
+                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                      <button type="button" className="btn btn-coral btn-sm" onClick={() => setTab('lab')}>
+                        {isEs ? 'Probar Laboratorio vial interactivo →' : 'Try interactive road lab →'}
+                      </button>
+                      <a
+                        href={activeSpec.officialHandbookUrl[locale]}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-outline btn-sm"
+                      >
+                        {isEs ? 'Manual oficial .gov ↗' : 'Official .gov manual ↗'}
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -816,7 +866,7 @@ export default function StudyDashboard({
         </section>
       </div>
 
-      {/* LAYER 4: True Depth-Scaled Focus Overlay Modal over Dashboard */}
+      {/* LAYER 4: SPATIAL DEPTH-SCALED FOCUS OVERLAY MODAL */}
       {overlay && (
         <div
           className="sim-overlay-backdrop"

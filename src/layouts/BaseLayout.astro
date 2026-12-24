@@ -34,7 +34,8 @@ const schemas = Array.isArray(jsonLd) ? [orgSchema, ...jsonLd] : jsonLd ? [orgSc
 const currentPath = Astro.url.pathname;
 const navBase = locale === 'es' ? '/es' : '';
 const dashHref = locale === 'es' ? '/es/panel/' : '/dashboard/';
-const statesHref = locale === 'es' ? '/es/#estados' : '/#states';
+const mapHref = locale === 'es' ? '/es/#mapa' : '/#map';
+const labHref = locale === 'es' ? '/es/#laboratorio' : '/#road-lab';
 const signsHref = locale === 'es' ? '/es/senales/' : '/road-signs/';
 const methHref = locale === 'es' ? '/es/metodologia/' : '/methodology/';
 const donateHref = locale === 'es' ? '/es/apoyar/' : '/donate/';
@@ -73,7 +74,7 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -94,16 +95,16 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
           <nav aria-label={locale === 'es' ? 'Navegación principal' : 'Primary navigation'}>
             <ul class="nav-links" id="primary-nav">
               <li>
-                <a href={dashHref} aria-current={currentPath === dashHref ? 'page' : undefined}>
-                  {t.navDashboard}
-                </a>
-              </li>
-              <li>
                 <a
-                  href={statesHref}
+                  href={mapHref}
                   aria-current={currentPath.includes('/states/') || currentPath.includes('/estados/') ? 'page' : undefined}
                 >
                   {t.navStates}
+                </a>
+              </li>
+              <li>
+                <a href={labHref}>
+                  {locale === 'es' ? 'Laboratorio vial' : 'Road lab'}
                 </a>
               </li>
               <li>
@@ -123,6 +124,14 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
               </li>
             </ul>
           </nav>
+
+          <a
+            href={dashHref}
+            class={`nav-dash-cta ${currentPath === dashHref ? 'is-current' : ''}`}
+            aria-current={currentPath === dashHref ? 'page' : undefined}
+          >
+            {t.navDashboard} →
+          </a>
 
           <div class="lang-switch" role="group" aria-label="Language">
             <a href={alt.en} class={locale === 'en' ? 'is-active' : undefined} hreflang="en" lang="en">EN</a>
