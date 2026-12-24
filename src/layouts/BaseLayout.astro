@@ -94,6 +94,11 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
         <div class="nav-wrap">
           <nav aria-label={locale === 'es' ? 'Navegación principal' : 'Primary navigation'}>
             <ul class="nav-links" id="primary-nav">
+              <li class="nav-mobile-only">
+                <a href={dashHref} aria-current={currentPath === dashHref ? 'page' : undefined}>
+                  {t.navDashboard} →
+                </a>
+              </li>
               <li>
                 <a
                   href={mapHref}

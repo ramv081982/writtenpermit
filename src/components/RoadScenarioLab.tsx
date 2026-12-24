@@ -366,16 +366,18 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
   const activeSignal = SIGNAL_CASES[sigIdx];
   const activeMarking = MARKING_CASES[markIdx];
 
-  // Stopping distance computed
+  // Stopping distance computed (true 1:1 proportional scale with 300 ft football field)
   const baseStop = STOPPING_TABLE[speedMph] ?? STOPPING_TABLE[60];
   const surfMult = surface === 'dry' ? 1 : surface === 'wet' ? 2 : 4;
   const reactFt = baseStop.reaction;
   const brakeFt = baseStop.brakingDry * surfMult;
   const totalStopFt = reactFt + brakeFt;
-  const scaleMaxFt = 600;
-  const reactBarPx = Math.min(340, Math.round((reactFt / scaleMaxFt) * 340));
-  const brakeBarPx = Math.min(340 - reactBarPx, Math.round((brakeFt / scaleMaxFt) * 340));
-  const footballFieldPx = Math.round((300 / scaleMaxFt) * 340);
+  const scaleMaxFt = Math.max(400, Math.ceil((totalStopFt + 40) / 100) * 100);
+  const trackW = 340;
+  const reactBarPx = Math.max(12, Math.round((reactFt / scaleMaxFt) * trackW));
+  const brakeBarPx = Math.max(8, Math.min(trackW - reactBarPx, Math.round((brakeFt / scaleMaxFt) * trackW)));
+  const footballFieldPx = Math.round((300 / scaleMaxFt) * trackW);
+  const fieldRatio = (totalStopFt / 300).toFixed(1);
 
   // Hydrant parking computed
   const hydrantLegal = carFeet >= hydrantRule;
@@ -766,24 +768,27 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
                 {/* Circular roundabout asphalt */}
                 <circle cx="210" cy="132" r="82" fill="#3B4352" stroke="#E2E8F0" strokeWidth="3" />
                 {/* Central grass island */}
-                <circle cx="210" cy="132" r="36" fill="#6BB683" stroke="#E2E8F0" strokeWidth="3" />
-                <text x="210" y="136" textAnchor="middle" fill="#ECFDF5" fontSize="9.5" fontWeight="800" fontFamily="Inter, sans-serif">
-                  ↺ {isEs ? 'ANTIHOR.' : 'CCW'}
+                <circle cx="210" cy="132" r="35" fill="#6BB683" stroke="#E2E8F0" strokeWidth="3" />
+                <text x="210" y="128" textAnchor="middle" fill="#ECFDF5" fontSize="14" fontWeight="800" fontFamily="Inter, sans-serif">
+                  ↺
+                </text>
+                <text x="210" y="143" textAnchor="middle" fill="#ECFDF5" fontSize="8.5" fontWeight="800" fontFamily="Inter, sans-serif">
+                  {isEs ? 'ANTIHOR.' : 'CCW'}
                 </text>
                 {/* Yield dashed line at bottom approach */}
                 <line x1="212" y1="212" x2="246" y2="212" stroke="#FFF" strokeWidth="4" strokeDasharray="6 4" />
                 {rowPicked && (
                   <path d="M168 168 A 58 58 0 0 0 255 168" fill="none" stroke="#22C55E" strokeWidth="4" strokeDasharray="7 5" />
                 )}
-                {/* Car A already circulating inside roundabout */}
+                {/* Car A centered cleanly inside circular lane (radius ~59) */}
                 <g style={{ cursor: 'pointer' }} onClick={() => { setRowPicked('A'); markMastered('right-of-way'); }}>
-                  <rect x="148" y="138" width="32" height="44" rx="8" transform="rotate(-32 164 160)" fill="#0F6D5E" stroke={rowPicked === 'A' ? '#22C55E' : '#FFF'} strokeWidth="2.5" />
-                  <text x="164" y="164" textAnchor="middle" fill="#FFF" fontSize="11" fontWeight="800" fontFamily="Inter, sans-serif">A</text>
+                  <rect x="155" y="145" width="26" height="38" rx="7" transform="rotate(-44 168 164)" fill="#0F6D5E" stroke={rowPicked === 'A' ? '#22C55E' : '#FFF'} strokeWidth="2.5" />
+                  <text x="168" y="168" textAnchor="middle" fill="#FFF" fontSize="11" fontWeight="800" fontFamily="Inter, sans-serif">A</text>
                 </g>
-                {/* Car B waiting to enter */}
+                {/* Car B waiting cleanly behind yield line */}
                 <g style={{ cursor: 'pointer' }} onClick={() => setRowPicked('B')}>
-                  <rect x="215" y="218" width="30" height="40" rx="8" fill="#F97316" stroke={rowPicked === 'B' ? '#F43F5E' : '#FFF'} strokeWidth="2.5" />
-                  <text x="230" y="242" textAnchor="middle" fill="#FFF" fontSize="11" fontWeight="800" fontFamily="Inter, sans-serif">B</text>
+                  <rect x="215" y="218" width="28" height="38" rx="7" fill="#F97316" stroke={rowPicked === 'B' ? '#F43F5E' : '#FFF'} strokeWidth="2.5" />
+                  <text x="229" y="241" textAnchor="middle" fill="#FFF" fontSize="11" fontWeight="800" fontFamily="Inter, sans-serif">B</text>
                 </g>
               </svg>
             )}
@@ -1006,8 +1011,36 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
                 </>
               )}
 
-              {/* Your Car in right lane */}
-              <g transform="translate(284, 152)">
+              {/* Animated maneuver guide & car movement when answered */}
+              {markChoice && activeMarking.id === 'double-yellow' && (
+                <g>
+                  <line x1="230" y1="138" x2="274" y2="182" stroke="#EF4444" strokeWidth="4" strokeLinecap="round" />
+                  <line x1="274" y1="138" x2="230" y2="182" stroke="#EF4444" strokeWidth="4" strokeLinecap="round" />
+                </g>
+              )}
+              {markChoice && activeMarking.id === 'broken-your-side' && (
+                <path d="M306 205 Q235 165 130 112" fill="none" stroke="#4ADE80" strokeWidth="4" strokeDasharray="8 6" strokeLinecap="round" />
+              )}
+              {markChoice && activeMarking.id === 'center-turn' && (
+                <path d="M306 205 Q256 175 210 132" fill="none" stroke="#4ADE80" strokeWidth="4" strokeDasharray="8 6" strokeLinecap="round" />
+              )}
+              {markChoice && activeMarking.id === 'white-dashed' && (
+                <path d="M306 205 Q215 165 130 112" fill="none" stroke="#4ADE80" strokeWidth="4" strokeDasharray="8 6" strokeLinecap="round" />
+              )}
+
+              {/* Your Car smoothly glides on legal maneuver */}
+              <g
+                className="lab-car"
+                transform={
+                  markChoice && activeMarking.id === 'broken-your-side'
+                    ? 'translate(106, 86) rotate(-12 23 41)'
+                    : markChoice && activeMarking.id === 'center-turn'
+                      ? 'translate(187, 108) rotate(-14 23 41)'
+                      : markChoice && activeMarking.id === 'white-dashed'
+                        ? 'translate(106, 86) rotate(-12 23 41)'
+                        : 'translate(284, 152)'
+                }
+              >
                 <rect x="0" y="0" width="46" height="82" rx="12" fill="#0F6D5E" stroke="#FFFFFF" strokeWidth="2" />
                 <text x="23" y="45" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontWeight="800" fontFamily="Inter, sans-serif">
                   {isEs ? 'TÚ ↑' : 'YOU ↑'}
@@ -1073,23 +1106,25 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
 
               {/* FMCSA 4 No-Zones shaded in warning coral */}
               {/* Front 20 ft */}
-              <rect x="132" y="16" width="54" height="46" rx="6" fill="rgba(239, 68, 68, 0.34)" stroke="#F87171" strokeWidth="1.5" strokeDasharray="5 4" style={{ cursor: 'pointer' }} onClick={() => setTruckPos('front')} />
+              <rect x="132" y="14" width="54" height="46" rx="6" fill="rgba(239, 68, 68, 0.34)" stroke="#F87171" strokeWidth="1.5" strokeDasharray="5 4" style={{ cursor: 'pointer' }} onClick={() => setTruckPos('front')} />
               {/* Rear 30 ft */}
-              <rect x="132" y="198" width="54" height="58" rx="6" fill="rgba(239, 68, 68, 0.34)" stroke="#F87171" strokeWidth="1.5" strokeDasharray="5 4" style={{ cursor: 'pointer' }} onClick={() => setTruckPos('rear')} />
-              {/* Left 1 lane */}
-              <polygon points="124,78 52,96 52,190 124,190" fill="rgba(239, 68, 68, 0.30)" stroke="#F87171" strokeWidth="1.5" strokeDasharray="5 4" style={{ cursor: 'pointer' }} onClick={() => setTruckPos('left')} />
+              <rect x="132" y="200" width="54" height="54" rx="6" fill="rgba(239, 68, 68, 0.34)" stroke="#F87171" strokeWidth="1.5" strokeDasharray="5 4" style={{ cursor: 'pointer' }} onClick={() => setTruckPos('rear')} />
+              {/* Left 1 lane (clean gap below VISIBLE safe box) */}
+              <polygon points="124,96 42,108 42,194 124,194" fill="rgba(239, 68, 68, 0.30)" stroke="#F87171" strokeWidth="1.5" strokeDasharray="5 4" style={{ cursor: 'pointer' }} onClick={() => setTruckPos('left')} />
               {/* Right 2 FULL LANES (largest!) */}
               <polygon points="194,76 394,104 394,202 194,196" fill="rgba(239, 68, 68, 0.40)" stroke="#EF4444" strokeWidth="2" strokeDasharray="5 4" style={{ cursor: 'pointer' }} onClick={() => setTruckPos('right')} />
 
-              {/* Safe visible passing zone (upper-left) */}
-              <rect x="26" y="22" width="66" height="56" rx="8" fill="rgba(34, 197, 94, 0.24)" stroke="#4ADE80" strokeWidth="1.5" strokeDasharray="5 4" style={{ cursor: 'pointer' }} onClick={() => setTruckPos('safe')} />
-              <text x="59" y="42" textAnchor="middle" fill="#BBF7D0" fontSize="8.5" fontWeight="800" fontFamily="Inter, sans-serif">
-                {isEs ? 'VISIBLE' : 'SAFE'}
+              {/* Safe visible passing zone (generous box top-left, zero overlap!) */}
+              <rect x="16" y="14" width="84" height="72" rx="9" fill="rgba(34, 197, 94, 0.24)" stroke="#4ADE80" strokeWidth="1.8" strokeDasharray="5 4" style={{ cursor: 'pointer' }} onClick={() => setTruckPos('safe')} />
+              <text x="58" y="30" textAnchor="middle" fill="#BBF7D0" fontSize="8.5" fontWeight="800" fontFamily="Inter, sans-serif" pointerEvents="none">
+                {isEs ? 'VISIBLE ✓' : 'SAFE ✓'}
               </text>
 
               {/* 18-Wheeler Tractor-Trailer facing UP */}
               <g>
                 <rect x="136" y="66" width="46" height="32" rx="7" fill="#E2E8F0" stroke="#1E293B" strokeWidth="2" />
+                <rect x="129" y="72" width="7" height="4" rx="1.5" fill="#94A3B8" />
+                <rect x="182" y="72" width="7" height="4" rx="1.5" fill="#94A3B8" />
                 <rect x="142" y="72" width="34" height="10" rx="3" fill="#64748B" />
                 <rect x="134" y="102" width="50" height="92" rx="5" fill="#F8FAFC" stroke="#1E293B" strokeWidth="2" />
                 <text x="159" y="152" textAnchor="middle" fill="#334155" fontSize="9.5" fontWeight="800" fontFamily="Inter, sans-serif">TRUCK</text>
@@ -1102,32 +1137,31 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
                 {isEs ? '2 CARRILES' : '2 LANES'}
               </text>
 
-              {/* Your Car positioned at selected spot */}
+              {/* Your Car positioned cleanly inside each zone */}
               <g
-                className="lab-car"
                 transform={
                   truckPos === 'front'
-                    ? 'translate(144, 18)'
+                    ? 'translate(144, 17)'
                     : truckPos === 'rear'
                       ? 'translate(144, 206)'
                       : truckPos === 'left'
-                        ? 'translate(68, 122)'
+                        ? 'translate(64, 126)'
                         : truckPos === 'right'
                           ? 'translate(238, 122)'
-                          : 'translate(44, 30)'
+                          : 'translate(43, 38)'
                 }
               >
                 <rect
                   x="0"
                   y="0"
                   width="30"
-                  height="46"
+                  height="42"
                   rx="8"
                   fill={truckPos === 'safe' ? '#10B981' : '#F97316'}
                   stroke="#FFFFFF"
                   strokeWidth="2.2"
                 />
-                <text x="15" y="27" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontWeight="800" fontFamily="Inter, sans-serif">
+                <text x="15" y="25" textAnchor="middle" fill="#FFFFFF" fontSize="8.5" fontWeight="800" fontFamily="Inter, sans-serif">
                   {isEs ? 'TÚ' : 'YOU'}
                 </text>
               </g>
@@ -1210,22 +1244,22 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
                 ● {isEs ? 'Frenado:' : 'Braking:'} {brakeFt} ft
               </text>
 
-              {/* Total readout */}
+              {/* Total readout with exact football-field ratio */}
               <rect x="24" y="132" width="372" height="36" rx="10" fill="rgba(255,255,255,0.08)" />
-              <text x="210" y="155" textAnchor="middle" fill="#FFFFFF" fontSize="15" fontWeight="800" fontFamily="Inter, sans-serif">
-                {isEs ? 'DISTANCIA TOTAL DE PARADA:' : 'TOTAL STOPPING DISTANCE:'} {totalStopFt} ft ({Math.round(totalStopFt * 0.3048)} m)
+              <text x="210" y="155" textAnchor="middle" fill="#FFFFFF" fontSize="13.5" fontWeight="800" fontFamily="Inter, sans-serif">
+                {isEs ? 'PARADA TOTAL:' : 'TOTAL STOP:'} {totalStopFt} ft ({Math.round(totalStopFt * 0.3048)} m · ≈ {fieldRatio} {isEs ? 'campos' : 'fields'})
               </text>
 
-              {/* Football field comparison ruler (300 ft) */}
+              {/* Football field comparison ruler (exact 1:1 scale with stopping bar above) */}
               <g transform="translate(24, 188)">
                 <text x="0" y="-6" fill="#94A3B8" fontSize="9.5" fontWeight="700" fontFamily="Inter, sans-serif">
-                  {isEs ? 'Referencia: 1 campo de fútbol americano = 300 pies (100 yd)' : 'Reference: 1 football field = 300 ft (100 yards)'}
+                  {isEs ? `Escala 1:1 · 1 campo de fútbol = 300 ft (escala máx. ${scaleMaxFt} ft)` : `1:1 Scale · 1 football field = 300 ft (scale max ${scaleMaxFt} ft)`}
                 </text>
                 <rect x="0" y="2" width={footballFieldPx} height="34" rx="6" fill="#15803D" stroke="#4ADE80" strokeWidth="1.5" />
                 {[0.2, 0.4, 0.6, 0.8].map((f) => (
                   <line key={f} x1={footballFieldPx * f} y1="2" x2={footballFieldPx * f} y2="36" stroke="rgba(255,255,255,0.35)" strokeWidth="1.2" />
                 ))}
-                <text x={footballFieldPx / 2} y="23" textAnchor="middle" fill="#ECFDF5" fontSize="10" fontWeight="800" fontFamily="Inter, sans-serif">
+                <text x={footballFieldPx / 2} y="23" textAnchor="middle" fill="#ECFDF5" fontSize="9.5" fontWeight="800" fontFamily="Inter, sans-serif">
                   300 ft
                 </text>
               </g>
@@ -1300,10 +1334,19 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
           <div className="lab-canvas">
             <svg viewBox="0 0 420 264" className="lab-svg" role="img" aria-label={isEs ? 'Simulador de distancia a hidrante y colores de banqueta' : 'Fire hydrant distance and curb colors simulator'}>
               <rect x="0" y="0" width="420" height="264" rx="14" fill="#3B4352" />
-              {/* Sidewalk top */}
-              <rect x="0" y="0" width="420" height="72" fill="#E2E8F0" />
-              {/* Painted curb strip */}
-              <rect x="0" y="72" width="420" height="14" fill={activeCurb.hex} stroke="#1E293B" strokeWidth="1" />
+              {/* Sidewalk top (warm stone so white painted curb stands out sharply) */}
+              <rect x="0" y="0" width="420" height="70" fill="#CBD5E1" />
+              <line x1="0" y1="70" x2="420" y2="70" stroke="#475569" strokeWidth="2.2" />
+              {/* Painted curb strip with high-contrast border */}
+              <rect
+                x="0"
+                y="72"
+                width="420"
+                height="16"
+                fill={activeCurb.id === 'white' ? '#FFFFFF' : activeCurb.hex}
+                stroke="#0F172A"
+                strokeWidth="2"
+              />
               {/* Legal forbidden hydrant zone highlight */}
               <rect
                 x="56"
@@ -1414,7 +1457,16 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
                     className={`curb-chip ${curbColorId === c.id ? 'is-active' : ''}`}
                     onClick={() => setCurbColorId(c.id)}
                   >
-                    <span className="sign-swatch" style={{ background: c.hex, width: '10px', height: '10px', borderRadius: '999px' }} />
+                    <span
+                      className="sign-swatch"
+                      style={{
+                        background: c.id === 'white' ? '#FFFFFF' : c.hex,
+                        border: c.id === 'white' ? '1.5px solid #475569' : '1px solid rgba(15,23,42,0.2)',
+                        width: '10px',
+                        height: '10px',
+                        borderRadius: '999px',
+                      }}
+                    />
                     <span>{c.name[viewLocale]}</span>
                   </button>
                 ))}
