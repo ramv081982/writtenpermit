@@ -48,6 +48,7 @@ export default function PermitSimulator({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedPresetId, setSelectedPresetId] = useState<string>(examPresets[0]?.id ?? 'full');
   const [mode, setMode] = useState<'study' | 'exam'>('study');
+  const [viewLocale, setViewLocale] = useState<Locale>(locale);
   const [activeQuestions, setActiveQuestions] = useState<readonly PermitQuestion[]>(questions);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -430,15 +431,26 @@ export default function PermitSimulator({
                 {isEs ? `Pregunta ${currentIndex + 1} de ${activeQuestions.length}` : `Question ${currentIndex + 1} of ${activeQuestions.length}`} ·{' '}
                 {CATEGORY_LABELS[currentQuestion.category][locale]}
               </span>
-              <button type="button" className="btn btn-outline btn-sm" onClick={toggleFlag} aria-pressed={Boolean(flagged[currentQuestion.id])}>
-                {flagged[currentQuestion.id]
-                  ? isEs ? 'Marcada' : 'Flagged'
-                  : isEs ? 'Marcar duda' : 'Flag'}
-              </button>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="inline-lang-toggle"
+                  onClick={() => setViewLocale((prev) => (prev === 'es' ? 'en' : 'es'))}
+                >
+                  {isEs
+                    ? viewLocale === 'es' ? 'Ver en inglés' : 'Ver en español'
+                    : viewLocale === 'en' ? 'Ver en español' : 'See in English'}
+                </button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={toggleFlag} aria-pressed={Boolean(flagged[currentQuestion.id])}>
+                  {flagged[currentQuestion.id]
+                    ? isEs ? 'Marcada' : 'Flagged'
+                    : isEs ? 'Marcar duda' : 'Flag'}
+                </button>
+              </div>
             </div>
 
-            <h3 style={{ fontSize: '1.28rem', lineHeight: 1.35, marginBottom: '18px' }}>
-              {currentQuestion.prompt[locale]}
+            <h3 style={{ fontSize: '1.22rem', lineHeight: 1.38, marginBottom: '18px' }}>
+              {currentQuestion.prompt[viewLocale]}
             </h3>
 
             {currentQuestion.signCode && (
@@ -446,13 +458,13 @@ export default function PermitSimulator({
                 <RoadSignSvg
                   code={currentQuestion.signCode}
                   size={156}
-                  label={isEs ? 'Señal de tránsito de esta pregunta' : 'Traffic sign for this question'}
+                  label={viewLocale === 'es' ? 'Señal de tránsito de esta pregunta' : 'Traffic sign for this question'}
                 />
               </div>
             )}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }} role="radiogroup" aria-label={isEs ? 'Opciones de respuesta' : 'Answer choices'}>
-              {currentQuestion.options[locale].map((label, idx) => {
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }} role="radiogroup" aria-label={viewLocale === 'es' ? 'Opciones de respuesta' : 'Answer choices'}>
+              {currentQuestion.options[viewLocale].map((label, idx) => {
                 const isSelected = picked === idx;
                 const isCorrect = idx === currentQuestion.correctIndex;
                 let cls = 'quiz-option';
@@ -482,24 +494,24 @@ export default function PermitSimulator({
               <div className={`citation-box ${picked === currentQuestion.correctIndex ? 'is-correct' : ''}`} role="status">
                 <p style={{ margin: '0 0 6px', fontWeight: 700, color: 'var(--ink-primary)' }}>
                   {picked === currentQuestion.correctIndex
-                    ? isEs ? 'Respuesta correcta' : 'Correct answer'
-                    : isEs
+                    ? viewLocale === 'es' ? 'Respuesta correcta' : 'Correct answer'
+                    : viewLocale === 'es'
                       ? `Respuesta correcta: ${LETTERS[currentQuestion.correctIndex]}`
                       : `Correct answer: ${LETTERS[currentQuestion.correctIndex]}`}
                 </p>
                 <p style={{ margin: 0, color: 'var(--ink-primary)', fontSize: '0.94rem' }}>
-                  {currentQuestion.explanation[locale]}
+                  {currentQuestion.explanation[viewLocale]}
                 </p>
                 <div className="citation-meta">
                   <span>
-                    {isEs ? 'Fuente oficial' : 'Official source'}:{' '}
-                    <a href={currentQuestion.sourceUrl[locale]} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700 }}>
-                      {currentQuestion.manualSection[locale]} ({currentQuestion.manualYear})
+                    {viewLocale === 'es' ? 'Fuente oficial' : 'Official source'}:{' '}
+                    <a href={currentQuestion.sourceUrl[viewLocale]} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 600 }}>
+                      {currentQuestion.manualSection[viewLocale]} ({currentQuestion.manualYear})
                     </a>{' '}
-                    · {isEs ? 'Verificado' : 'Verified'} {currentQuestion.lastVerified}
+                    · {viewLocale === 'es' ? 'Verificado' : 'Verified'} {currentQuestion.lastVerified}
                   </span>
                   <a href={buildReportUrl(currentQuestion)} style={{ fontWeight: 600 }}>
-                    {isEs ? 'Reportar regla cambiada' : 'Report outdated rule'}
+                    {viewLocale === 'es' ? 'Reportar regla cambiada' : 'Report outdated rule'}
                   </a>
                 </div>
               </div>

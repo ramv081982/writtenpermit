@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeStatePicker from './HomeStatePicker';
 import QuickCheckWidget from './QuickCheckWidget';
+import RoadSignSvg from './RoadSignSvg';
 import { STATE_SPECS } from '../data/states';
 import { ROAD_SIGNS } from '../data/roadSigns';
 import type { Locale } from '../config/site';
@@ -21,26 +23,47 @@ const ca = STATE_SPECS.find((s) => s.slug === 'california')!;
 const tx = STATE_SPECS.find((s) => s.slug === 'texas')!;
 const fl = STATE_SPECS.find((s) => s.slug === 'florida')!;
 
-const quickItems = [
-  { code: 'CA' as const, href: `${stateBase}/california/`, question: ca.questions[0] },
-  { code: 'TX' as const, href: `${stateBase}/texas/`, question: tx.questions.find((q) => q.id === 'tx-s11') ?? tx.questions[0] },
-  { code: 'FL' as const, href: `${stateBase}/florida/`, question: fl.questions.find((q) => q.id === 'fl-10') ?? fl.questions[0] },
+const pickerStates = [
+  {
+    slug: 'california',
+    name: 'California',
+    meta: isEs ? '46 o 36 preg.' : '46 or 36 Qs',
+    href: `${stateBase}/california/`,
+  },
+  {
+    slug: 'texas',
+    name: 'Texas',
+    meta: isEs ? '15 leyes + 15 señales' : '15 laws + 15 signs',
+    href: `${stateBase}/texas/`,
+  },
+  {
+    slug: 'florida',
+    name: 'Florida',
+    meta: isEs ? '50 preg. · 80%' : '50 Qs · 80%',
+    href: `${stateBase}/florida/`,
+  },
 ];
 
-const stateNotes: Record<string, { en: string; es: string }> = {
-  california: {
-    en: 'Minors under 18 take 46 questions; adults 18+ take 36. Expect AB 413 crosswalk distances, colored curbs, and teen limits.',
-    es: 'Menores de 18 responden 46 preguntas; adultos 18+ responden 36. Repasa la ley AB 413, banquetas de colores y límites juveniles.',
+const quickItems = [
+  {
+    code: 'CA' as const,
+    stateName: 'California',
+    href: `${stateBase}/california/`,
+    question: ca.questions.find((q) => q.id === 'ca-45') ?? ca.questions[0],
   },
-  texas: {
-    en: 'Half the Texas written exam is road signs (15 laws plus 15 signs). Do not skip the sign section before going to DPS.',
-    es: 'La mitad del examen escrito de Texas son señales (15 leyes y 15 señales). No te saltes las señales antes de ir al DPS.',
+  {
+    code: 'TX' as const,
+    stateName: 'Texas',
+    href: `${stateBase}/texas/`,
+    question: tx.questions.find((q) => q.id === 'tx-s11') ?? tx.questions[0],
   },
-  florida: {
-    en: 'Class E is 50 questions and you need 40 right. Watch for point-suspension numbers, rain headlights, and school-bus medians.',
-    es: 'Clase E son 50 preguntas y necesitas 40 correctas. Pon atención a puntos, luces con lluvia y mediana del autobús escolar.',
+  {
+    code: 'FL' as const,
+    stateName: 'Florida',
+    href: `${stateBase}/florida/`,
+    question: fl.questions.find((q) => q.id === 'fl-45') ?? fl.questions[0],
   },
-};
+];
 
 const title = isEs
   ? 'PermitCommons | Práctica para el examen de manejo (CA, TX, FL)'
@@ -51,36 +74,28 @@ const description = isEs
 ---
 
 <BaseLayout title={title} description={description} locale={locale}>
-  <section class="home-lead">
-    <div class="container home-lead-grid">
+  <section class="home-hero">
+    <div class="container home-hero-grid">
       <div>
-        <div class="eyebrow-rule">
-          {isEs ? 'Guía de estudio abierta · Edición 2026' : 'Open study desk · 2026 edition'}
-        </div>
-        <h1 style="margin-bottom: 14px;">
+        <h1>
           {isEs
-            ? 'Practica para el examen escrito con el manual oficial al lado.'
-            : 'Study for your written driving test straight from the state manual.'}
+            ? 'Examen escrito de manejo en español e inglés.'
+            : 'Written driving tests, straight from the manual.'}
         </h1>
-        <p style="font-size: 1.03rem; max-width: 52ch; margin-bottom: 0;">
+        <p class="home-subtitle">
           {isEs
-            ? 'Bancos completos para California, Texas y Florida en español e inglés. No hay cuentas ni cobros para ver las respuestas que fallaste, y cada explicación enlaza a la sección del manual oficial.'
-            : 'Full-length practice tests for California, Texas, and Florida in English and Spanish. No account needed, missed-question review stays free, and every explanation links to the state handbook.'}
+            ? 'Practica gratis con la duración real de California, Texas y Florida. Cada respuesta explica la regla y enlaza al manual oficial.'
+            : 'Free, full-length practice for California, Texas, and Florida. Every answer links directly to the official state handbook.'}
         </p>
 
-        <div class="home-quick-links">
-          <a href={`${stateBase}/california/`} class="btn btn-primary">California</a>
-          <a href={`${stateBase}/texas/`} class="btn btn-primary">Texas</a>
-          <a href={`${stateBase}/florida/`} class="btn btn-primary">Florida</a>
-          <a href={signsHref} class="btn btn-outline">
-            {isEs ? 'Señales de tránsito' : 'Road signs'}
-          </a>
-        </div>
+        <HomeStatePicker client:load locale={locale} states={pickerStates} />
 
-        <div class="home-meta-row">
-          <span><strong>{totalQuestions}</strong> {isEs ? 'preguntas EN/ES' : 'bilingual questions'}</span>
-          <span><strong>{ROAD_SIGNS.length}</strong> {isEs ? 'señales MUTCD' : 'MUTCD sign charts'}</span>
-          <span><a href={methHref}>{isEs ? 'Ver fuentes .gov' : 'View .gov sources'}</a></span>
+        <div class="home-facts-line">
+          <span>{totalQuestions} {isEs ? 'preguntas bilingües' : 'bilingual questions'}</span>
+          <span>·</span>
+          <span>{ROAD_SIGNS.length} {isEs ? 'señales de tránsito' : 'road signs'}</span>
+          <span>·</span>
+          <span>{isEs ? 'Sin registro' : 'No account needed'}</span>
         </div>
       </div>
 
@@ -88,79 +103,16 @@ const description = isEs
     </div>
   </section>
 
-  <section class="section" id={isEs ? 'estados' : 'states'}>
+  <section class="section section-surface section-border" id={isEs ? 'estados' : 'states'}>
     <div class="container">
-      <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 20px;">
-        <div>
-          <h2 style="margin-bottom: 4px;">{isEs ? 'Exámenes por estado' : 'State practice tests'}</h2>
-          <p style="margin: 0;">
-            {isEs
-              ? 'Tres estados por ahora, cada uno con el largo real del examen oficial.'
-              : 'Three states so far, each built to match the real official test length.'}
-          </p>
-        </div>
-        <a href={signsHref} class="mono" style="font-weight: 600; font-size: 0.82rem;">
-          {isEs ? 'Ir al índice de señales →' : 'Go to road signs chart →'}
-        </a>
+      <div style="max-width: 640px; margin-bottom: 24px;">
+        <h2>{isEs ? 'Cómo cambia el examen en cada estado' : 'How the three state exams compare'}</h2>
+        <p style="margin-bottom: 0;">
+          {isEs
+            ? 'El número de preguntas, el mínimo para aprobar y el idioma permitido en oficina no son iguales. Revisa el tuyo antes de ir.'
+            : 'Question counts, pass marks, and office test languages vary by state. Check yours before test day.'}
+        </p>
       </div>
-
-      <div class="grid-3">
-        {STATE_SPECS.map((st) => (
-          <article class="state-card">
-            <div>
-              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                <span class="state-code-box">{st.stateCode}</span>
-                <div>
-                  <h3 style="margin: 0; font-size: 1.2rem;">{st.stateName[locale]}</h3>
-                  <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted);">
-                    {st.agencyAcronym} · {st.manualYear}
-                  </span>
-                </div>
-              </div>
-              <p style="font-size: 0.92rem; margin-bottom: 14px;">{stateNotes[st.slug][locale]}</p>
-              <dl class="state-stats">
-                <div>
-                  <dt>{isEs ? 'Examen real' : 'Real test'}</dt>
-                  <dd>
-                    {st.slug === 'texas'
-                      ? '30 (15 + 15)'
-                      : st.slug === 'california'
-                        ? (isEs ? '46 / 36 preg.' : '46 / 36 Qs')
-                        : `${st.officialQuestionCount} ${isEs ? 'preg.' : 'Qs'}`}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{isEs ? 'Mínimo' : 'Pass mark'}</dt>
-                  <dd>
-                    {st.slug === 'california'
-                      ? '38/46 · 30/36'
-                      : `${st.minCorrectCount}/${st.officialQuestionCount} (${st.passingScorePercent}%)`}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-            <a href={`${stateBase}/${st.slug}/`} class="btn btn-outline btn-sm" style="width: 100%; justify-content: space-between;">
-              <span>
-                {isEs
-                  ? `Abrir banco de ${st.stateName.es} (${st.questions.length})`
-                  : `Open ${st.stateName.en} bank (${st.questions.length} Qs)`}
-              </span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section section-surface section-border">
-    <div class="container">
-      <h2>{isEs ? 'Comparativa rápida de formatos oficiales' : 'How the three state exams compare'}</h2>
-      <p style="max-width: 65ch; margin-bottom: 18px;">
-        {isEs
-          ? 'Antes de memorizar cifras, revisa qué cambia en cada agencia estatal, sobre todo en el idioma del examen.'
-          : 'The rules overlap in places and differ sharply in others. Check test length, pass thresholds, and exam language before test day.'}
-      </p>
 
       <div class="table-wrap">
         <table class="data-table">
@@ -168,32 +120,32 @@ const description = isEs
             <tr>
               <th>{isEs ? 'Estado' : 'State'}</th>
               <th>{isEs ? 'Formato oficial' : 'Test format'}</th>
-              <th>{isEs ? 'Puntaje mínimo' : 'To pass'}</th>
-              <th>{isEs ? 'Idioma en oficina' : 'Test language'}</th>
-              <th>{isEs ? 'Manual oficial' : 'Handbook'}</th>
+              <th>{isEs ? 'Para aprobar' : 'To pass'}</th>
+              <th>{isEs ? 'Idioma en oficina' : 'Office language'}</th>
+              <th>{isEs ? 'Simulador' : 'Practice'}</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>California</strong> <span class="mono" style="color: var(--ink-muted);">(DMV)</span></td>
+              <td><strong>California</strong> <span style="color: var(--ink-muted); font-size: 0.85rem;">(CA DMV)</span></td>
               <td>{isEs ? '46 preg. (<18) o 36 (18+)' : '46 Qs (under 18) or 36 (18+)'}</td>
               <td class="mono">38/46 · 30/36</td>
-              <td>{isEs ? 'Español, inglés y más idiomas' : 'English, Spanish & many more'}</td>
-              <td><a href={ca.officialHandbookUrl[locale]} target="_blank" rel="noopener noreferrer">dmv.ca.gov</a></td>
+              <td>{isEs ? 'Español, inglés y más' : 'English, Spanish & more'}</td>
+              <td><a href={`${stateBase}/california/`} style="font-weight: 600;">{isEs ? 'Practicar →' : 'Start →'}</a></td>
             </tr>
             <tr>
-              <td><strong>Texas</strong> <span class="mono" style="color: var(--ink-muted);">(TxDPS)</span></td>
+              <td><strong>Texas</strong> <span style="color: var(--ink-muted); font-size: 0.85rem;">(TxDPS)</span></td>
               <td>{isEs ? '15 leyes + 15 señales (30)' : '15 laws + 15 signs (30)'}</td>
               <td class="mono">21/30 (70%)</td>
               <td>{isEs ? 'Español e inglés' : 'English & Spanish'}</td>
-              <td><a href={tx.officialHandbookUrl[locale]} target="_blank" rel="noopener noreferrer">dps.texas.gov</a></td>
+              <td><a href={`${stateBase}/texas/`} style="font-weight: 600;">{isEs ? 'Practicar →' : 'Start →'}</a></td>
             </tr>
             <tr>
-              <td><strong>Florida</strong> <span class="mono" style="color: var(--ink-muted);">(FLHSMV)</span></td>
+              <td><strong>Florida</strong> <span style="color: var(--ink-muted); font-size: 0.85rem;">(FLHSMV)</span></td>
               <td>{isEs ? '50 preguntas Clase E' : '50 Class E questions'}</td>
               <td class="mono">40/50 (80%)</td>
-              <td>{isEs ? 'Inglés en oficina (manual en ES)' : 'English at offices (ES handbook)'}</td>
-              <td><a href={fl.officialHandbookUrl[locale]} target="_blank" rel="noopener noreferrer">flhsmv.gov</a></td>
+              <td>{isEs ? 'Solo inglés desde feb 2026' : 'English only (Feb 2026)'}</td>
+              <td><a href={`${stateBase}/florida/`} style="font-weight: 600;">{isEs ? 'Practicar →' : 'Start →'}</a></td>
             </tr>
           </tbody>
         </table>
@@ -201,43 +153,46 @@ const description = isEs
     </div>
   </section>
 
-  <section class="section section-border">
+  <section class="section">
     <div class="container">
-      <div class="grid-2" style="gap: 32px;">
-        <div>
-          <h3>{isEs ? 'Consejos prácticos antes de presentar' : 'Practical tips before test day'}</h3>
-          <ul style="margin: 0; padding-left: 1.2rem; display: grid; gap: 9px; color: var(--ink-2); font-size: 0.94rem;">
-            <li>
-              {isEs
-                ? 'Lee completa cada pregunta antes de mirar las opciones. Muchos errores ocurren en palabras como NO, EXCEPTO o MENOS DE.'
-                : 'Read the whole question before scanning choices. Most avoidable misses happen on words like NOT, EXCEPT, or AT LEAST.'}
-            </li>
-            <li>
-              {isEs
-                ? 'No mezcles cifras de otros estados: el límite residencial en California es 25 mph, en Texas 30 mph (distrito urbano) y en Florida 30 mph.'
-                : 'Watch out for numbers that change by state: residential defaults are 25 mph in California, 30 mph in Texas urban districts, and 30 mph in Florida.'}
-            </li>
-            <li>
-              {isEs
-                ? 'Cuando una regla no te convenza, abre el enlace al manual oficial que aparece en la misma explicación.'
-                : 'If a rule surprises you, click the handbook citation directly under the answer instead of memorizing a guess.'}
-            </li>
-          </ul>
+      <div class="signs-callout">
+        <div style="max-width: 520px;">
+          <h2 style="margin-bottom: 8px;">{isEs ? 'Señales de tránsito (MUTCD)' : 'Road signs practice & chart'}</h2>
+          <p style="margin-bottom: 16px;">
+            {isEs
+              ? `En Texas las señales son la mitad del examen. Repasa las ${ROAD_SIGNS.length} señales esenciales agrupadas por color y forma.`
+              : `In Texas, road signs make up half the exam. Study all ${ROAD_SIGNS.length} core signs grouped by color and shape.`}
+          </p>
+          <a href={signsHref} class="btn btn-outline">
+            {isEs ? 'Abrir guía y quiz de señales' : 'Open road signs chart'} →
+          </a>
         </div>
+        <div class="signs-callout-row" aria-hidden="true">
+          <RoadSignSvg code="stop" size={58} />
+          <RoadSignSvg code="yield" size={58} />
+          <RoadSignSvg code="school-zone" size={58} />
+          <RoadSignSvg code="railroad-crossbuck" size={58} />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 44px; gap: 36px;">
         <div>
-          <h3>{isEs ? 'Sobre este proyecto' : 'About this project'}</h3>
+          <h3>{isEs ? 'Para Florida: practica en inglés también' : 'Testing in Florida? Read the English terms'}</h3>
           <p style="font-size: 0.94rem;">
             {isEs
-              ? 'PermitCommons es independiente y no pertenece a ningún DMV. Los bancos de preguntas en ventanilla son confidenciales, así que cada reactivo aquí está redactado con palabras propias a partir de los manuales públicos.'
-              : 'PermitCommons is independent and not run by any DMV. Live exam banks at state offices are confidential, so every question here is rewritten in plain language from the public handbooks.'}
+              ? 'Desde el 6 de febrero de 2026, Florida aplica el examen Clase E únicamente en inglés. Dentro del simulador tienes un botón para ver cada pregunta en inglés sin perder tu avance.'
+              : 'Since February 6, 2026, Florida administers all Class E knowledge and skills exams exclusively in English. Use the inline language toggle inside the simulator to check wording in either language.'}
           </p>
-          <p style="font-size: 0.94rem; margin-bottom: 12px;">
+        </div>
+        <div>
+          <h3>{isEs ? 'Cómo están hechas las preguntas' : 'Where the answers come from'}</h3>
+          <p style="font-size: 0.94rem;">
             {isEs
-              ? 'Si encuentras una norma que cambió este año, puedes reportarla desde la explicación o desde la página de contacto. Si te sirvió para estudiar, puedes apoyar el mantenimiento de forma voluntaria.'
-              : 'If a law changed this year, report it right from the explanation box or contact page. Voluntary support is optional and helps pay for the domain and handbook checks.'}
+              ? 'Los exámenes oficiales en oficina son confidenciales. Cada reactivo está redactado con palabras propias sobre los manuales públicos .gov. Si una regla cambia, puedes avisarnos desde la explicación.'
+              : 'Live exam banks at state offices are confidential. Every question here is written fresh from the public .gov handbooks. Spot a law change? Report it right from the explanation.'}
           </p>
-          <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.9rem; font-weight: 700;">
-            <a href={methHref}>{isEs ? 'Metodología y fuentes' : 'Sources & methodology'}</a>
+          <div style="display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; font-weight: 600;">
+            <a href={methHref}>{isEs ? 'Fuentes y metodología' : 'Sources & methodology'}</a>
             <a href={donateHref}>{isEs ? 'Apoyar (opcional)' : 'Support this site'}</a>
           </div>
         </div>

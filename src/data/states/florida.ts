@@ -39,8 +39,8 @@ export const FLORIDA_SPEC: StateExamSpec = {
     },
   ],
   languagesNote: {
-    en: 'FLHSMV states the official Class E exam at state service centers is administered in English, while the official study handbook is published in Spanish and English.',
-    es: 'FLHSMV indica que el examen oficial Clase E en oficinas estatales se presenta en inglés, mientras que el manual oficial está disponible en español e inglés.',
+    en: 'Effective February 6, 2026, FLHSMV administers all Florida driver license knowledge and driving skills exams exclusively in English (no translations or translation devices). The official handbook remains useful to study alongside the English phrasing using the toggle inside every question.',
+    es: 'Desde el 6 de febrero de 2026, FLHSMV aplica todos los exámenes de conocimiento y manejo de Florida exclusivamente en inglés (sin traducciones ni dispositivos). Usa el botón "Ver en inglés" dentro de cada pregunta para familiarizarte con los términos exactos del examen.',
   },
   summary: {
     en: 'Full 50-question Florida Class E bank grounded in flhsmv.gov rules: 80% pass benchmark, point suspensions, Implied Consent, child restraints, lights in rain, school buses, and MUTCD signs.',

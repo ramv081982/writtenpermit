@@ -4,6 +4,7 @@ import RoadSignSvg from './RoadSignSvg';
 
 interface QuickCheckItem {
   readonly code: 'CA' | 'TX' | 'FL';
+  readonly stateName: string;
   readonly href: string;
   readonly question: PermitQuestion;
 }
@@ -16,53 +17,52 @@ interface QuickCheckWidgetProps {
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 export default function QuickCheckWidget({ locale, items }: QuickCheckWidgetProps) {
-  const isEs = locale === 'es';
   const [activeIdx, setActiveIdx] = useState(0);
+  const [viewLocale, setViewLocale] = useState<Locale>(locale);
   const [pickedById, setPickedById] = useState<Record<string, number>>({});
 
   const current = items[activeIdx];
   if (!current) return null;
 
   const q = current.question;
+  const isEsView = viewLocale === 'es';
   const picked = pickedById[q.id];
   const answered = typeof picked === 'number';
   const isCorrect = picked === q.correctIndex;
 
   return (
-    <aside className="sample-sheet" aria-label={isEs ? 'Pregunta de prueba' : 'Sample practice question'}>
-      <div className="sample-sheet-head">
-        <span className="mono" style={{ fontSize: '0.73rem', fontWeight: 600, color: 'var(--ink)' }}>
-          {isEs ? 'Prueba rápida' : 'Quick check'} · {q.manualSection[locale]}
+    <aside className="sample-card" aria-label={isEsView ? 'Pregunta de muestra' : 'Sample question'}>
+      <div className="sample-card-top">
+        <span className="sample-card-kicker">
+          {isEsView ? 'Pregunta de muestra' : 'Sample question'} · {current.stateName}
         </span>
-        <div className="sample-tabs" role="tablist" aria-label={isEs ? 'Elegir estado de ejemplo' : 'Pick sample state'}>
-          {items.map((item, idx) => (
-            <button
-              key={item.code}
-              type="button"
-              role="tab"
-              aria-selected={idx === activeIdx}
-              className={`sample-tab ${idx === activeIdx ? 'is-active' : ''}`}
-              onClick={() => setActiveIdx(idx)}
-            >
-              {item.code}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          className="inline-lang-toggle"
+          onClick={() => setViewLocale((prev) => (prev === 'es' ? 'en' : 'es'))}
+        >
+          {locale === 'es'
+            ? viewLocale === 'es' ? 'Ver en inglés' : 'Ver en español'
+            : viewLocale === 'en' ? 'Ver en español' : 'See in English'}
+        </button>
       </div>
 
-      {q.signCode && (
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px', padding: '10px', background: 'var(--surface)', border: '1px solid var(--rule)' }}>
-          <RoadSignSvg code={q.signCode} size={96} label={isEs ? 'Señal de tránsito de ejemplo' : 'Sample road sign'} />
-        </div>
-      )}
+      <div className={`sample-question-row ${q.signCode ? 'has-sign' : ''}`}>
+        {q.signCode && (
+          <div className="sample-sign-wrap">
+            <RoadSignSvg
+              code={q.signCode}
+              size={84}
+              label={isEsView ? 'Señal de tránsito de ejemplo' : 'Sample road sign'}
+            />
+          </div>
+        )}
+        <p className="sample-question-text">{q.prompt[viewLocale]}</p>
+      </div>
 
-      <p style={{ fontSize: '0.96rem', fontWeight: 700, color: 'var(--ink)', lineHeight: 1.38, marginBottom: '12px' }}>
-        {q.prompt[locale]}
-      </p>
-
-      <div style={{ display: 'grid', gap: '7px' }} role="radiogroup">
-        {q.options[locale].map((opt, idx) => {
-          let cls = 'quiz-option';
+      <div className="sample-options" role="radiogroup">
+        {q.options[viewLocale].map((opt, idx) => {
+          let cls = 'sample-opt';
           if (answered) {
             if (idx === q.correctIndex) cls += ' is-correct';
             else if (idx === picked) cls += ' is-wrong';
@@ -74,53 +74,49 @@ export default function QuickCheckWidget({ locale, items }: QuickCheckWidgetProp
               role="radio"
               aria-checked={picked === idx}
               className={cls}
-              style={{ minHeight: '40px', padding: '8px 11px', fontSize: '0.86rem' }}
               disabled={answered}
               onClick={() => setPickedById((prev) => ({ ...prev, [q.id]: idx }))}
             >
-              <span className="quiz-letter" style={{ width: '22px', height: '22px', fontSize: '0.73rem' }}>
-                {LETTERS[idx]}
-              </span>
+              <span className="sample-letter">{LETTERS[idx]}</span>
               <span>{opt}</span>
             </button>
           );
         })}
       </div>
 
-      {answered ? (
-        <div
-          style={{
-            marginTop: '12px',
-            padding: '10px 12px',
-            background: isCorrect ? 'var(--correct-bg)' : 'var(--wrong-bg)',
-            border: `1px solid ${isCorrect ? 'var(--correct-border)' : 'var(--wrong-border)'}`,
-            fontSize: '0.84rem',
-            color: 'var(--ink)',
-          }}
-        >
-          <strong style={{ display: 'block', marginBottom: '3px', color: isCorrect ? 'var(--correct-text)' : 'var(--wrong-text)' }}>
+      {answered && (
+        <div className={`sample-feedback ${isCorrect ? 'is-correct' : 'is-wrong'}`}>
+          <strong>
             {isCorrect
-              ? isEs ? 'Correcto.' : 'Correct.'
-              : isEs ? `Respuesta: ${LETTERS[q.correctIndex]}.` : `Answer: ${LETTERS[q.correctIndex]}.`}
-          </strong>
-          <span>{q.explanation[locale]}</span>
-          <div style={{ marginTop: '7px', fontSize: '0.76rem', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
-            <a href={q.sourceUrl[locale]} target="_blank" rel="noopener noreferrer" className="mono">
-              {q.manualSection[locale]} ({q.manualYear})
-            </a>
-            <a href={current.href} style={{ fontWeight: 700 }}>
-              {isEs ? 'Abrir simulador completo →' : 'Full state test →'}
-            </a>
-          </div>
-        </div>
-      ) : (
-        <div style={{ marginTop: '11px', fontSize: '0.78rem', color: 'var(--ink-muted)', display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-          <span>{isEs ? 'Haz clic para ver la explicación y cita.' : 'Pick an answer to see the handbook citation.'}</span>
-          <a href={current.href} style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-            {isEs ? 'Ver test →' : 'Open test →'}
+              ? isEsView ? 'Correcto.' : 'Correct.'
+              : isEsView ? `Correcta: ${LETTERS[q.correctIndex]}.` : `Correct answer: ${LETTERS[q.correctIndex]}.`}
+          </strong>{' '}
+          {q.explanation[viewLocale]}{' '}
+          <a href={q.sourceUrl[viewLocale]} target="_blank" rel="noopener noreferrer">
+            {q.manualSection[viewLocale]} ({q.manualYear})
           </a>
         </div>
       )}
+
+      <div className="sample-card-foot">
+        <div className="sample-switch" role="tablist" aria-label={locale === 'es' ? 'Cambiar estado' : 'Switch state'}>
+          {items.map((item, idx) => (
+            <button
+              key={item.code}
+              type="button"
+              role="tab"
+              aria-selected={idx === activeIdx}
+              className={`sample-switch-btn ${idx === activeIdx ? 'is-active' : ''}`}
+              onClick={() => setActiveIdx(idx)}
+            >
+              {item.stateName}
+            </button>
+          ))}
+        </div>
+        <a href={current.href} className="sample-more-link">
+          {locale === 'es' ? 'Ver test' : 'Full test'} →
+        </a>
+      </div>
     </aside>
   );
 }
