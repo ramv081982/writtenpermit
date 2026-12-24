@@ -2,9 +2,17 @@ import type { Locale, QuestionCategory } from '../types/permit';
 
 export const ROUTE_PAIRS: readonly { readonly en: string; readonly es: string }[] = [
   { en: '/', es: '/es/' },
+  { en: '/dashboard/', es: '/es/panel/' },
   { en: '/states/california/', es: '/es/estados/california/' },
   { en: '/states/texas/', es: '/es/estados/texas/' },
   { en: '/states/florida/', es: '/es/estados/florida/' },
+  { en: '/states/new-york/', es: '/es/estados/new-york/' },
+  { en: '/states/pennsylvania/', es: '/es/estados/pennsylvania/' },
+  { en: '/states/illinois/', es: '/es/estados/illinois/' },
+  { en: '/states/ohio/', es: '/es/estados/ohio/' },
+  { en: '/states/georgia/', es: '/es/estados/georgia/' },
+  { en: '/states/north-carolina/', es: '/es/estados/north-carolina/' },
+  { en: '/states/new-jersey/', es: '/es/estados/new-jersey/' },
   { en: '/road-signs/', es: '/es/senales/' },
   { en: '/methodology/', es: '/es/metodologia/' },
   { en: '/donate/', es: '/es/apoyar/' },
@@ -40,12 +48,13 @@ export const CATEGORY_LABELS: Record<QuestionCategory, { readonly en: string; re
 export const UI_COPY = {
   en: {
     skipToContent: 'Skip to main content',
-    navStates: 'Practice Tests',
+    navDashboard: 'Dashboard',
+    navStates: '10 States',
     navSigns: 'Road Signs',
     navMethodology: 'Sources',
     navDonate: 'Support Us',
     navMenu: 'Menu',
-    footerStudy: 'State Permit Tests',
+    footerStudy: '10 State Permit Tests',
     footerResources: 'Study Tools',
     footerProject: 'Project & Legal',
     footerAbout: 'About PermitCommons',
@@ -55,16 +64,17 @@ export const UI_COPY = {
     footerTerms: 'Terms & Disclaimer',
     footerChoices: 'Your Privacy Choices',
     footerDisclaimer:
-      'Independent educational site. Not affiliated with any DMV, DPS, FLHSMV, or government agency. Optional donations are not tax-deductible.',
+      'Independent educational site. Not affiliated with any DMV, DPS, FLHSMV, PennDOT, MVC, or government agency. Optional donations are not tax-deductible.',
   },
   es: {
     skipToContent: 'Ir al contenido principal',
-    navStates: 'Exámenes por estado',
+    navDashboard: 'Panel de estudio',
+    navStates: '10 Estados',
     navSigns: 'Señales',
     navMethodology: 'Fuentes',
     navDonate: 'Apoyar',
     navMenu: 'Menú',
-    footerStudy: 'Exámenes por estado',
+    footerStudy: 'Exámenes (10 estados)',
     footerResources: 'Herramientas',
     footerProject: 'Proyecto',
     footerAbout: 'Acerca de',
@@ -74,7 +84,7 @@ export const UI_COPY = {
     footerTerms: 'Términos y aviso',
     footerChoices: 'Preferencias de privacidad',
     footerDisclaimer:
-      'Sitio educativo independiente. No pertenece a ningún DMV, DPS, FLHSMV ni agencia estatal. Las donaciones opcionales no son deducibles de impuestos.',
+      'Sitio educativo independiente. No pertenece a ningún DMV, DPS, FLHSMV, PennDOT, MVC ni agencia estatal. Las donaciones opcionales no son deducibles de impuestos.',
   },
 } as const;
 

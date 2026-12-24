@@ -4,9 +4,9 @@ import { ROAD_SIGNS } from '../src/data/roadSigns';
 import { evaluateSimulation, shuffleItems } from '../src/lib/simulatorEngine';
 import { ROUTE_PAIRS, getAlternatePaths } from '../src/lib/i18n';
 
-describe('Question Bank Integrity & Official .gov Traceability', () => {
-  it('enforces complete EN/ES parity, .gov citations, and real exam lengths', () => {
-    expect(STATE_SPECS.length).toBe(3);
+describe('Question Bank Integrity & Official .gov Traceability (10 States)', () => {
+  it('enforces complete EN/ES parity, .gov citations, and real exam lengths across all 10 states', () => {
+    expect(STATE_SPECS.length).toBe(10);
     const seenIds = new Set<string>();
     const validSignCodes = new Set(ROAD_SIGNS.map((s) => s.code));
 
@@ -54,7 +54,7 @@ describe('Question Bank Integrity & Official .gov Traceability', () => {
     }
   });
 
-  it('evaluates exact official pass/fail thresholds via minCorrectOverride', () => {
+  it('evaluates exact official pass/fail thresholds and NY / GA dual-section rules', () => {
     const ca36 = STATE_SPECS.find((s) => s.slug === 'california')!.questions.slice(0, 36);
     const ans30: Record<string, number> = {};
     ca36.forEach((q, idx) => {
@@ -67,15 +67,55 @@ describe('Question Bank Integrity & Official .gov Traceability', () => {
       ans29[q.id] = idx < 29 ? q.correctIndex : (q.correctIndex + 1) % 4;
     });
     expect(evaluateSimulation(ca36, ans29, 83, 30).passed).toBe(false);
+
+    // NY: 14/20 overall + at least 2/4 signs
+    const nySpec = STATE_SPECS.find((s) => s.slug === 'new-york')!;
+    const nyLaws = nySpec.questions.filter((q) => q.category !== 'signs').slice(0, 16);
+    const nySigns = nySpec.questions.filter((q) => q.category === 'signs').slice(0, 4);
+    const nyPool = [...nyLaws, ...nySigns];
+
+    const nyFailSigns: Record<string, number> = {};
+    nyLaws.forEach((q, i) => {
+      nyFailSigns[q.id] = i < 15 ? q.correctIndex : (q.correctIndex + 1) % 4;
+    });
+    nySigns.forEach((q, i) => {
+      nyFailSigns[q.id] = i < 1 ? q.correctIndex : (q.correctIndex + 1) % 4;
+    });
+    const nyEvalFail = evaluateSimulation(nyPool, nyFailSigns, 70, { minCorrectOverride: 14, minSignsCorrect: 2 });
+    expect(nyEvalFail.correctCount).toBe(16);
+    expect(nyEvalFail.passed).toBe(false);
+    expect(nyEvalFail.failedSectionRule).toBe('signs');
+
+    // GA: 15/20 laws + 15/20 signs
+    const gaSpec = STATE_SPECS.find((s) => s.slug === 'georgia')!;
+    const gaLaws = gaSpec.questions.filter((q) => q.category !== 'signs').slice(0, 20);
+    const gaSigns = gaSpec.questions.filter((q) => q.category === 'signs').slice(0, 20);
+    const gaPool = [...gaLaws, ...gaSigns];
+
+    const gaFailLaws: Record<string, number> = {};
+    gaLaws.forEach((q, i) => {
+      gaFailLaws[q.id] = i < 14 ? q.correctIndex : (q.correctIndex + 1) % 4;
+    });
+    gaSigns.forEach((q, i) => {
+      gaSigns[i] && (gaFailLaws[q.id] = i < 19 ? q.correctIndex : (q.correctIndex + 1) % 4);
+    });
+    const gaEvalFail = evaluateSimulation(gaPool, gaFailLaws, 75, {
+      minCorrectOverride: 30,
+      minLawsCorrect: 15,
+      minSignsCorrect: 15,
+    });
+    expect(gaEvalFail.correctCount).toBe(33);
+    expect(gaEvalFail.passed).toBe(false);
+    expect(gaEvalFail.failedSectionRule).toBe('laws');
   });
 
-  it('balances correct answer indexes so tests are not predictable', () => {
+  it('balances correct answer indexes across all 10 states so tests are not predictable', () => {
     const counts = [0, 0, 0, 0];
     for (const spec of STATE_SPECS) {
       for (const q of spec.questions) counts[q.correctIndex] += 1;
     }
     for (const c of counts) {
-      expect(c).toBeGreaterThanOrEqual(24);
+      expect(c).toBeGreaterThanOrEqual(75);
     }
   });
 });
@@ -126,6 +166,7 @@ describe('Simulator Engine & Bilingual Route Pairs', () => {
   });
 
   it('maps every EN/ES route symmetrically', () => {
+    expect(ROUTE_PAIRS.length).toBe(19);
     for (const pair of ROUTE_PAIRS) {
       expect(getAlternatePaths(pair.en)).toEqual(pair);
       expect(getAlternatePaths(pair.es)).toEqual(pair);

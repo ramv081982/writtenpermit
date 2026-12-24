@@ -1,5 +1,17 @@
 export type Locale = 'en' | 'es';
 
+export type StateSlug =
+  | 'california'
+  | 'texas'
+  | 'florida'
+  | 'new-york'
+  | 'pennsylvania'
+  | 'illinois'
+  | 'ohio'
+  | 'georgia'
+  | 'north-carolina'
+  | 'new-jersey';
+
 export type QuestionCategory =
   | 'speed-limits'
   | 'right-of-way'
@@ -17,7 +29,7 @@ export interface BilingualText {
 
 export interface PermitQuestion {
   readonly id: string;
-  readonly state: 'california' | 'texas' | 'florida';
+  readonly state: StateSlug;
   readonly category: QuestionCategory;
   readonly signCode?: string;
   readonly prompt: BilingualText;
@@ -42,10 +54,12 @@ export interface ExamPreset {
   readonly totalQuestions: number;
   readonly minCorrect: number;
   readonly signsCount?: number;
+  readonly minSignsCorrect?: number;
+  readonly minLawsCorrect?: number;
 }
 
 export interface StateExamSpec {
-  readonly slug: 'california' | 'texas' | 'florida';
+  readonly slug: StateSlug;
   readonly stateCode: string;
   readonly stateName: BilingualText;
   readonly agencyName: BilingualText;
@@ -134,6 +148,11 @@ export interface SimulationResult {
   readonly scorePercent: number;
   readonly passingScorePercent: number;
   readonly passed: boolean;
+  readonly signsCorrectCount: number;
+  readonly signsTotalCount: number;
+  readonly lawsCorrectCount: number;
+  readonly lawsTotalCount: number;
+  readonly failedSectionRule?: 'signs' | 'laws';
   readonly missedIds: readonly string[];
   readonly byCategory: readonly CategoryScore[];
 }

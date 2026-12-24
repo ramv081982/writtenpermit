@@ -2,6 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type { ExamPreset, Locale, PermitQuestion } from '../types/permit';
 import { CATEGORY_LABELS } from '../lib/i18n';
 import { evaluateSimulation, shuffleItems } from '../lib/simulatorEngine';
+import {
+  getStateProgress,
+  recordBatchOutcomes,
+  recordQuestionOutcome,
+  type SavedScore,
+} from '../lib/progressStore';
 import RoadSignSvg from './RoadSignSvg';
 
 interface PermitSimulatorProps {
@@ -14,15 +20,13 @@ interface PermitSimulatorProps {
   readonly contactEmail: string;
   readonly donationHref: string;
   readonly questions: readonly PermitQuestion[];
-}
-
-interface SavedScore {
-  readonly dateIso: string;
-  readonly mode: 'study' | 'exam';
-  readonly scorePercent: number;
-  readonly correctCount: number;
-  readonly totalQuestions: number;
-  readonly passed: boolean;
+  readonly initialMode?: 'study' | 'exam';
+  readonly initialCategory?: string;
+  readonly initialPresetId?: string;
+  readonly initialSubset?: readonly PermitQuestion[];
+  readonly inOverlay?: boolean;
+  readonly overlayTitle?: string;
+  readonly onCloseOverlay?: () => void;
 }
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -37,70 +41,19 @@ export default function PermitSimulator({
   contactEmail,
   donationHref,
   questions,
+  initialMode = 'study',
+  initialCategory = 'all',
+  initialPresetId,
+  initialSubset,
+  inOverlay = false,
+  overlayTitle,
+  onCloseOverlay,
 }: PermitSimulatorProps) {
   const isEs = locale === 'es';
-  const storageKey = `permitcommons_scores_${stateSlug}`;
 
   const categories = useMemo(() => {
     return Array.from(new Set(questions.map((q) => q.category)));
   }, [questions]);
-
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(examPresets[0]?.id ?? 'full');
-  const [mode, setMode] = useState<'study' | 'exam'>('study');
-  const [viewLocale, setViewLocale] = useState<Locale>(locale);
-  const [activeQuestions, setActiveQuestions] = useState<readonly PermitQuestion[]>(questions);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [showReview, setShowReview] = useState(false);
-  const [history, setHistory] = useState<readonly SavedScore[]>([]);
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw) as SavedScore[];
-        if (Array.isArray(parsed)) setHistory(parsed.slice(0, 5));
-      }
-    } catch {
-      // Ignore browser storage errors
-    }
-  }, [storageKey]);
-
-  const activePreset = examPresets.find((p) => p.id === selectedPresetId);
-  const presetMatches = Boolean(activePreset && activeQuestions.length === activePreset.totalQuestions);
-  const minCorrectOverride = presetMatches && activePreset ? activePreset.minCorrect : undefined;
-  const effectivePassPercent =
-    presetMatches && activePreset
-      ? Math.round((activePreset.minCorrect / activePreset.totalQuestions) * 100)
-      : passingScorePercent;
-
-  const currentQuestion = activeQuestions[currentIndex];
-  const evaluation = useMemo(
-    () => evaluateSimulation(activeQuestions, answers, effectivePassPercent, minCorrectOverride),
-    [activeQuestions, answers, effectivePassPercent, minCorrectOverride]
-  );
-
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-      if (e.key === 'ArrowRight') {
-        setCurrentIndex((i) => Math.min(activeQuestions.length - 1, i + 1));
-      } else if (e.key === 'ArrowLeft') {
-        setCurrentIndex((i) => Math.max(0, i - 1));
-      } else if (!submitted && ['1', '2', '3', '4'].includes(e.key) && currentQuestion) {
-        const idx = Number(e.key) - 1;
-        if (!(mode === 'study' && typeof answers[currentQuestion.id] === 'number')) {
-          setAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx }));
-        }
-      }
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeQuestions.length, answers, currentQuestion, mode, submitted]);
 
   function drawPresetPool(preset: ExamPreset): PermitQuestion[] {
     if (preset.signsCount && preset.signsCount > 0) {
@@ -113,6 +66,104 @@ export default function PermitSimulator({
     const shuffled = shuffleItems(questions);
     return shuffled.slice(0, Math.min(preset.totalQuestions, shuffled.length));
   }
+
+  const defaultPreset = examPresets.find((p) => p.id === initialPresetId) ?? examPresets[0];
+
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(defaultPreset?.id ?? 'full');
+  const [mode, setMode] = useState<'study' | 'exam'>(initialMode);
+  const [viewLocale, setViewLocale] = useState<Locale>(locale);
+  const [activeQuestions, setActiveQuestions] = useState<readonly PermitQuestion[]>(() => {
+    if (initialSubset && initialSubset.length > 0) return initialSubset;
+    if (initialMode === 'exam' && defaultPreset) return drawPresetPool(defaultPreset);
+    if (initialCategory !== 'all') return questions.filter((q) => q.category === initialCategory);
+    return questions;
+  });
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [showReview, setShowReview] = useState(false);
+  const [history, setHistory] = useState<readonly SavedScore[]>([]);
+
+  useEffect(() => {
+    const snap = getStateProgress(stateSlug);
+    setHistory(snap.scores.slice(0, 5));
+
+    if (!inOverlay && typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const qMode = params.get('mode');
+      const qPreset = params.get('preset');
+      const qTopic = params.get('topic');
+
+      if (qMode === 'exam') {
+        const targetPreset = examPresets.find((p) => p.id === qPreset) ?? examPresets[0];
+        if (targetPreset) {
+          setMode('exam');
+          setSelectedCategory('all');
+          setSelectedPresetId(targetPreset.id);
+          setActiveQuestions(drawPresetPool(targetPreset));
+        }
+      } else if (qMode === 'missed') {
+        const missedSet = new Set(snap.missedIds);
+        const missedPool = questions.filter((q) => missedSet.has(q.id));
+        if (missedPool.length > 0) {
+          setMode('study');
+          setActiveQuestions(missedPool);
+        }
+      } else if (qTopic && categories.includes(qTopic as PermitQuestion['category'])) {
+        setMode('study');
+        setSelectedCategory(qTopic);
+        setActiveQuestions(questions.filter((q) => q.category === qTopic));
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stateSlug]);
+
+  const activePreset = examPresets.find((p) => p.id === selectedPresetId);
+  const presetMatches = Boolean(activePreset && mode === 'exam' && activeQuestions.length === activePreset.totalQuestions);
+  const minCorrectOverride = presetMatches && activePreset ? activePreset.minCorrect : undefined;
+  const minSignsCorrect = presetMatches && activePreset ? activePreset.minSignsCorrect : undefined;
+  const minLawsCorrect = presetMatches && activePreset ? activePreset.minLawsCorrect : undefined;
+  const effectivePassPercent =
+    presetMatches && activePreset
+      ? Math.round((activePreset.minCorrect / activePreset.totalQuestions) * 100)
+      : passingScorePercent;
+
+  const currentQuestion = activeQuestions[currentIndex];
+  const evaluation = useMemo(
+    () =>
+      evaluateSimulation(activeQuestions, answers, effectivePassPercent, {
+        minCorrectOverride,
+        minSignsCorrect,
+        minLawsCorrect,
+      }),
+    [activeQuestions, answers, effectivePassPercent, minCorrectOverride, minSignsCorrect, minLawsCorrect]
+  );
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape' && inOverlay && onCloseOverlay) {
+        onCloseOverlay();
+        return;
+      }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') {
+        setCurrentIndex((i) => Math.min(activeQuestions.length - 1, i + 1));
+      } else if (e.key === 'ArrowLeft') {
+        setCurrentIndex((i) => Math.max(0, i - 1));
+      } else if (!submitted && ['1', '2', '3', '4'].includes(e.key) && currentQuestion) {
+        const idx = Number(e.key) - 1;
+        if (!(mode === 'study' && typeof answers[currentQuestion.id] === 'number')) {
+          selectOption(idx);
+        }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeQuestions.length, answers, currentQuestion, mode, submitted, inOverlay, onCloseOverlay]);
 
   function startSession(
     nextCategory: string,
@@ -147,6 +198,9 @@ export default function PermitSimulator({
     if (!currentQuestion || submitted) return;
     if (mode === 'study' && typeof answers[currentQuestion.id] === 'number') return;
     setAnswers((prev) => ({ ...prev, [currentQuestion.id]: optionIdx }));
+    if (mode === 'study') {
+      recordQuestionOutcome(stateSlug, currentQuestion.id, optionIdx === currentQuestion.correctIndex);
+    }
   }
 
   function toggleFlag() {
@@ -155,7 +209,11 @@ export default function PermitSimulator({
   }
 
   function finishExam() {
-    const finalEval = evaluateSimulation(activeQuestions, answers, effectivePassPercent, minCorrectOverride);
+    const finalEval = evaluateSimulation(activeQuestions, answers, effectivePassPercent, {
+      minCorrectOverride,
+      minSignsCorrect,
+      minLawsCorrect,
+    });
     setSubmitted(true);
     const entry: SavedScore = {
       dateIso: new Date().toISOString(),
@@ -165,16 +223,18 @@ export default function PermitSimulator({
       totalQuestions: finalEval.totalQuestions,
       passed: finalEval.passed,
     };
-    const next = [entry, ...history].slice(0, 5);
-    setHistory(next);
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {
-      // Ignore storage access errors
+    const outcomes = activeQuestions.map((q) => ({
+      id: q.id,
+      isCorrect: answers[q.id] === q.correctIndex,
+    }));
+    const nextScores = recordBatchOutcomes(stateSlug, outcomes, entry);
+    setHistory(nextScores.slice(0, 5));
+
+    if (!inOverlay) {
+      window.requestAnimationFrame(() => {
+        document.getElementById('simulator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     }
-    window.requestAnimationFrame(() => {
-      document.getElementById('simulator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
   }
 
   function practiceMissed() {
@@ -201,9 +261,27 @@ export default function PermitSimulator({
 
   return (
     <div id="simulator" aria-label={isEs ? `Simulador de ${stateName}` : `${stateName} practice simulator`}>
+      {inOverlay && (
+        <div className="overlay-sim-head">
+          <div>
+            <span className="badge badge-forest" style={{ marginBottom: '4px' }}>
+              {stateName}
+            </span>
+            <h2 style={{ margin: 0, fontSize: '1.18rem' }}>
+              {overlayTitle ?? (mode === 'exam' ? (isEs ? 'Simulador de Examen Oficial' : 'Official Exam Simulator') : (isEs ? 'Práctica guiada' : 'Study Session'))}
+            </h2>
+          </div>
+          {onCloseOverlay && (
+            <button type="button" className="btn btn-outline btn-sm" onClick={onCloseOverlay}>
+              ✕ {isEs ? 'Volver al panel' : 'Back to dashboard'}
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="panel sim-toolbar">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-end' }}>
-          <div style={{ minWidth: '190px' }}>
+          <div style={{ minWidth: '185px' }}>
             <label htmlFor="sim-category" className="field-label" style={{ fontSize: '0.78rem', marginBottom: '4px' }}>
               {isEs ? 'Filtrar tema' : 'Topic filter'}
             </label>
@@ -212,7 +290,7 @@ export default function PermitSimulator({
               className="field-select"
               style={{ padding: '7px 10px', fontSize: '0.88rem' }}
               value={selectedCategory}
-              onChange={(e) => startSession(e.target.value, mode)}
+              onChange={(e) => startSession(e.target.value, 'study')}
             >
               <option value="all">
                 {isEs ? `Todos los temas (${questions.length})` : `All topics (${questions.length})`}
@@ -257,7 +335,7 @@ export default function PermitSimulator({
                   <button
                     key={preset.id}
                     type="button"
-                    className={selectedPresetId === preset.id && mode === 'exam' ? 'btn btn-amber btn-sm' : 'btn btn-outline btn-sm'}
+                    className={selectedPresetId === preset.id && mode === 'exam' ? 'btn btn-dark btn-sm' : 'btn btn-outline btn-sm'}
                     onClick={() => startSession('all', 'exam', { presetId: preset.id })}
                   >
                     {preset.label[locale]}
@@ -269,7 +347,7 @@ export default function PermitSimulator({
         </div>
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>
+          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--ink-secondary)' }}>
             {isEs ? 'Respondidas' : 'Answered'}: {evaluation.answeredCount}/{activeQuestions.length}
             {mode === 'exam' && activePreset
               ? ` · ${isEs ? 'Meta' : 'Pass'}: ${activePreset.minCorrect}/${activePreset.totalQuestions}`
@@ -308,7 +386,7 @@ export default function PermitSimulator({
               </h2>
               <p style={{ margin: 0, color: 'var(--ink-primary)' }}>
                 {isEs
-                  ? `Acertaste ${evaluation.correctCount} de ${evaluation.totalQuestions} preguntas. Mínimo para aprobar: ${
+                  ? `Acertaste ${evaluation.correctCount} de ${evaluation.totalQuestions} preguntas. Mínimo requerido: ${
                       typeof minCorrectOverride === 'number'
                         ? `${minCorrectOverride}/${evaluation.totalQuestions} (máx. ${evaluation.totalQuestions - minCorrectOverride} fallos)`
                         : `${effectivePassPercent}%`
@@ -319,19 +397,33 @@ export default function PermitSimulator({
                         : `${effectivePassPercent}%`
                     }.`}
               </p>
+              {evaluation.failedSectionRule === 'signs' && typeof minSignsCorrect === 'number' && (
+                <p style={{ margin: '6px 0 0', fontWeight: 600, color: 'var(--wrong-text)', fontSize: '0.9rem' }}>
+                  {isEs
+                    ? `Nota de sección: obtuviste ${evaluation.signsCorrectCount}/${evaluation.signsTotalCount} en señales, pero ${stateName} exige al menos ${minSignsCorrect}/${evaluation.signsTotalCount} para aprobar.`
+                    : `Section requirement: you scored ${evaluation.signsCorrectCount}/${evaluation.signsTotalCount} on road signs, and ${stateName} requires at least ${minSignsCorrect}/${evaluation.signsTotalCount}.`}
+                </p>
+              )}
+              {evaluation.failedSectionRule === 'laws' && typeof minLawsCorrect === 'number' && (
+                <p style={{ margin: '6px 0 0', fontWeight: 600, color: 'var(--wrong-text)', fontSize: '0.9rem' }}>
+                  {isEs
+                    ? `Nota de sección: obtuviste ${evaluation.lawsCorrectCount}/${evaluation.lawsTotalCount} en reglas viales, pero ${stateName} exige al menos ${minLawsCorrect}/${evaluation.lawsTotalCount} en cada mitad.`
+                    : `Section requirement: you scored ${evaluation.lawsCorrectCount}/${evaluation.lawsTotalCount} on road rules, and ${stateName} requires at least ${minLawsCorrect}/${evaluation.lawsTotalCount} on each section.`}
+                </p>
+              )}
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               {evaluation.missedIds.length > 0 && (
                 <button type="button" className="btn btn-primary btn-sm" onClick={practiceMissed}>
                   {isEs
-                    ? `Repasar ${evaluation.missedIds.length} fallos (gratis)`
-                    : `Review ${evaluation.missedIds.length} missed (free)`}
+                    ? `Repasar ${evaluation.missedIds.length} fallos`
+                    : `Review ${evaluation.missedIds.length} missed`}
                 </button>
               )}
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setShowReview((v) => !v)}>
                 {showReview
-                  ? isEs ? 'Ocultar hoja de respuestas' : 'Hide answer sheet'
-                  : isEs ? 'Ver todas las respuestas y citas' : 'View full answer sheet & citations'}
+                  ? isEs ? 'Ocultar respuestas' : 'Hide answer sheet'
+                  : isEs ? 'Ver respuestas y citas' : 'View answer sheet & citations'}
               </button>
               <button
                 type="button"
@@ -349,8 +441,8 @@ export default function PermitSimulator({
 
           <div className="grid-2" style={{ gap: '10px', marginTop: '18px' }}>
             {evaluation.byCategory.map((cat) => (
-              <div key={cat.category} style={{ background: '#fff', padding: '10px 12px', borderRadius: '3px', border: '1px solid var(--border-light)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', fontWeight: 700, marginBottom: '5px' }}>
+              <div key={cat.category} style={{ background: '#fff', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border-light)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', fontWeight: 600, marginBottom: '5px' }}>
                   <span>{CATEGORY_LABELS[cat.category][locale]}</span>
                   <span>{cat.correct}/{cat.total} ({cat.percent}%)</span>
                 </div>
@@ -367,10 +459,10 @@ export default function PermitSimulator({
             ))}
           </div>
 
-          <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(20, 34, 30, 0.12)', fontSize: '0.88rem', color: 'var(--ink-primary)' }}>
-            {isEs ? '¿Te ayudó practicar sin registro ni pagos?' : 'Did this free, no-paywall practice test help?'}{' '}
-            <a href={donationHref} style={{ fontWeight: 700 }}>
-              {isEs ? 'Apoya el proyecto (opcional)' : 'Support PermitCommons (optional)'}
+          <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(20, 20, 19, 0.1)', fontSize: '0.88rem', color: 'var(--ink-primary)' }}>
+            {isEs ? '¿Te sirvió practicar gratis?' : 'Did this free practice test help?'}{' '}
+            <a href={donationHref} style={{ fontWeight: 600 }}>
+              {isEs ? 'Apoyar el proyecto (opcional)' : 'Support PermitCommons (optional)'}
             </a>
           </div>
 
@@ -385,7 +477,7 @@ export default function PermitSimulator({
                     style={{
                       background: '#fff',
                       padding: '12px 14px',
-                      borderRadius: '3px',
+                      borderRadius: '8px',
                       border: `1px solid ${ok ? 'var(--correct-border)' : 'var(--wrong-border)'}`,
                     }}
                   >
@@ -426,12 +518,12 @@ export default function PermitSimulator({
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '14px' }}>
               <span className="badge badge-forest">
                 {isEs ? `Pregunta ${currentIndex + 1} de ${activeQuestions.length}` : `Question ${currentIndex + 1} of ${activeQuestions.length}`} ·{' '}
                 {CATEGORY_LABELS[currentQuestion.category][locale]}
               </span>
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="inline-lang-toggle"
@@ -449,7 +541,7 @@ export default function PermitSimulator({
               </div>
             </div>
 
-            <h3 style={{ fontSize: '1.22rem', lineHeight: 1.38, marginBottom: '18px' }}>
+            <h3 style={{ fontSize: '1.2rem', lineHeight: 1.38, marginBottom: '18px' }}>
               {currentQuestion.prompt[viewLocale]}
             </h3>
 
@@ -543,7 +635,7 @@ export default function PermitSimulator({
                   </button>
                 ) : (
                   !submitted && (
-                    <button type="button" className="btn btn-amber" onClick={finishExam}>
+                    <button type="button" className="btn btn-dark" onClick={finishExam}>
                       {isEs ? 'Finalizar y calificar' : 'Finish & score'}
                     </button>
                   )
@@ -584,7 +676,7 @@ export default function PermitSimulator({
               </div>
               <p style={{ margin: '10px 0 0', fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
                 {isEs
-                  ? 'Teclado: 1–4 para responder, flechas izquierda/derecha para avanzar.'
+                  ? 'Teclado: 1–4 para responder, flechas para avanzar.'
                   : 'Keyboard: 1–4 select an answer, Left/Right arrows navigate.'}
               </p>
             </div>

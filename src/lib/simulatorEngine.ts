@@ -1,11 +1,22 @@
 import type { CategoryScore, PermitQuestion, QuestionCategory, SimulationResult } from '../types/permit';
 
+export interface SectionPassOptions {
+  readonly minCorrectOverride?: number;
+  readonly minSignsCorrect?: number;
+  readonly minLawsCorrect?: number;
+}
+
 export function evaluateSimulation(
   questions: readonly PermitQuestion[],
   answers: Readonly<Record<string, number>>,
   passingScorePercent: number,
-  minCorrectOverride?: number
+  minCorrectOrOptions?: number | SectionPassOptions
 ): SimulationResult {
+  const opts: SectionPassOptions =
+    typeof minCorrectOrOptions === 'number'
+      ? { minCorrectOverride: minCorrectOrOptions }
+      : minCorrectOrOptions ?? {};
+
   const totalQuestions = questions.length;
   if (totalQuestions === 0) {
     return {
@@ -16,6 +27,10 @@ export function evaluateSimulation(
       scorePercent: 0,
       passingScorePercent,
       passed: false,
+      signsCorrectCount: 0,
+      signsTotalCount: 0,
+      lawsCorrectCount: 0,
+      lawsTotalCount: 0,
       missedIds: [],
       byCategory: [],
     };
@@ -23,6 +38,10 @@ export function evaluateSimulation(
 
   let answeredCount = 0;
   let correctCount = 0;
+  let signsCorrectCount = 0;
+  let signsTotalCount = 0;
+  let lawsCorrectCount = 0;
+  let lawsTotalCount = 0;
   const missedIds: string[] = [];
   const buckets = new Map<QuestionCategory, { total: number; correct: number }>();
 
@@ -38,6 +57,14 @@ export function evaluateSimulation(
       missedIds.push(q.id);
     }
 
+    if (q.category === 'signs') {
+      signsTotalCount += 1;
+      if (isCorrect) signsCorrectCount += 1;
+    } else {
+      lawsTotalCount += 1;
+      if (isCorrect) lawsCorrectCount += 1;
+    }
+
     const curr = buckets.get(q.category) ?? { total: 0, correct: 0 };
     buckets.set(q.category, {
       total: curr.total + 1,
@@ -46,10 +73,19 @@ export function evaluateSimulation(
   }
 
   const scorePercent = Math.round((correctCount / totalQuestions) * 100);
-  const passed =
-    typeof minCorrectOverride === 'number'
-      ? correctCount >= minCorrectOverride
+  const meetsOverall =
+    typeof opts.minCorrectOverride === 'number'
+      ? correctCount >= opts.minCorrectOverride
       : scorePercent >= passingScorePercent;
+
+  const failsSigns =
+    typeof opts.minSignsCorrect === 'number' && signsTotalCount >= opts.minSignsCorrect && signsCorrectCount < opts.minSignsCorrect;
+  const failsLaws =
+    typeof opts.minLawsCorrect === 'number' && lawsTotalCount >= opts.minLawsCorrect && lawsCorrectCount < opts.minLawsCorrect;
+
+  const passed = meetsOverall && !failsSigns && !failsLaws;
+  const failedSectionRule = failsSigns ? 'signs' : failsLaws ? 'laws' : undefined;
+
   const byCategory: CategoryScore[] = Array.from(buckets.entries())
     .map(([category, stats]) => ({
       category,
@@ -67,6 +103,11 @@ export function evaluateSimulation(
     scorePercent,
     passingScorePercent,
     passed,
+    signsCorrectCount,
+    signsTotalCount,
+    lawsCorrectCount,
+    lawsTotalCount,
+    failedSectionRule,
     missedIds,
     byCategory,
   };

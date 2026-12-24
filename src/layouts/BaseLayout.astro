@@ -3,6 +3,7 @@ import '../styles/global.css';
 import BrandMark from '../components/BrandMark.astro';
 import ConsentBanner from '../components/ConsentBanner';
 import { SITE, type Locale } from '../config/site';
+import { STATE_SPECS } from '../data/states';
 import { getAlternatePaths, getHomeUrl, UI_COPY } from '../lib/i18n';
 
 interface Props {
@@ -32,10 +33,12 @@ const orgSchema = {
 const schemas = Array.isArray(jsonLd) ? [orgSchema, ...jsonLd] : jsonLd ? [orgSchema, jsonLd] : [orgSchema];
 const currentPath = Astro.url.pathname;
 const navBase = locale === 'es' ? '/es' : '';
+const dashHref = locale === 'es' ? '/es/panel/' : '/dashboard/';
 const statesHref = locale === 'es' ? '/es/#estados' : '/#states';
 const signsHref = locale === 'es' ? '/es/senales/' : '/road-signs/';
 const methHref = locale === 'es' ? '/es/metodologia/' : '/methodology/';
 const donateHref = locale === 'es' ? '/es/apoyar/' : '/donate/';
+const stateBase = locale === 'es' ? '/es/estados' : '/states';
 ---
 
 <!doctype html>
@@ -91,6 +94,11 @@ const donateHref = locale === 'es' ? '/es/apoyar/' : '/donate/';
           <nav aria-label={locale === 'es' ? 'Navegación principal' : 'Primary navigation'}>
             <ul class="nav-links" id="primary-nav">
               <li>
+                <a href={dashHref} aria-current={currentPath === dashHref ? 'page' : undefined}>
+                  {t.navDashboard}
+                </a>
+              </li>
+              <li>
                 <a
                   href={statesHref}
                   aria-current={currentPath.includes('/states/') || currentPath.includes('/estados/') ? 'page' : undefined}
@@ -145,23 +153,28 @@ const donateHref = locale === 'es' ? '/es/apoyar/' : '/donate/';
             <a href={homeUrl} class="brand-link" style="margin-bottom: 12px;">
               <BrandMark variant="light" />
             </a>
-            <p style="color: var(--ink-2); font-size: 0.9rem; max-width: 340px; margin-top: 8px;">
+            <p style="color: var(--ink-2); font-size: 0.9rem; max-width: 320px; margin-top: 8px;">
               {SITE.tagline[locale]}
             </p>
           </div>
 
           <div>
             <div class="footer-heading">{t.footerStudy}</div>
-            <ul class="footer-list">
-              <li><a href={locale === 'es' ? '/es/estados/california/' : '/states/california/'}>California (DMV)</a></li>
-              <li><a href={locale === 'es' ? '/es/estados/texas/' : '/states/texas/'}>Texas (DPS)</a></li>
-              <li><a href={locale === 'es' ? '/es/estados/florida/' : '/states/florida/'}>Florida (FLHSMV)</a></li>
+            <ul class="footer-states-2col footer-list">
+              {STATE_SPECS.map((st) => (
+                <li>
+                  <a href={`${stateBase}/${st.slug}/`}>
+                    {st.stateName[locale]} ({st.stateCode})
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div>
             <div class="footer-heading">{t.footerResources}</div>
             <ul class="footer-list">
+              <li><a href={dashHref}>{t.navDashboard}</a></li>
               <li><a href={signsHref}>{t.navSigns}</a></li>
               <li><a href={methHref}>{t.footerMethodology}</a></li>
               <li><a href={donateHref}>{t.navDonate}</a></li>

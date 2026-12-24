@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { STATE_SPECS } from '../data/states';
 import { SITE, type Locale } from '../config/site';
 
 interface Props {
@@ -34,10 +35,12 @@ const description = isEs
         <div>
           <label for="rep-state" class="field-label">{isEs ? 'Estado o sección' : 'State or section'}</label>
           <select id="rep-state" name="state" class="field-select">
-            <option value="California">California (CA DMV)</option>
-            <option value="Texas">Texas (TxDPS)</option>
-            <option value="Florida">Florida (FLHSMV)</option>
-            <option value="Road Signs">Road Signs (MUTCD)</option>
+            {STATE_SPECS.map((st) => (
+              <option value={`${st.stateName.en} (${st.agencyAcronym})`}>
+                {st.stateName[locale]} ({st.agencyAcronym})
+              </option>
+            ))}
+            <option value="Road Signs (MUTCD)">Road Signs (MUTCD)</option>
             <option value="New state request">{isEs ? 'Solicitar otro estado' : 'Request another state'}</option>
           </select>
         </div>

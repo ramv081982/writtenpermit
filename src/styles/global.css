@@ -1165,3 +1165,323 @@ code {
     scroll-behavior: auto !important;
   }
 }
+
+/* =========================================================
+   Layered Study Dashboard & Focus Overlay ("Superposición")
+   ========================================================= */
+.dash-shell {
+  padding-bottom: 56px;
+}
+
+.dash-band {
+  background: #17191f;
+  color: #f4f4f1;
+  padding-top: 22px;
+  padding-bottom: 68px;
+}
+
+.dash-state-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dash-state-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d6d5cf;
+  font-family: var(--font-sans);
+  font-size: 0.81rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.dash-state-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.dash-state-pill.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #141413;
+  font-weight: 700;
+}
+
+.dash-pill-code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.dash-band-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.dash-agency-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: #93b8f8;
+  margin-bottom: 6px;
+}
+
+.dash-title {
+  color: #ffffff;
+  font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+  margin-bottom: 8px;
+}
+
+.dash-subtitle {
+  color: #c7c6bf;
+  font-size: 0.96rem;
+  max-width: 64ch;
+  margin: 0;
+}
+
+.dash-band-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-light-solid {
+  background: #ffffff;
+  color: #141413;
+  border-color: #ffffff;
+}
+
+.btn-light-solid:hover:not(:disabled) {
+  background: #eceae4;
+  color: #141413;
+}
+
+.dash-direct-link {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #c7c6bf;
+  text-decoration: none;
+}
+
+.dash-direct-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* Layer 2: Overlapping KPI Strip */
+.dash-kpi-overlap {
+  margin-top: -38px;
+  position: relative;
+  z-index: 10;
+}
+
+.dash-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dash-kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  box-shadow: 0 8px 24px rgba(20, 20, 19, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.dash-kpi-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.dash-kpi-val {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.dash-kpi-sub {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+/* Layer 3: Workspace & Module Cards */
+.dash-workspace {
+  margin-top: 28px;
+}
+
+.dash-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.dash-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 10px 14px;
+  margin-bottom: -1px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.dash-tab:hover {
+  color: var(--ink);
+}
+
+.dash-tab.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--highway);
+}
+
+.dash-sec-heading {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.dash-module-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--shadow-subtle);
+  transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.dash-module-card:hover {
+  border-color: var(--rule-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.dash-module-card.is-featured {
+  border-color: #c3d5f2;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+}
+
+/* Layer 4: Focus Overlay Modal */
+.sim-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(15, 17, 22, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow-y: auto;
+}
+
+.sim-overlay-sheet {
+  width: min(100%, 1060px);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  box-shadow: 0 24px 64px rgba(10, 12, 16, 0.28);
+  margin-block: auto;
+}
+
+.overlay-sim-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* 10-State Compact Home Picker Grid */
+.picker-grid-10 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.picker-card-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.picker-card-compact:hover {
+  border-color: var(--rule-strong);
+}
+
+.picker-card-compact.is-selected {
+  border-color: var(--highway);
+  background: var(--highway-soft);
+  box-shadow: 0 0 0 1px var(--highway);
+}
+
+.footer-states-2col {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+}
+
+@media (max-width: 920px) {
+  .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .dash-kpi-grid { grid-template-columns: 1fr; }
+  .sim-overlay-backdrop { padding: 0; }
+  .sim-overlay-sheet {
+    min-height: 100dvh;
+    border-radius: 0;
+    border: none;
+    padding: 16px;
+  }
+  .picker-grid-10 { grid-template-columns: 1fr; }
+}

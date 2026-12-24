@@ -12,6 +12,7 @@ interface Props {
 const { spec, locale } = Astro.props;
 const isEs = locale === 'es';
 const homeHref = isEs ? '/es/' : '/';
+const dashHref = isEs ? `/es/panel/?state=${spec.slug}` : `/dashboard/?state=${spec.slug}`;
 const signsHref = isEs ? '/es/senales/' : '/road-signs/';
 const donateHref = isEs ? '/es/apoyar/' : '/donate/';
 
@@ -56,12 +57,19 @@ const quizSchema = {
       <nav class="breadcrumbs" aria-label={isEs ? 'Ruta de navegación' : 'Breadcrumb'}>
         <a href={homeHref}>{isEs ? 'Inicio' : 'Home'}</a>
         <span>/</span>
+        <a href={dashHref}>{isEs ? 'Panel de estudio' : 'Study Dashboard'}</a>
+        <span>/</span>
         <span>{spec.stateName[locale]}</span>
       </nav>
 
-      <span class="badge badge-forest" style="margin-bottom: 10px;">
-        {spec.agencyAcronym} · {isEs ? 'Verificado' : 'Verified'} {spec.lastVerified}
-      </span>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">
+        <span class="badge badge-forest">
+          {spec.agencyAcronym} · {isEs ? 'Verificado' : 'Verified'} {spec.lastVerified}
+        </span>
+        <a href={dashHref} class="btn btn-outline btn-sm">
+          ← {isEs ? 'Abrir en Panel de estudio (superposición)' : 'Open in Study Dashboard (overlay)'}
+        </a>
+      </div>
       <h1>
         {isEs
           ? `Examen de manejo de ${spec.stateName.es} (${spec.manualYear})`

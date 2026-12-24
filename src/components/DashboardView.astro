@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StudyDashboard from './StudyDashboard';
+import { STATE_SPECS } from '../data/states';
+import { ROAD_SIGNS } from '../data/roadSigns';
+import { SITE, type Locale } from '../config/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+const donateHref = isEs ? '/es/apoyar/' : '/donate/';
+
+const title = isEs
+  ? 'Panel de Estudio y Simuladores (10 Estados) | PermitCommons'
+  : 'Study Dashboard & Permit Simulators (10 States) | PermitCommons';
+const description = isEs
+  ? 'Organiza tu preparación para el examen escrito de manejo en 10 estados de EE. UU.: simuladores oficiales en superposición, quizzes por tema y banco de errores.'
+  : 'Track your driver permit readiness across 10 U.S. states: official exam simulators in focus overlay, manual topic quizzes, and personal mistake bank.';
+---
+
+<BaseLayout title={title} description={description} locale={locale}>
+  <StudyDashboard
+    client:load
+    locale={locale}
+    states={STATE_SPECS}
+    signs={ROAD_SIGNS}
+    contactEmail={SITE.contactEmail}
+    donationHref={donateHref}
+  />
+</BaseLayout>

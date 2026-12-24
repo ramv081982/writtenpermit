@@ -14,6 +14,7 @@ interface Props {
 const { locale } = Astro.props;
 const isEs = locale === 'es';
 const stateBase = isEs ? '/es/estados' : '/states';
+const dashBase = isEs ? '/es/panel/' : '/dashboard/';
 const signsHref = isEs ? '/es/senales/' : '/road-signs/';
 const methHref = isEs ? '/es/metodologia/' : '/methodology/';
 const donateHref = isEs ? '/es/apoyar/' : '/donate/';
@@ -23,54 +24,42 @@ const ca = STATE_SPECS.find((s) => s.slug === 'california')!;
 const tx = STATE_SPECS.find((s) => s.slug === 'texas')!;
 const fl = STATE_SPECS.find((s) => s.slug === 'florida')!;
 
-const pickerStates = [
-  {
-    slug: 'california',
-    name: 'California',
-    meta: isEs ? '46 o 36 preg.' : '46 or 36 Qs',
-    href: `${stateBase}/california/`,
-  },
-  {
-    slug: 'texas',
-    name: 'Texas',
-    meta: isEs ? '15 leyes + 15 señales' : '15 laws + 15 signs',
-    href: `${stateBase}/texas/`,
-  },
-  {
-    slug: 'florida',
-    name: 'Florida',
-    meta: isEs ? '50 preg. · 80%' : '50 Qs · 80%',
-    href: `${stateBase}/florida/`,
-  },
-];
+const pickerStates = STATE_SPECS.map((st) => ({
+  slug: st.slug,
+  code: st.stateCode,
+  name: st.stateName[locale],
+  meta: st.passingScoreLabel[locale],
+  dashHref: `${dashBase}?state=${st.slug}`,
+  simHref: `${stateBase}/${st.slug}/`,
+}));
 
 const quickItems = [
   {
     code: 'CA' as const,
     stateName: 'California',
-    href: `${stateBase}/california/`,
+    href: `${dashBase}?state=california`,
     question: ca.questions.find((q) => q.id === 'ca-45') ?? ca.questions[0],
   },
   {
     code: 'TX' as const,
     stateName: 'Texas',
-    href: `${stateBase}/texas/`,
+    href: `${dashBase}?state=texas`,
     question: tx.questions.find((q) => q.id === 'tx-s11') ?? tx.questions[0],
   },
   {
     code: 'FL' as const,
     stateName: 'Florida',
-    href: `${stateBase}/florida/`,
+    href: `${dashBase}?state=florida`,
     question: fl.questions.find((q) => q.id === 'fl-45') ?? fl.questions[0],
   },
 ];
 
 const title = isEs
-  ? 'PermitCommons | Práctica para el examen de manejo (CA, TX, FL)'
-  : 'PermitCommons | Free Driver Permit Practice (CA, TX, FL)';
+  ? 'PermitCommons | Exámenes de Manejo Gratis (10 Estados de EE. UU.)'
+  : 'PermitCommons | Free Driver Permit Practice (Top 10 U.S. States)';
 const description = isEs
-  ? 'Exámenes gratuitos en español e inglés para California, Texas y Florida, con cada respuesta enlazada al manual oficial .gov del estado.'
-  : 'Free English and Spanish written driving test practice for California, Texas, and Florida. Every answer links to the official state .gov handbook.';
+  ? `Panel de estudio y simuladores gratuitos en español e inglés para los 10 estados principales de EE. UU. (${totalQuestions} preguntas citadas a manuales .gov).`
+  : `Free study dashboard and full-length written driving test simulators for the top 10 U.S. states (${totalQuestions} bilingual questions cited to .gov manuals).`;
 ---
 
 <BaseLayout title={title} description={description} locale={locale}>
@@ -84,18 +73,18 @@ const description = isEs
         </h1>
         <p class="home-subtitle">
           {isEs
-            ? 'Practica gratis con la duración real de California, Texas y Florida. Cada respuesta explica la regla y enlaza al manual oficial.'
-            : 'Free, full-length practice for California, Texas, and Florida. Every answer links directly to the official state handbook.'}
+            ? 'Entra al panel de estudio de tu estado: abre simuladores oficiales en superposición, practica por tema y limpia tu banco de errores con citas directas al manual .gov.'
+            : 'Open your state study dashboard: launch full-length official simulators in a clean focus overlay, drill manual topics, and clear your mistake bank with direct .gov citations.'}
         </p>
 
         <HomeStatePicker client:load locale={locale} states={pickerStates} />
 
         <div class="home-facts-line">
+          <span>{STATE_SPECS.length} {isEs ? 'estados principales' : 'major U.S. states'}</span>
+          <span>·</span>
           <span>{totalQuestions} {isEs ? 'preguntas bilingües' : 'bilingual questions'}</span>
           <span>·</span>
-          <span>{ROAD_SIGNS.length} {isEs ? 'señales de tránsito' : 'road signs'}</span>
-          <span>·</span>
-          <span>{isEs ? 'Sin registro' : 'No account needed'}</span>
+          <span>{ROAD_SIGNS.length} {isEs ? 'señales MUTCD' : 'MUTCD road signs'}</span>
         </div>
       </div>
 
@@ -105,13 +94,20 @@ const description = isEs
 
   <section class="section section-surface section-border" id={isEs ? 'estados' : 'states'}>
     <div class="container">
-      <div style="max-width: 640px; margin-bottom: 24px;">
-        <h2>{isEs ? 'Cómo cambia el examen en cada estado' : 'How the three state exams compare'}</h2>
-        <p style="margin-bottom: 0;">
-          {isEs
-            ? 'El número de preguntas, el mínimo para aprobar y el idioma permitido en oficina no son iguales. Revisa el tuyo antes de ir.'
-            : 'Question counts, pass marks, and office test languages vary by state. Check yours before test day.'}
-        </p>
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 24px;">
+        <div style="max-width: 640px;">
+          <h2 style="margin-bottom: 6px;">
+            {isEs ? 'Formatos oficiales en los 10 estados cubiertos' : 'Official exam rules across all 10 states'}
+          </h2>
+          <p style="margin-bottom: 0;">
+            {isEs
+              ? 'Cada estado fija su propia cantidad de preguntas, porcentaje mínimo y reglas especiales (como la doble calificación por señales en Nueva York y Georgia, o el examen solo en inglés de Florida).'
+              : 'Every state sets its own question count, pass threshold, and special section rules (like separate sign minimums in New York and Georgia, or Florida’s English-only exam).'}
+          </p>
+        </div>
+        <a href={dashBase} class="btn btn-outline btn-sm">
+          {isEs ? 'Abrir Panel Central →' : 'Open Study Dashboard →'}
+        </a>
       </div>
 
       <div class="table-wrap">
@@ -119,34 +115,35 @@ const description = isEs
           <thead>
             <tr>
               <th>{isEs ? 'Estado' : 'State'}</th>
-              <th>{isEs ? 'Formato oficial' : 'Test format'}</th>
-              <th>{isEs ? 'Para aprobar' : 'To pass'}</th>
-              <th>{isEs ? 'Idioma en oficina' : 'Office language'}</th>
-              <th>{isEs ? 'Simulador' : 'Practice'}</th>
+              <th>{isEs ? 'Agencia' : 'Agency'}</th>
+              <th>{isEs ? 'Banco / Examen' : 'Bank / Official'}</th>
+              <th>{isEs ? 'Para aprobar' : 'Pass rule'}</th>
+              <th>{isEs ? 'Acceso' : 'Open'}</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td><strong>California</strong> <span style="color: var(--ink-muted); font-size: 0.85rem;">(CA DMV)</span></td>
-              <td>{isEs ? '46 preg. (<18) o 36 (18+)' : '46 Qs (under 18) or 36 (18+)'}</td>
-              <td class="mono">38/46 · 30/36</td>
-              <td>{isEs ? 'Español, inglés y más' : 'English, Spanish & more'}</td>
-              <td><a href={`${stateBase}/california/`} style="font-weight: 600;">{isEs ? 'Practicar →' : 'Start →'}</a></td>
-            </tr>
-            <tr>
-              <td><strong>Texas</strong> <span style="color: var(--ink-muted); font-size: 0.85rem;">(TxDPS)</span></td>
-              <td>{isEs ? '15 leyes + 15 señales (30)' : '15 laws + 15 signs (30)'}</td>
-              <td class="mono">21/30 (70%)</td>
-              <td>{isEs ? 'Español e inglés' : 'English & Spanish'}</td>
-              <td><a href={`${stateBase}/texas/`} style="font-weight: 600;">{isEs ? 'Practicar →' : 'Start →'}</a></td>
-            </tr>
-            <tr>
-              <td><strong>Florida</strong> <span style="color: var(--ink-muted); font-size: 0.85rem;">(FLHSMV)</span></td>
-              <td>{isEs ? '50 preguntas Clase E' : '50 Class E questions'}</td>
-              <td class="mono">40/50 (80%)</td>
-              <td>{isEs ? 'Solo inglés desde feb 2026' : 'English only (Feb 2026)'}</td>
-              <td><a href={`${stateBase}/florida/`} style="font-weight: 600;">{isEs ? 'Practicar →' : 'Start →'}</a></td>
-            </tr>
+            {STATE_SPECS.map((st) => (
+              <tr>
+                <td><strong>{st.stateName[locale]}</strong></td>
+                <td class="mono" style="color: var(--ink-muted);">{st.agencyAcronym}</td>
+                <td>
+                  {st.questions.length} {isEs ? 'en banco' : 'in bank'} ·{' '}
+                  <span style="color: var(--ink-muted);">
+                    {isEs ? `oficial ${st.officialQuestionCount}` : `${st.officialQuestionCount} official`}
+                  </span>
+                </td>
+                <td class="mono">{st.passingScoreLabel[locale]}</td>
+                <td style="white-space: nowrap;">
+                  <a href={`${dashBase}?state=${st.slug}`} style="font-weight: 600;">
+                    {isEs ? 'Panel' : 'Dashboard'}
+                  </a>
+                  {' · '}
+                  <a href={`${stateBase}/${st.slug}/`}>
+                    {isEs ? 'Simulador →' : 'Test →'}
+                  </a>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -160,8 +157,8 @@ const description = isEs
           <h2 style="margin-bottom: 8px;">{isEs ? 'Señales de tránsito (MUTCD)' : 'Road signs practice & chart'}</h2>
           <p style="margin-bottom: 16px;">
             {isEs
-              ? `En Texas las señales son la mitad del examen. Repasa las ${ROAD_SIGNS.length} señales esenciales agrupadas por color y forma.`
-              : `In Texas, road signs make up half the exam. Study all ${ROAD_SIGNS.length} core signs grouped by color and shape.`}
+              ? `En estados como Texas, Ohio y Georgia las señales representan la mitad del examen. Repasa las ${ROAD_SIGNS.length} señales esenciales agrupadas por color y forma.`
+              : `In states like Texas, Ohio, and Georgia, road signs make up half the exam. Study all ${ROAD_SIGNS.length} core signs grouped by color and shape.`}
           </p>
           <a href={signsHref} class="btn btn-outline">
             {isEs ? 'Abrir guía y quiz de señales' : 'Open road signs chart'} →
@@ -177,19 +174,19 @@ const description = isEs
 
       <div class="grid-2" style="margin-top: 44px; gap: 36px;">
         <div>
-          <h3>{isEs ? 'Para Florida: practica en inglés también' : 'Testing in Florida? Read the English terms'}</h3>
+          <h3>{isEs ? 'Florida: botón en inglés dentro de cada pregunta' : 'Testing in Florida? Read the English terms'}</h3>
           <p style="font-size: 0.94rem;">
             {isEs
-              ? 'Desde el 6 de febrero de 2026, Florida aplica el examen Clase E únicamente en inglés. Dentro del simulador tienes un botón para ver cada pregunta en inglés sin perder tu avance.'
-              : 'Since February 6, 2026, Florida administers all Class E knowledge and skills exams exclusively in English. Use the inline language toggle inside the simulator to check wording in either language.'}
+              ? 'Desde el 6 de febrero de 2026, Florida aplica el examen Clase E únicamente en inglés. Tanto en el panel superpuesto como en cada simulador tienes el botón "Ver en inglés" sin perder tu avance.'
+              : 'Since February 6, 2026, Florida administers all Class E knowledge and skills exams exclusively in English. Use the inline language toggle inside any question to check both languages.'}
           </p>
         </div>
         <div>
-          <h3>{isEs ? 'Cómo están hechas las preguntas' : 'Where the answers come from'}</h3>
+          <h3>{isEs ? 'De dónde salen las respuestas' : 'Where the answers come from'}</h3>
           <p style="font-size: 0.94rem;">
             {isEs
-              ? 'Los exámenes oficiales en oficina son confidenciales. Cada reactivo está redactado con palabras propias sobre los manuales públicos .gov. Si una regla cambia, puedes avisarnos desde la explicación.'
-              : 'Live exam banks at state offices are confidential. Every question here is written fresh from the public .gov handbooks. Spot a law change? Report it right from the explanation.'}
+              ? 'Los exámenes reales en ventanilla son confidenciales. Cada reactivo está redactado con palabras propias sobre los manuales públicos .gov de los 10 estados. Si una regla cambia, puedes reportarla desde la misma explicación.'
+              : 'Live exam banks at state offices are confidential. Every question here is written fresh from the public .gov handbooks across all 10 states. Spot a law change? Report it right from the explanation.'}
           </p>
           <div style="display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; font-weight: 600;">
             <a href={methHref}>{isEs ? 'Fuentes y metodología' : 'Sources & methodology'}</a>
