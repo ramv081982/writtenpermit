@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HomeStatePicker from './HomeStatePicker';
+import InteractiveUsMap, { buildMapSummaries } from './InteractiveUsMap';
 import QuickCheckWidget from './QuickCheckWidget';
+import RoadScenarioLab from './RoadScenarioLab';
 import RoadSignSvg from './RoadSignSvg';
 import { STATE_SPECS } from '../data/states';
 import { ROAD_SIGNS } from '../data/roadSigns';
@@ -24,14 +25,7 @@ const ca = STATE_SPECS.find((s) => s.slug === 'california')!;
 const tx = STATE_SPECS.find((s) => s.slug === 'texas')!;
 const fl = STATE_SPECS.find((s) => s.slug === 'florida')!;
 
-const pickerStates = STATE_SPECS.map((st) => ({
-  slug: st.slug,
-  code: st.stateCode,
-  name: st.stateName[locale],
-  meta: st.passingScoreLabel[locale],
-  dashHref: `${dashBase}?state=${st.slug}`,
-  simHref: `${stateBase}/${st.slug}/`,
-}));
+const mapSummaries = buildMapSummaries(STATE_SPECS, locale);
 
 const quickItems = [
   {
@@ -58,55 +52,141 @@ const title = isEs
   ? 'PermitCommons | Exámenes de Manejo Gratis (10 Estados de EE. UU.)'
   : 'PermitCommons | Free Driver Permit Practice (Top 10 U.S. States)';
 const description = isEs
-  ? `Panel de estudio y simuladores gratuitos en español e inglés para los 10 estados principales de EE. UU. (${totalQuestions} preguntas citadas a manuales .gov).`
-  : `Free study dashboard and full-length written driving test simulators for the top 10 U.S. states (${totalQuestions} bilingual questions cited to .gov manuals).`;
+  ? `Mapa interactivo, laboratorio vial y panel de estudio con superposición para el examen de manejo en los 10 estados principales de EE. UU. (${totalQuestions} preguntas citadas a manuales .gov).`
+  : `Interactive U.S. state map, visual road scenario lab, and layered study dashboard for the top 10 U.S. states (${totalQuestions} bilingual questions cited to .gov manuals).`;
 ---
 
 <BaseLayout title={title} description={description} locale={locale}>
-  <section class="home-hero">
+  {/* LAYERED EDITORIAL HERO COLLAGE */}
+  <section class="home-hero-layered">
     <div class="container home-hero-grid">
-      <div>
+      <div class="home-hero-copy">
         <h1>
           {isEs
-            ? 'Examen escrito de manejo en español e inglés.'
-            : 'Written driving tests, straight from the manual.'}
+            ? 'Domina el examen escrito de manejo en 10 estados.'
+            : 'Master your written driving test across 10 states.'}
         </h1>
         <p class="home-subtitle">
           {isEs
-            ? 'Entra al panel de estudio de tu estado: abre simuladores oficiales en superposición, practica por tema y limpia tu banco de errores con citas directas al manual .gov.'
-            : 'Open your state study dashboard: launch full-length official simulators in a clean focus overlay, drill manual topics, and clear your mistake bank with direct .gov citations.'}
+            ? 'Explora el mapa interactivo de EE. UU., practica maniobras reales en pantalla y lanza simuladores oficiales en superposición sin salir de tu panel. Gratis, bilingüe y citado a manuales .gov.'
+            : 'Pick your state on our live U.S. map, rehearse real road maneuvers interactively, and launch full-length official simulators in a clean focus overlay. Free, bilingual, and cited to .gov manuals.'}
         </p>
 
-        <HomeStatePicker client:load locale={locale} states={pickerStates} />
+        <div class="hero-cta-row">
+          <a href={dashBase} class="btn btn-dark hero-btn-lg">
+            {isEs ? 'Abrir Panel de Estudio' : 'Open Study Dashboard'} →
+          </a>
+          <a href={isEs ? '#mapa' : '#map'} class="btn btn-outline hero-btn-lg">
+            {isEs ? 'Explorar mapa interactivo' : 'Explore live U.S. map'} ↓
+          </a>
+        </div>
+
+        <div class="hero-state-chips" aria-label={isEs ? 'Acceso directo por estado' : 'Quick jump by state'}>
+          {STATE_SPECS.map((st) => (
+            <a href={`${dashBase}?state=${st.slug}`} class="hero-state-chip">
+              <span class="mono">{st.stateCode}</span>
+              <span>{st.stateName[locale]}</span>
+            </a>
+          ))}
+        </div>
 
         <div class="home-facts-line">
-          <span>{STATE_SPECS.length} {isEs ? 'estados principales' : 'major U.S. states'}</span>
+          <span>{STATE_SPECS.length} {isEs ? 'estados verificados' : 'verified states'}</span>
           <span>·</span>
-          <span>{totalQuestions} {isEs ? 'preguntas bilingües' : 'bilingual questions'}</span>
+          <span>{totalQuestions} {isEs ? 'preguntas bilingües .gov' : 'bilingual .gov questions'}</span>
           <span>·</span>
           <span>{ROAD_SIGNS.length} {isEs ? 'señales MUTCD' : 'MUTCD road signs'}</span>
         </div>
       </div>
 
-      <QuickCheckWidget client:load locale={locale} items={quickItems} />
+      {/* TRUE MULTI-PLANE OVERLAPPING COLLAGE: Editorial Photo + Tilted Sticker + Floating Interactive Quiz */}
+      <div class="hero-collage">
+        <figure class="collage-photo-frame">
+          <img
+            src="/images/learners-study.jpg"
+            alt={
+              isEs
+                ? 'Estudiantes repasando juntos las reglas de manejo y señales en una tableta'
+                : 'Learners studying driving rules and road signs together on a tablet'
+            }
+            width="1200"
+            height="675"
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
+
+        {/* Overlapping Sign Sticker (Plane 2A) */}
+        <div class="collage-sign-sticker" aria-hidden="true">
+          <RoadSignSvg code="school-zone" size={50} />
+        </div>
+
+        {/* Overlapping Verified Fact Tag (Plane 2B) */}
+        <div class="collage-float-tag">
+          <span class="collage-tag-dot" aria-hidden="true" />
+          <div>
+            <strong>{totalQuestions} {isEs ? 'preguntas reales' : 'verified questions'}</strong>
+            <span>{isEs ? 'Manuales oficiales .gov' : 'Official .gov handbooks'}</span>
+          </div>
+        </div>
+
+        {/* Overlapping Floating Interactive Sample Question (Plane 3) */}
+        <div class="collage-float-widget">
+          <QuickCheckWidget client:load locale={locale} items={quickItems} />
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section section-surface section-border" id={isEs ? 'estados' : 'states'}>
+  {/* SECTION 2: DYNAMIC INTERACTIVE U.S. MAP WITH OVERLAPPING TELEMETRY CARD */}
+  <section class="section section-surface section-border" id={isEs ? 'mapa' : 'map'}>
     <div class="container">
-      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 24px;">
-        <div style="max-width: 640px;">
+      <div class="section-head-split">
+        <div style="max-width: 660px;">
+          <span class="badge badge-forest" style="margin-bottom: 8px;">
+            {isEs ? 'Mapa dinámico interactivo' : 'Live interactive U.S. map'}
+          </span>
           <h2 style="margin-bottom: 6px;">
-            {isEs ? 'Formatos oficiales en los 10 estados cubiertos' : 'Official exam rules across all 10 states'}
+            {isEs ? 'Selecciona tu estado directamente en el mapa' : 'Pick your state straight from the map'}
           </h2>
           <p style="margin-bottom: 0;">
             {isEs
-              ? 'Cada estado fija su propia cantidad de preguntas, porcentaje mínimo y reglas especiales (como la doble calificación por señales en Nueva York y Georgia, o el examen solo en inglés de Florida).'
-              : 'Every state sets its own question count, pass threshold, and special section rules (like separate sign minimums in New York and Georgia, or Florida’s English-only exam).'}
+              ? 'Cada estado cambia sus reglas, puntajes mínimos y secciones especiales. Pasa el cursor o haz clic sobre cualquiera de los 10 estados activos para ver su tarjeta flotante y tu avance guardado.'
+              : 'Every state enforces distinct traffic laws, pass marks, and exam sections. Hover or click any of the 10 active states to inspect its live telemetry card and your saved readiness ring.'}
           </p>
         </div>
         <a href={dashBase} class="btn btn-outline btn-sm">
-          {isEs ? 'Abrir Panel Central →' : 'Open Study Dashboard →'}
+          {isEs ? 'Ver los 10 en el Panel →' : 'Open all 10 in Dashboard →'}
+        </a>
+      </div>
+
+      <InteractiveUsMap client:load locale={locale} states={mapSummaries} variant="home" />
+    </div>
+  </section>
+
+  {/* SECTION 3: INTERACTIVE ROAD SCENARIO LAB */}
+  <section class="section section-tint section-border" id={isEs ? 'laboratorio' : 'road-lab'}>
+    <div class="container">
+      <RoadScenarioLab client:load locale={locale} />
+    </div>
+  </section>
+
+  {/* SECTION 4: FULL 10-STATE COMPARISON TABLE + ROAD SIGNS STRIP */}
+  <section class="section section-surface section-border" id={isEs ? 'estados' : 'states'}>
+    <div class="container">
+      <div class="section-head-split" style="margin-bottom: 22px;">
+        <div style="max-width: 640px;">
+          <h2 style="margin-bottom: 6px;">
+            {isEs ? 'Comparativa oficial de los 10 exámenes' : 'Official exam rules across all 10 states'}
+          </h2>
+          <p style="margin-bottom: 0;">
+            {isEs
+              ? 'Números oficiales verificados en las agencias estatales: cantidad de preguntas en ventanilla, mínimo para aprobar y acceso directo al panel o simulador.'
+              : 'Verified state agency specifications: official test length, passing threshold, and direct launch into either the layered dashboard or standalone simulator.'}
+          </p>
+        </div>
+        <a href={signsHref} class="btn btn-outline btn-sm">
+          {isEs ? `Guía visual de ${ROAD_SIGNS.length} señales →` : `${ROAD_SIGNS.length} MUTCD road signs →`}
         </a>
       </div>
 
@@ -147,18 +227,14 @@ const description = isEs
           </tbody>
         </table>
       </div>
-    </div>
-  </section>
 
-  <section class="section">
-    <div class="container">
-      <div class="signs-callout">
+      <div class="signs-callout" style="margin-top: 34px;">
         <div style="max-width: 520px;">
           <h2 style="margin-bottom: 8px;">{isEs ? 'Señales de tránsito (MUTCD)' : 'Road signs practice & chart'}</h2>
           <p style="margin-bottom: 16px;">
             {isEs
-              ? `En estados como Texas, Ohio y Georgia las señales representan la mitad del examen. Repasa las ${ROAD_SIGNS.length} señales esenciales agrupadas por color y forma.`
-              : `In states like Texas, Ohio, and Georgia, road signs make up half the exam. Study all ${ROAD_SIGNS.length} core signs grouped by color and shape.`}
+              ? `En Texas, Ohio y Georgia las señales valen hasta la mitad de la prueba. Practica las ${ROAD_SIGNS.length} señales esenciales por forma y color.`
+              : `In Texas, Ohio, and Georgia, road signs count for up to half the exam. Drill all ${ROAD_SIGNS.length} core signs grouped by shape and color.`}
           </p>
           <a href={signsHref} class="btn btn-outline">
             {isEs ? 'Abrir guía y quiz de señales' : 'Open road signs chart'} →
@@ -172,7 +248,7 @@ const description = isEs
         </div>
       </div>
 
-      <div class="grid-2" style="margin-top: 44px; gap: 36px;">
+      <div class="grid-2" style="margin-top: 40px; gap: 36px;">
         <div>
           <h3>{isEs ? 'Florida: botón en inglés dentro de cada pregunta' : 'Testing in Florida? Read the English terms'}</h3>
           <p style="font-size: 0.94rem;">
