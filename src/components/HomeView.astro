@@ -121,13 +121,19 @@ const description = isEs
                 <div>
                   <dt style="color: var(--ink-muted); font-weight: 700;">{isEs ? 'Examen real' : 'Real exam'}</dt>
                   <dd style="margin: 0; font-weight: 700; color: var(--ink-primary);">
-                    {st.officialQuestionCount} {isEs ? 'preg.' : 'Qs'}
+                    {st.slug === 'texas'
+                      ? (isEs ? '30 (15 + 15)' : '30 (15 + 15)')
+                      : st.slug === 'california'
+                        ? (isEs ? '46 / 36 preg.' : '46 / 36 Qs')
+                        : `${st.officialQuestionCount} ${isEs ? 'preg.' : 'Qs'}`}
                   </dd>
                 </div>
                 <div>
                   <dt style="color: var(--ink-muted); font-weight: 700;">{isEs ? 'Aprobación' : 'Pass mark'}</dt>
                   <dd style="margin: 0; font-weight: 700; color: var(--ink-primary);">
-                    {st.passingScorePercent}%
+                    {st.slug === 'california'
+                      ? '38/46 · 30/36'
+                      : `${st.passingScorePercent}% (${st.minCorrectCount}/${st.officialQuestionCount})`}
                   </dd>
                 </div>
               </dl>

@@ -3,7 +3,8 @@ import type { CategoryScore, PermitQuestion, QuestionCategory, SimulationResult 
 export function evaluateSimulation(
   questions: readonly PermitQuestion[],
   answers: Readonly<Record<string, number>>,
-  passingScorePercent: number
+  passingScorePercent: number,
+  minCorrectOverride?: number
 ): SimulationResult {
   const totalQuestions = questions.length;
   if (totalQuestions === 0) {
@@ -45,6 +46,10 @@ export function evaluateSimulation(
   }
 
   const scorePercent = Math.round((correctCount / totalQuestions) * 100);
+  const passed =
+    typeof minCorrectOverride === 'number'
+      ? correctCount >= minCorrectOverride
+      : scorePercent >= passingScorePercent;
   const byCategory: CategoryScore[] = Array.from(buckets.entries())
     .map(([category, stats]) => ({
       category,
@@ -61,7 +66,7 @@ export function evaluateSimulation(
     wrongCount: totalQuestions - correctCount,
     scorePercent,
     passingScorePercent,
-    passed: scorePercent >= passingScorePercent,
+    passed,
     missedIds,
     byCategory,
   };

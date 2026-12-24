@@ -5,22 +5,35 @@ import { evaluateSimulation, shuffleItems } from '../src/lib/simulatorEngine';
 import { ROUTE_PAIRS, getAlternatePaths } from '../src/lib/i18n';
 
 describe('Question Bank Integrity & Official .gov Traceability', () => {
-  it('enforces complete EN/ES parity and .gov citations on every question', () => {
+  it('enforces complete EN/ES parity, .gov citations, and real exam lengths', () => {
     expect(STATE_SPECS.length).toBe(3);
     const seenIds = new Set<string>();
+    const validSignCodes = new Set(ROAD_SIGNS.map((s) => s.code));
 
     for (const spec of STATE_SPECS) {
       expect(spec.officialPortalUrl.startsWith('https://')).toBe(true);
       expect(new URL(spec.officialPortalUrl).hostname.endsWith('.gov')).toBe(true);
       expect(new URL(spec.officialHandbookUrl.en).hostname.endsWith('.gov')).toBe(true);
       expect(new URL(spec.officialHandbookUrl.es).hostname.endsWith('.gov')).toBe(true);
-      expect(spec.questions.length).toBeGreaterThanOrEqual(20);
+      expect(spec.questions.length).toBeGreaterThanOrEqual(spec.officialQuestionCount);
+      expect(spec.examPresets.length).toBeGreaterThanOrEqual(1);
       expect(spec.changelog.length).toBeGreaterThanOrEqual(1);
+
+      for (const preset of spec.examPresets) {
+        expect(preset.totalQuestions).toBeLessThanOrEqual(spec.questions.length);
+        if (preset.signsCount) {
+          const availableSigns = spec.questions.filter((q) => q.category === 'signs').length;
+          expect(availableSigns).toBeGreaterThanOrEqual(preset.signsCount);
+        }
+      }
 
       for (const q of spec.questions) {
         expect(seenIds.has(q.id)).toBe(false);
         seenIds.add(q.id);
         expect(q.state).toBe(spec.slug);
+        if (q.signCode) {
+          expect(validSignCodes.has(q.signCode)).toBe(true);
+        }
         expect(q.prompt.en.trim().length).toBeGreaterThan(10);
         expect(q.prompt.es.trim().length).toBeGreaterThan(10);
         expect(q.options.en.length).toBe(4);
@@ -41,13 +54,28 @@ describe('Question Bank Integrity & Official .gov Traceability', () => {
     }
   });
 
+  it('evaluates exact official pass/fail thresholds via minCorrectOverride', () => {
+    const ca36 = STATE_SPECS.find((s) => s.slug === 'california')!.questions.slice(0, 36);
+    const ans30: Record<string, number> = {};
+    ca36.forEach((q, idx) => {
+      ans30[q.id] = idx < 30 ? q.correctIndex : (q.correctIndex + 1) % 4;
+    });
+    expect(evaluateSimulation(ca36, ans30, 83, 30).passed).toBe(true);
+
+    const ans29: Record<string, number> = {};
+    ca36.forEach((q, idx) => {
+      ans29[q.id] = idx < 29 ? q.correctIndex : (q.correctIndex + 1) % 4;
+    });
+    expect(evaluateSimulation(ca36, ans29, 83, 30).passed).toBe(false);
+  });
+
   it('balances correct answer indexes so tests are not predictable', () => {
     const counts = [0, 0, 0, 0];
     for (const spec of STATE_SPECS) {
       for (const q of spec.questions) counts[q.correctIndex] += 1;
     }
     for (const c of counts) {
-      expect(c).toBeGreaterThanOrEqual(8);
+      expect(c).toBeGreaterThanOrEqual(24);
     }
   });
 });

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import type { Locale, PermitQuestion } from '../types/permit';
+import type { ExamPreset, Locale, PermitQuestion } from '../types/permit';
 import { CATEGORY_LABELS } from '../lib/i18n';
 import { evaluateSimulation, shuffleItems } from '../lib/simulatorEngine';
+import RoadSignSvg from './RoadSignSvg';
 
 interface PermitSimulatorProps {
   readonly stateSlug: string;
@@ -9,6 +10,7 @@ interface PermitSimulatorProps {
   readonly locale: Locale;
   readonly passingScorePercent: number;
   readonly officialQuestionCount: number;
+  readonly examPresets: readonly ExamPreset[];
   readonly contactEmail: string;
   readonly donationHref: string;
   readonly questions: readonly PermitQuestion[];
@@ -31,6 +33,7 @@ export default function PermitSimulator({
   locale,
   passingScorePercent,
   officialQuestionCount,
+  examPresets,
   contactEmail,
   donationHref,
   questions,
@@ -43,6 +46,7 @@ export default function PermitSimulator({
   }, [questions]);
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(examPresets[0]?.id ?? 'full');
   const [mode, setMode] = useState<'study' | 'exam'>('study');
   const [activeQuestions, setActiveQuestions] = useState<readonly PermitQuestion[]>(questions);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -64,10 +68,18 @@ export default function PermitSimulator({
     }
   }, [storageKey]);
 
+  const activePreset = examPresets.find((p) => p.id === selectedPresetId);
+  const presetMatches = Boolean(activePreset && activeQuestions.length === activePreset.totalQuestions);
+  const minCorrectOverride = presetMatches && activePreset ? activePreset.minCorrect : undefined;
+  const effectivePassPercent =
+    presetMatches && activePreset
+      ? Math.round((activePreset.minCorrect / activePreset.totalQuestions) * 100)
+      : passingScorePercent;
+
   const currentQuestion = activeQuestions[currentIndex];
   const evaluation = useMemo(
-    () => evaluateSimulation(activeQuestions, answers, passingScorePercent),
-    [activeQuestions, answers, passingScorePercent]
+    () => evaluateSimulation(activeQuestions, answers, effectivePassPercent, minCorrectOverride),
+    [activeQuestions, answers, effectivePassPercent, minCorrectOverride]
   );
 
   useEffect(() => {
@@ -89,15 +101,36 @@ export default function PermitSimulator({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeQuestions.length, answers, currentQuestion, mode, submitted]);
 
+  function drawPresetPool(preset: ExamPreset): PermitQuestion[] {
+    if (preset.signsCount && preset.signsCount > 0) {
+      const signPool = shuffleItems(questions.filter((q) => q.category === 'signs'));
+      const lawPool = shuffleItems(questions.filter((q) => q.category !== 'signs'));
+      const pickedSigns = signPool.slice(0, preset.signsCount);
+      const pickedLaws = lawPool.slice(0, Math.max(0, preset.totalQuestions - pickedSigns.length));
+      return [...pickedLaws, ...pickedSigns];
+    }
+    const shuffled = shuffleItems(questions);
+    return shuffled.slice(0, Math.min(preset.totalQuestions, shuffled.length));
+  }
+
   function startSession(
     nextCategory: string,
     nextMode: 'study' | 'exam',
-    options?: { shuffle?: boolean; subset?: readonly PermitQuestion[] }
+    options?: { shuffle?: boolean; subset?: readonly PermitQuestion[]; presetId?: string }
   ) {
-    const basePool =
-      options?.subset ??
-      (nextCategory === 'all' ? questions : questions.filter((q) => q.category === nextCategory));
-    const finalPool = options?.shuffle ? shuffleItems(basePool) : basePool;
+    const presetToUse = options?.presetId ? examPresets.find((p) => p.id === options.presetId) : undefined;
+    let finalPool: readonly PermitQuestion[];
+
+    if (options?.subset) {
+      finalPool = options.subset;
+    } else if (presetToUse) {
+      finalPool = drawPresetPool(presetToUse);
+      setSelectedPresetId(presetToUse.id);
+    } else {
+      const basePool =
+        nextCategory === 'all' ? questions : questions.filter((q) => q.category === nextCategory);
+      finalPool = options?.shuffle ? shuffleItems(basePool) : basePool;
+    }
 
     setSelectedCategory(nextCategory);
     setMode(nextMode);
@@ -121,7 +154,7 @@ export default function PermitSimulator({
   }
 
   function finishExam() {
-    const finalEval = evaluateSimulation(activeQuestions, answers, passingScorePercent);
+    const finalEval = evaluateSimulation(activeQuestions, answers, effectivePassPercent, minCorrectOverride);
     setSubmitted(true);
     const entry: SavedScore = {
       dateIso: new Date().toISOString(),
@@ -206,22 +239,49 @@ export default function PermitSimulator({
               <button
                 type="button"
                 className={mode === 'exam' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm'}
-                onClick={() => startSession(selectedCategory, 'exam', { shuffle: true })}
+                onClick={() => startSession('all', 'exam', { presetId: selectedPresetId })}
               >
-                {isEs ? 'Modo examen' : 'Exam mode'}
+                {isEs ? 'Modo examen real' : 'Real exam mode'}
               </button>
             </div>
           </div>
+
+          {examPresets.length > 0 && (
+            <div>
+              <span className="field-label" style={{ fontSize: '0.78rem', marginBottom: '4px' }}>
+                {isEs ? 'Formato oficial' : 'Official exam format'}
+              </span>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                {examPresets.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={selectedPresetId === preset.id && mode === 'exam' ? 'btn btn-amber btn-sm' : 'btn btn-outline btn-sm'}
+                    onClick={() => startSession('all', 'exam', { presetId: preset.id })}
+                  >
+                    {preset.label[locale]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>
             {isEs ? 'Respondidas' : 'Answered'}: {evaluation.answeredCount}/{activeQuestions.length}
+            {mode === 'exam' && activePreset
+              ? ` · ${isEs ? 'Meta' : 'Pass'}: ${activePreset.minCorrect}/${activePreset.totalQuestions}`
+              : ` · ${isEs ? 'Oficial' : 'Official'}: ${officialQuestionCount} ${isEs ? 'preg.' : 'Qs'}`}
           </span>
           <button
             type="button"
             className="btn btn-outline btn-sm"
-            onClick={() => startSession(selectedCategory, mode, { shuffle: true })}
+            onClick={() =>
+              mode === 'exam' && selectedCategory === 'all' && activePreset
+                ? startSession('all', 'exam', { presetId: activePreset.id })
+                : startSession(selectedCategory, mode, { shuffle: true })
+            }
           >
             {isEs ? 'Mezclar y reiniciar' : 'Shuffle & restart'}
           </button>
@@ -247,8 +307,16 @@ export default function PermitSimulator({
               </h2>
               <p style={{ margin: 0, color: 'var(--ink-primary)' }}>
                 {isEs
-                  ? `Acertaste ${evaluation.correctCount} de ${evaluation.totalQuestions} preguntas. Referencia oficial en ${stateName}: ${passingScorePercent}% (examen real de ${officialQuestionCount} preguntas).`
-                  : `You answered ${evaluation.correctCount} of ${evaluation.totalQuestions} correctly. Official ${stateName} benchmark: ${passingScorePercent}% (${officialQuestionCount}-question real exam).`}
+                  ? `Acertaste ${evaluation.correctCount} de ${evaluation.totalQuestions} preguntas. Mínimo para aprobar: ${
+                      typeof minCorrectOverride === 'number'
+                        ? `${minCorrectOverride}/${evaluation.totalQuestions} (máx. ${evaluation.totalQuestions - minCorrectOverride} fallos)`
+                        : `${effectivePassPercent}%`
+                    } en ${stateName}.`
+                  : `You answered ${evaluation.correctCount} of ${evaluation.totalQuestions} correctly. Official ${stateName} pass mark: ${
+                      typeof minCorrectOverride === 'number'
+                        ? `${minCorrectOverride}/${evaluation.totalQuestions} (max ${evaluation.totalQuestions - minCorrectOverride} misses)`
+                        : `${effectivePassPercent}%`
+                    }.`}
               </p>
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -264,7 +332,15 @@ export default function PermitSimulator({
                   ? isEs ? 'Ocultar hoja de respuestas' : 'Hide answer sheet'
                   : isEs ? 'Ver todas las respuestas y citas' : 'View full answer sheet & citations'}
               </button>
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => startSession(selectedCategory, mode)}>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() =>
+                  mode === 'exam' && selectedCategory === 'all' && activePreset
+                    ? startSession('all', 'exam', { presetId: activePreset.id })
+                    : startSession(selectedCategory, mode)
+                }
+              >
                 {isEs ? 'Reintentar' : 'Retake'}
               </button>
             </div>
@@ -282,7 +358,7 @@ export default function PermitSimulator({
                     className="progress-fill"
                     style={{
                       width: `${cat.percent}%`,
-                      background: cat.percent >= passingScorePercent ? 'var(--correct-text)' : 'var(--wrong-text)',
+                      background: cat.percent >= effectivePassPercent ? 'var(--correct-text)' : 'var(--wrong-text)',
                     }}
                   />
                 </div>
@@ -315,6 +391,11 @@ export default function PermitSimulator({
                     <p style={{ margin: '0 0 4px', fontWeight: 700, color: 'var(--ink-primary)', fontSize: '0.92rem' }}>
                       {idx + 1}. {q.prompt[locale]}
                     </p>
+                    {q.signCode && (
+                      <div style={{ margin: '6px 0 8px' }}>
+                        <RoadSignSvg code={q.signCode} size={88} />
+                      </div>
+                    )}
                     <p style={{ margin: '0 0 4px', fontSize: '0.86rem', color: ok ? 'var(--correct-text)' : 'var(--wrong-text)' }}>
                       {isEs ? 'Tu respuesta' : 'Your answer'}:{' '}
                       {typeof chosen === 'number' ? `${LETTERS[chosen]} — ${q.options[locale][chosen]}` : isEs ? 'Sin responder' : 'Unanswered'}{' '}
@@ -359,6 +440,16 @@ export default function PermitSimulator({
             <h3 style={{ fontSize: '1.28rem', lineHeight: 1.35, marginBottom: '18px' }}>
               {currentQuestion.prompt[locale]}
             </h3>
+
+            {currentQuestion.signCode && (
+              <div className="sign-stage" style={{ marginBottom: '18px', minHeight: '180px' }}>
+                <RoadSignSvg
+                  code={currentQuestion.signCode}
+                  size={156}
+                  label={isEs ? 'Señal de tránsito de esta pregunta' : 'Traffic sign for this question'}
+                />
+              </div>
+            )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }} role="radiogroup" aria-label={isEs ? 'Opciones de respuesta' : 'Answer choices'}>
               {currentQuestion.options[locale].map((label, idx) => {

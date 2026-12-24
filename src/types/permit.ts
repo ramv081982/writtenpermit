@@ -19,6 +19,7 @@ export interface PermitQuestion {
   readonly id: string;
   readonly state: 'california' | 'texas' | 'florida';
   readonly category: QuestionCategory;
+  readonly signCode?: string;
   readonly prompt: BilingualText;
   readonly options: {
     readonly en: readonly [string, string, string, string];
@@ -33,6 +34,14 @@ export interface PermitQuestion {
     readonly es: string;
   };
   readonly lastVerified: string;
+}
+
+export interface ExamPreset {
+  readonly id: string;
+  readonly label: BilingualText;
+  readonly totalQuestions: number;
+  readonly minCorrect: number;
+  readonly signsCount?: number;
 }
 
 export interface StateExamSpec {
@@ -52,6 +61,7 @@ export interface StateExamSpec {
   readonly passingScoreLabel: BilingualText;
   readonly minCorrectCount: number;
   readonly maxMissesAllowed: number;
+  readonly examPresets: readonly ExamPreset[];
   readonly languagesNote: BilingualText;
   readonly summary: BilingualText;
   readonly examFacts: readonly {
