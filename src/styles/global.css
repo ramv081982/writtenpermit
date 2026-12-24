@@ -1012,6 +1012,13 @@ code {
 .q-dot.is-flagged { box-shadow: inset 0 -3px 0 var(--marker); }
 
 /* Signs Handbook Reference */
+.sign-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
 .sign-stage {
   display: flex;
   align-items: center;

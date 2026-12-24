@@ -201,8 +201,8 @@ export default function StudyDashboard({
             ? 'En Nueva York necesitas 14/20 en total Y al menos 2 de 4 señales correctas. Nuestro simulador en superposición valida ambos requisitos automáticamente.'
             : 'New York requires 14/20 overall AND at least 2 of 4 road signs right. Our focus-overlay simulator enforces both rules automatically.'
           : isEs
-            ? 'En Georgia debes aprobar con 15/20 en Reglas Y 15/20 en Señales por separado. Practica primero las 17 señales MUTCD y luego corre el examen de 40 reactivos.'
-            : 'Georgia grades Road Rules (15/20) and Road Signs (15/20) separately. Drill our 17 MUTCD visual signs first, then launch the 40-question simulator.',
+            ? `En Georgia debes aprobar con 15/20 en Reglas Y 15/20 en Señales por separado. Practica primero las ${signs.length} señales MUTCD y luego corre el examen de 40 reactivos.`
+            : `Georgia grades Road Rules (15/20) and Road Signs (15/20) separately. Drill our ${signs.length} MUTCD visual signs first, then launch the 40-question simulator.`,
       };
     }
     return {

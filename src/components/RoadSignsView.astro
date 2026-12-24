@@ -12,6 +12,7 @@ interface Props {
 const { locale } = Astro.props;
 const isEs = locale === 'es';
 const homeHref = isEs ? '/es/' : '/';
+const dashHref = isEs ? '/es/panel/' : '/dashboard/';
 
 const groups = [
   {
@@ -19,8 +20,8 @@ const groups = [
     swatch: '#C8102E',
     title: { en: 'Regulatory signs', es: 'Señales reglamentarias' },
     note: {
-      en: 'Red, white, and black. These are laws you must obey.',
-      es: 'Rojo, blanco y negro. Indican normas obligatorias.',
+      en: 'Red, white, and black. Enforceable traffic laws you must obey.',
+      es: 'Rojo, blanco y negro. Normas de tránsito obligatorias por ley.',
     },
     items: ROAD_SIGNS.filter((s) => s.category === 'regulatory'),
   },
@@ -29,18 +30,18 @@ const groups = [
     swatch: '#FACC15',
     title: { en: 'Warning signs', es: 'Señales de advertencia' },
     note: {
-      en: 'Yellow diamonds and the yellow pennant warn of hazards ahead.',
-      es: 'Rombos amarillos y el banderín alertan peligros adelante.',
+      en: 'Yellow diamonds and the yellow pennant alert you to hazards or road changes ahead.',
+      es: 'Rombos amarillos y el banderín alertan peligros o cambios en la carretera.',
     },
     items: ROAD_SIGNS.filter((s) => s.category === 'warning'),
   },
   {
     key: 'school',
     swatch: '#DDF000',
-    title: { en: 'School & pedestrian signs', es: 'Zonas escolares y peatones' },
+    title: { en: 'School, pedestrian & bicycle signs', es: 'Escuelas, peatones y ciclistas' },
     note: {
-      en: 'Fluorescent yellow-green marks children and crossings.',
-      es: 'Amarillo-verde fluorescente para escuelas y peatones.',
+      en: 'Fluorescent yellow-green highlights children, crosswalks, and cyclists.',
+      es: 'Amarillo-verde fluorescente destaca zonas escolares, cruces peatonales y ciclistas.',
     },
     items: ROAD_SIGNS.filter((s) => s.category === 'school'),
   },
@@ -49,37 +50,74 @@ const groups = [
     swatch: '#EA580C',
     title: { en: 'Work zones & railroad crossings', es: 'Zonas de obra y cruces de tren' },
     note: {
-      en: 'Orange for temporary road work. Round yellow and X crossbuck for tracks.',
-      es: 'Naranja para obras temporales. Círculo amarillo y cruz blanca para vías férreas.',
+      en: 'Orange marks temporary construction zones; round yellow and white X crossbuck warn of tracks.',
+      es: 'Naranja señala obras temporales; círculo amarillo y cruz blanca advierten vías férreas.',
     },
     items: ROAD_SIGNS.filter((s) => s.category === 'work-zone' || s.category === 'railroad'),
+  },
+  {
+    key: 'guide',
+    swatch: '#0055A5',
+    title: { en: 'Guide, motorist services & recreation', es: 'Guía, servicios y recreación' },
+    note: {
+      en: 'Interstate shields for routes, blue for hospitals/services, and brown for parks and cultural sites.',
+      es: 'Escudos para rutas interestatales, azul para hospitales/servicios y marrón para parques.',
+    },
+    items: ROAD_SIGNS.filter((s) => s.category === 'guide'),
   },
 ];
 
 const title = isEs
-  ? 'Señales de Tránsito en EE. UU. (Guía y Quiz) | PermitCommons'
-  : 'U.S. Road Signs Chart & Practice Quiz | PermitCommons';
+  ? `Guía y Quiz de ${ROAD_SIGNS.length} Señales de Tránsito (MUTCD) | PermitCommons`
+  : `${ROAD_SIGNS.length} U.S. Road Signs Chart & Quiz (MUTCD) | PermitCommons`;
 const description = isEs
-  ? `Repasa ${ROAD_SIGNS.length} señales de tránsito de EE. UU. agrupadas por color y forma según el manual federal MUTCD, con quiz interactivo.`
-  : `Study ${ROAD_SIGNS.length} common U.S. road signs grouped by color and shape using federal MUTCD standards, plus a free practice quiz.`;
+  ? `Domina las ${ROAD_SIGNS.length} señales de tránsito más evaluadas en EE. UU. según el manual federal MUTCD 11.ª edición, con quiz visual interactivo y botón Ver en inglés.`
+  : `Master all ${ROAD_SIGNS.length} essential U.S. road signs from the federal MUTCD 11th Edition grouped by color and shape, with a free interactive visual quiz.`;
 ---
 
 <BaseLayout title={title} description={description} locale={locale}>
-  <section class="page-hero">
+  <section class="legal-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label={isEs ? 'Ruta de navegación' : 'Breadcrumb'}>
         <a href={homeHref}>{isEs ? 'Inicio' : 'Home'}</a>
         <span>/</span>
         <span>{isEs ? 'Señales de tránsito' : 'Road Signs'}</span>
       </nav>
+      <div class="legal-hero-top">
+        <span class="badge badge-emerald">MUTCD 11.ª Ed. · FHWA</span>
+        <span class="legal-date-chip">
+          {ROAD_SIGNS.length} {isEs ? 'señales oficiales con SVG' : 'official SVG road signs'}
+        </span>
+      </div>
       <h1 style="margin-bottom: 10px;">
-        {isEs ? 'Señales de tránsito de EE. UU.' : 'U.S. Road Signs Chart & Quiz'}
+        {isEs ? (
+          <>
+            Señales de tránsito de <span class="text-emerald-accent">Estados Unidos.</span>
+          </>
+        ) : (
+          <>
+            U.S. Road Signs <span class="text-emerald-accent">Chart &amp; Quiz.</span>
+          </>
+        )}
       </h1>
-      <p style="max-width: 66ch; font-size: 1rem; margin-bottom: 0;">
+      <p class="legal-lead" style="margin-bottom: 20px;">
         {isEs
-          ? `Las señales ocupan gran parte del examen escrito (en Texas son exactamente la mitad: 15 de 30). Primero haz el quiz rápido y abajo tienes la tabla completa de ${ROAD_SIGNS.length} señales agrupadas por tipo.`
-          : `Signs take up a big chunk of the written exam (exactly half in Texas: 15 of 30). Run the quick quiz first, or scroll down for all ${ROAD_SIGNS.length} signs organized by MUTCD category like a printed handbook.`}
+          ? `En estados como Texas, Ohio y Georgia las señales equivalen a la mitad del examen escrito. Practica con el quiz visual por categoría o recorre el catálogo completo de ${ROAD_SIGNS.length} señales oficiales.`
+          : `In states like Texas, Ohio, and Georgia, road signs make up half the written exam. Drill by category in the interactive quiz or study all ${ROAD_SIGNS.length} official MUTCD signs below.`}
       </p>
+
+      <div class="hero-state-chips" aria-label={isEs ? 'Ir a categoría de señales' : 'Jump to sign category'}>
+        {groups.map((g) => (
+          <a href={`#group-${g.key}`} class="hero-state-chip">
+            <span class="sign-swatch" style={`background: ${g.swatch}; width: 9px; height: 9px; border-radius: 999px;`} aria-hidden="true" />
+            <span>{g.title[locale]}</span>
+            <span class="mono">{g.items.length}</span>
+          </a>
+        ))}
+        <a href={dashHref} class="hero-state-chip" style="border-color: var(--emerald); color: var(--emerald-dark);">
+          {isEs ? 'Panel de estudio →' : 'Study Dashboard →'}
+        </a>
+      </div>
     </div>
   </section>
 
@@ -92,20 +130,21 @@ const description = isEs
   <section class="section section-surface section-border">
     <div class="container">
       <h2 style="margin-bottom: 6px;">
-        {isEs ? 'Tabla de referencia por color y forma' : 'Reference chart by sign type'}
+        {isEs ? `Catálogo completo de ${ROAD_SIGNS.length} señales por color y forma` : `Complete ${ROAD_SIGNS.length}-sign chart by color & shape`}
       </h2>
-      <p style="max-width: 64ch; margin-bottom: 6px;">
+      <p style="max-width: 66ch; margin-bottom: 6px;">
         {isEs
           ? 'En carretera y en el examen, el color y la silueta te adelantan qué hacer incluso antes de leer el texto.'
-          : 'On the road and on the test, shape and color tell you what kind of rule applies before you read a single word.'}
+          : 'On the road and on the exam, shape and color tell you which rule applies before you read a single word.'}
       </p>
 
       {groups.map((group) => (
-        <div class="sign-group" id={`group-${group.key}`}>
+        <div class="sign-group" id={`group-${group.key}`} style="scroll-margin-top: 90px;">
           <div class="sign-group-head">
             <h3 class="sign-group-title" style="font-size: 1.2rem;">
               <span class="sign-swatch" style={`background: ${group.swatch};`} aria-hidden="true" />
               {group.title[locale]}
+              <span class="badge badge-muted" style="font-size: 0.72rem;">{group.items.length}</span>
             </h3>
             <span style="font-size: 0.86rem; color: var(--ink-muted);">{group.note[locale]}</span>
           </div>

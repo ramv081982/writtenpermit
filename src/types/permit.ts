@@ -112,9 +112,10 @@ export type SignShape =
   | 'pentagon'
   | 'circle'
   | 'pennant'
-  | 'crossbuck';
+  | 'crossbuck'
+  | 'shield';
 
-export type SignCategory = 'regulatory' | 'warning' | 'school' | 'railroad' | 'work-zone';
+export type SignCategory = 'regulatory' | 'warning' | 'school' | 'railroad' | 'work-zone' | 'guide';
 
 export interface RoadSignItem {
   readonly id: string;

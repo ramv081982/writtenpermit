@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STATE_SPECS } from '../src/data/states';
 import { ROAD_SIGNS } from '../src/data/roadSigns';
+import { SUPPORTED_SIGN_CODES } from '../src/components/RoadSignSvg';
 import { evaluateSimulation, shuffleItems } from '../src/lib/simulatorEngine';
 import { ROUTE_PAIRS, getAlternatePaths } from '../src/lib/i18n';
 
@@ -121,22 +122,28 @@ describe('Question Bank Integrity & Official .gov Traceability (10 States)', () 
 });
 
 describe('MUTCD Road Signs Integrity', () => {
-  it('ensures every road sign has unique id/code, EN/ES options, and .gov reference', () => {
-    expect(ROAD_SIGNS.length).toBeGreaterThanOrEqual(16);
+  it('ensures all 45 MUTCD road signs have unique id/code, SVG support, balanced EN/ES options, and .gov reference', () => {
+    expect(ROAD_SIGNS.length).toBeGreaterThanOrEqual(45);
     const ids = new Set<string>();
     const codes = new Set<string>();
+    const answerCounts = [0, 0, 0, 0];
 
     for (const s of ROAD_SIGNS) {
       expect(ids.has(s.id)).toBe(false);
       expect(codes.has(s.code)).toBe(false);
+      expect(SUPPORTED_SIGN_CODES.has(s.code)).toBe(true);
       ids.add(s.id);
       codes.add(s.code);
+      answerCounts[s.correctIndex] += 1;
       expect(s.options.en.length).toBe(4);
       expect(s.options.es.length).toBe(4);
       expect(new Set(s.options.en).size).toBe(4);
       expect(new Set(s.options.es).size).toBe(4);
       expect(new URL(s.sourceUrl).hostname.endsWith('.gov')).toBe(true);
       expect(s.mutcdRef).toContain('MUTCD');
+    }
+    for (const c of answerCounts) {
+      expect(c).toBeGreaterThanOrEqual(8);
     }
   });
 });
