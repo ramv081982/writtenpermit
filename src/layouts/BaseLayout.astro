@@ -130,6 +130,11 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
             </ul>
           </nav>
 
+          <div class="lang-switch" role="group" aria-label="Language">
+            <a href={alt.en} class={locale === 'en' ? 'is-active' : undefined} hreflang="en" lang="en">EN</a>
+            <a href={alt.es} class={locale === 'es' ? 'is-active' : undefined} hreflang="es" lang="es">ES</a>
+          </div>
+
           <a
             href={dashHref}
             class={`nav-dash-cta ${currentPath === dashHref ? 'is-current' : ''}`}
@@ -137,11 +142,6 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
           >
             {t.navDashboard} →
           </a>
-
-          <div class="lang-switch" role="group" aria-label="Language">
-            <a href={alt.en} class={locale === 'en' ? 'is-active' : undefined} hreflang="en" lang="en">EN</a>
-            <a href={alt.es} class={locale === 'es' ? 'is-active' : undefined} hreflang="es" lang="es">ES</a>
-          </div>
 
           <button
             type="button"

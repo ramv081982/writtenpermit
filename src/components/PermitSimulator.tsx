@@ -13,6 +13,8 @@ import RoadSignSvg from './RoadSignSvg';
 interface PermitSimulatorProps {
   readonly stateSlug: string;
   readonly stateName: string;
+  readonly stateCode?: string;
+  readonly agencyAcronym?: string;
   readonly locale: Locale;
   readonly passingScorePercent: number;
   readonly officialQuestionCount: number;
@@ -34,6 +36,8 @@ const LETTERS = ['A', 'B', 'C', 'D'] as const;
 export default function PermitSimulator({
   stateSlug,
   stateName,
+  stateCode,
+  agencyAcronym,
   locale,
   passingScorePercent,
   officialQuestionCount,
@@ -258,42 +262,51 @@ export default function PermitSimulator({
   const picked = currentQuestion ? answers[currentQuestion.id] : undefined;
   const showExplanation =
     Boolean(currentQuestion) && (submitted || (mode === 'study' && typeof picked === 'number'));
+  const answeredPct = Math.round((evaluation.answeredCount / Math.max(1, activeQuestions.length)) * 100);
+  const progressBarPct = Math.max(
+    6,
+    Math.round(((currentIndex + 1) / Math.max(1, activeQuestions.length)) * 100)
+  );
 
   return (
     <div id="simulator" aria-label={isEs ? `Simulador de ${stateName}` : `${stateName} practice simulator`}>
       {inOverlay && (
-        <div className="overlay-sim-head">
-          <div>
-            <span className="badge badge-forest" style={{ marginBottom: '4px' }}>
-              {stateName}
-            </span>
-            <h2 style={{ margin: 0, fontSize: '1.18rem' }}>
-              {overlayTitle ?? (mode === 'exam' ? (isEs ? 'Simulador de Examen Oficial' : 'Official Exam Simulator') : (isEs ? 'Práctica guiada' : 'Study Session'))}
-            </h2>
+        <>
+          <div className="sim-overlay-progress-track" aria-hidden="true">
+            <div className="sim-overlay-progress-fill" style={{ width: `${progressBarPct}%` }} />
           </div>
-          {onCloseOverlay && (
-            <button type="button" className="btn btn-outline btn-sm" onClick={onCloseOverlay}>
-              ✕ {isEs ? 'Volver al panel' : 'Back to dashboard'}
-            </button>
-          )}
-        </div>
+          <div className="overlay-sim-head">
+            <div className="overlay-sim-title-row">
+              <span className="badge badge-emerald mono">
+                {stateCode && agencyAcronym ? `${stateCode} · ${agencyAcronym}` : stateName}
+              </span>
+              <h2 style={{ margin: 0, fontSize: '1.14rem' }}>
+                {overlayTitle ?? (mode === 'exam' ? (isEs ? 'Simulador de Examen Oficial' : 'Official Exam Simulator') : (isEs ? 'Práctica guiada' : 'Study Session'))}
+              </h2>
+            </div>
+            {onCloseOverlay && (
+              <button type="button" className="btn btn-outline btn-sm sim-close-pill" onClick={onCloseOverlay}>
+                ✕ {isEs ? 'Volver al panel' : 'Back to dashboard'}
+              </button>
+            )}
+          </div>
+        </>
       )}
 
-      <div className="panel sim-toolbar">
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-end' }}>
-          <div style={{ minWidth: '185px' }}>
-            <label htmlFor="sim-category" className="field-label" style={{ fontSize: '0.78rem', marginBottom: '4px' }}>
+      <div className={`panel sim-toolbar ${inOverlay ? 'is-compact-overlay' : ''}`}>
+        <div className="sim-toolbar-left">
+          <div className="sim-select-wrap">
+            <label htmlFor="sim-category" className="sr-only">
               {isEs ? 'Filtrar tema' : 'Topic filter'}
             </label>
             <select
               id="sim-category"
-              className="field-select"
-              style={{ padding: '7px 10px', fontSize: '0.88rem' }}
+              className="field-select sim-pill-select"
               value={selectedCategory}
               onChange={(e) => startSession(e.target.value, 'study')}
             >
               <option value="all">
-                {isEs ? `Todos los temas (${questions.length})` : `All topics (${questions.length})`}
+                {isEs ? `Todas las preguntas (${questions.length})` : `All questions (${questions.length})`}
               </option>
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -303,67 +316,59 @@ export default function PermitSimulator({
             </select>
           </div>
 
-          <div>
-            <span className="field-label" style={{ fontSize: '0.78rem', marginBottom: '4px' }}>
-              {isEs ? 'Modo de práctica' : 'Session mode'}
-            </span>
-            <div role="group" aria-label={isEs ? 'Modo de sesión' : 'Session mode'} style={{ display: 'flex', gap: '6px' }}>
-              <button
-                type="button"
-                className={mode === 'study' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm'}
-                onClick={() => startSession(selectedCategory, 'study')}
-              >
-                {isEs ? 'Estudio (con cita)' : 'Study (instant cite)'}
-              </button>
-              <button
-                type="button"
-                className={mode === 'exam' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm'}
-                onClick={() => startSession('all', 'exam', { presetId: selectedPresetId })}
-              >
-                {isEs ? 'Modo examen real' : 'Real exam mode'}
-              </button>
-            </div>
+          <div className="sim-seg-group" role="group" aria-label={isEs ? 'Modo de sesión' : 'Session mode'}>
+            <button
+              type="button"
+              className={`sim-seg-btn ${mode === 'study' ? 'is-active' : ''}`}
+              onClick={() => startSession(selectedCategory, 'study')}
+            >
+              {isEs ? 'Modo estudio' : 'Study mode'}
+            </button>
+            <button
+              type="button"
+              className={`sim-seg-btn ${mode === 'exam' ? 'is-active' : ''}`}
+              onClick={() => startSession('all', 'exam', { presetId: selectedPresetId })}
+            >
+              {isEs ? 'Examen oficial' : 'Official exam'}
+            </button>
           </div>
 
-          {examPresets.length > 0 && (
-            <div>
-              <span className="field-label" style={{ fontSize: '0.78rem', marginBottom: '4px' }}>
-                {isEs ? 'Formato oficial' : 'Official exam format'}
-              </span>
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                {examPresets.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    className={selectedPresetId === preset.id && mode === 'exam' ? 'btn btn-dark btn-sm' : 'btn btn-outline btn-sm'}
-                    onClick={() => startSession('all', 'exam', { presetId: preset.id })}
-                  >
-                    {preset.label[locale]}
-                  </button>
-                ))}
-              </div>
+          {!inOverlay && examPresets.length > 0 && (
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              {examPresets.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={selectedPresetId === preset.id && mode === 'exam' ? 'btn btn-dark btn-sm' : 'btn btn-outline btn-sm'}
+                  onClick={() => startSession('all', 'exam', { presetId: preset.id })}
+                >
+                  {preset.label[locale]}
+                </button>
+              ))}
             </div>
           )}
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--ink-secondary)' }}>
-            {isEs ? 'Respondidas' : 'Answered'}: {evaluation.answeredCount}/{activeQuestions.length}
-            {mode === 'exam' && activePreset
-              ? ` · ${isEs ? 'Meta' : 'Pass'}: ${activePreset.minCorrect}/${activePreset.totalQuestions}`
-              : ` · ${isEs ? 'Oficial' : 'Official'}: ${officialQuestionCount} ${isEs ? 'preg.' : 'Qs'}`}
+        <div className="sim-toolbar-right">
+          <span className="sim-counter-text mono">
+            {isEs ? 'Respondidas' : 'Answered'}: {evaluation.answeredCount} / {activeQuestions.length}
           </span>
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            onClick={() =>
-              mode === 'exam' && selectedCategory === 'all' && activePreset
-                ? startSession('all', 'exam', { presetId: activePreset.id })
-                : startSession(selectedCategory, mode, { shuffle: true })
-            }
-          >
-            {isEs ? 'Mezclar y reiniciar' : 'Shuffle & restart'}
-          </button>
+          <span className="sim-q-pill mono">
+            {isEs ? `Pregunta ${currentIndex + 1} de ${activeQuestions.length}` : `Question ${currentIndex + 1} of ${activeQuestions.length}`}
+          </span>
+          {!inOverlay && (
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() =>
+                mode === 'exam' && selectedCategory === 'all' && activePreset
+                  ? startSession('all', 'exam', { presetId: activePreset.id })
+                  : startSession(selectedCategory, mode, { shuffle: true })
+              }
+            >
+              {isEs ? 'Mezclar' : 'Shuffle'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -510,33 +515,45 @@ export default function PermitSimulator({
 
       {currentQuestion && (
         <div className="sim-layout">
-          <div className="panel">
-            <div className="progress-track" aria-hidden="true">
-              <div
-                className="progress-fill"
-                style={{ width: `${Math.round(((currentIndex + 1) / Math.max(1, activeQuestions.length)) * 100)}%` }}
-              />
-            </div>
+          <div className="panel sim-question-card">
+            {!inOverlay && (
+              <div className="progress-track" aria-hidden="true">
+                <div
+                  className="progress-fill"
+                  style={{ width: `${progressBarPct}%` }}
+                />
+              </div>
+            )}
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '14px' }}>
-              <span className="badge badge-forest">
-                {isEs ? `Pregunta ${currentIndex + 1} de ${activeQuestions.length}` : `Question ${currentIndex + 1} of ${activeQuestions.length}`} ·{' '}
-                {CATEGORY_LABELS[currentQuestion.category][locale]}
+            <div className="sim-q-meta-bar">
+              <span className="badge badge-emerald mono" style={{ textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                {CATEGORY_LABELS[currentQuestion.category][locale]} · {currentQuestion.manualSection[locale]}
               </span>
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  className="inline-lang-toggle"
+                  className="sim-pill-lang"
                   onClick={() => setViewLocale((prev) => (prev === 'es' ? 'en' : 'es'))}
                 >
-                  {isEs
-                    ? viewLocale === 'es' ? 'Ver en inglés' : 'Ver en español'
-                    : viewLocale === 'en' ? 'Ver en español' : 'See in English'}
+                  <span aria-hidden="true">文A</span>
+                  <span>
+                    {isEs
+                      ? viewLocale === 'es' ? 'Ver en inglés' : 'Ver en español'
+                      : viewLocale === 'en' ? 'Ver en español' : 'See in English'}
+                  </span>
                 </button>
-                <button type="button" className="btn btn-outline btn-sm" onClick={toggleFlag} aria-pressed={Boolean(flagged[currentQuestion.id])}>
-                  {flagged[currentQuestion.id]
-                    ? isEs ? 'Marcada' : 'Flagged'
-                    : isEs ? 'Marcar duda' : 'Flag'}
+                <button
+                  type="button"
+                  className={`sim-pill-flag ${flagged[currentQuestion.id] ? 'is-flagged' : ''}`}
+                  onClick={toggleFlag}
+                  aria-pressed={Boolean(flagged[currentQuestion.id])}
+                >
+                  <span aria-hidden="true">⚑</span>
+                  <span>
+                    {flagged[currentQuestion.id]
+                      ? isEs ? 'Marcada' : 'Flagged'
+                      : isEs ? 'Marcar duda' : 'Flag'}
+                  </span>
                 </button>
               </div>
             </div>
@@ -609,34 +626,36 @@ export default function PermitSimulator({
               </div>
             )}
 
-            <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-              <button
-                type="button"
-                className="btn btn-outline"
-                disabled={currentIndex === 0}
-                onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-              >
-                {isEs ? 'Anterior' : 'Previous'}
-              </button>
-
+            <div className="sim-action-foot">
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {!submitted && (
-                  <button type="button" className="btn btn-outline" onClick={finishExam}>
+                  <button type="button" className="btn btn-emerald sim-pill-cta" onClick={finishExam}>
                     {isEs ? 'Calificar ahora' : 'Grade now'}
                   </button>
                 )}
+                <button
+                  type="button"
+                  className="btn btn-outline sim-pill-cta"
+                  disabled={currentIndex === 0}
+                  onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                >
+                  ← {isEs ? 'Anterior' : 'Previous'}
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {currentIndex < activeQuestions.length - 1 ? (
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-coral sim-pill-cta"
                     onClick={() => setCurrentIndex((i) => Math.min(activeQuestions.length - 1, i + 1))}
                   >
-                    {isEs ? 'Siguiente' : 'Next'}
+                    {isEs ? 'Siguiente →' : 'Next →'}
                   </button>
                 ) : (
                   !submitted && (
-                    <button type="button" className="btn btn-dark" onClick={finishExam}>
-                      {isEs ? 'Finalizar y calificar' : 'Finish & score'}
+                    <button type="button" className="btn btn-coral sim-pill-cta" onClick={finishExam}>
+                      {isEs ? 'Finalizar y calificar →' : 'Finish & score →'}
                     </button>
                   )
                 )}
@@ -645,22 +664,27 @@ export default function PermitSimulator({
           </div>
 
           <aside style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div className="panel" style={{ padding: '16px' }}>
-              <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: '0.9rem', marginBottom: '10px' }}>
-                {isEs ? 'Navegador de preguntas' : 'Question navigator'}
-              </h3>
+            <div className="panel sim-nav-panel">
+              <div className="q-nav-head">
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '0.94rem', margin: 0 }}>
+                  {isEs ? `Navegador (${activeQuestions.length})` : `Navigator (${activeQuestions.length})`}
+                </h3>
+                <span className="q-nav-pct mono">
+                  {answeredPct}% {isEs ? 'avance' : 'done'}
+                </span>
+              </div>
               <div className="q-grid">
                 {activeQuestions.map((q, idx) => {
                   const sel = answers[q.id];
                   const reveal = submitted || (mode === 'study' && typeof sel === 'number');
                   let cls = 'q-dot';
                   if (idx === currentIndex) cls += ' is-current';
-                  if (reveal && typeof sel === 'number') {
+                  else if (flagged[q.id]) cls += ' is-flagged';
+                  else if (reveal && typeof sel === 'number') {
                     cls += sel === q.correctIndex ? ' is-correct' : ' is-wrong';
                   } else if (typeof sel === 'number') {
                     cls += ' is-answered';
                   }
-                  if (flagged[q.id]) cls += ' is-flagged';
                   return (
                     <button
                       key={q.id}
@@ -674,7 +698,12 @@ export default function PermitSimulator({
                   );
                 })}
               </div>
-              <p style={{ margin: '10px 0 0', fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+              <div className="q-legend" aria-hidden="true">
+                <span><i className="q-leg-dot is-ans" /> {isEs ? 'Respondida' : 'Answered'}</span>
+                <span><i className="q-leg-dot is-cur" /> {isEs ? 'Actual' : 'Current'}</span>
+                <span><i className="q-leg-dot is-flg" /> {isEs ? 'Duda' : 'Flagged'}</span>
+              </div>
+              <p style={{ margin: '8px 0 0', fontSize: '0.74rem', color: 'var(--ink-muted)' }}>
                 {isEs
                   ? 'Teclado: 1–4 para responder, flechas para avanzar.'
                   : 'Keyboard: 1–4 select an answer, Left/Right arrows navigate.'}

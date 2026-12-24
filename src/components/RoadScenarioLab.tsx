@@ -215,7 +215,7 @@ const NO_ZONE_SPOTS = {
   },
   right: {
     visible: false,
-    title: { en: 'Right-Side No-Zone (2 FULL lanes — LARGEST!)', es: 'Zona Ciega Derecha (2 carriles — ¡LA MÁS GRANDE!)' },
+    title: { en: 'Right-Side No-Zone (2 FULL lanes, LARGEST)', es: 'Zona Ciega Derecha (2 carriles: la más grande)' },
     note: {
       en: 'DANGER: The passenger side blind spot stretches across TWO full lanes along the entire rig. Never cruise on the right or squeeze during a wide right turn.',
       es: 'PELIGRO: El punto ciego derecho abarca DOS carriles completos a lo largo del camión. Nunca viajes del lado derecho ni te metas en un giro abierto.',
@@ -223,7 +223,7 @@ const NO_ZONE_SPOTS = {
   },
   safe: {
     visible: true,
-    title: { en: 'Visible Zone — Safe Mirror Contact', es: 'Zona Visible — Contacto Seguro por Espejo' },
+    title: { en: 'Visible Zone: Safe Mirror Contact', es: 'Zona Visible: Contacto Seguro por Espejo' },
     note: {
       en: 'You can clearly see the truck driver’s face in their left side mirror—meaning they can see you too. Pass decisively on the left.',
       es: 'Ves con claridad al chofer en su espejo izquierdo: él también te ve. Adelanta con decisión por el lado izquierdo.',
@@ -428,11 +428,12 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
         </div>
       </div>
 
-      {/* 8-Module Visual Selector Strip with Checkmarks */}
+      {/* 8-Module Visual Selector Strip with 2-Line Cards */}
       <div className="lab-module-strip" role="tablist" aria-label={isEs ? 'Elegir simulador vial' : 'Choose road simulator'}>
         {LAB_MODULES.map((m) => {
           const isDone = masteredSet.has(m.id);
           const isActive = labTab === m.id;
+          const numStr = String(m.num).padStart(2, '0');
           return (
             <button
               key={m.id}
@@ -442,8 +443,16 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
               className={`lab-mod-btn ${isActive ? 'is-active' : ''} ${isDone ? 'is-done' : ''}`}
               onClick={() => setLabTab(m.id)}
             >
-              <span className="lab-mod-num">{isDone ? '✓' : m.num}</span>
-              <span>{m.label[viewLocale]}</span>
+              <span className="lab-mod-copy">
+                <span className="lab-mod-kicker mono">
+                  {numStr}
+                  {isActive ? (isEs ? ' · ACTIVO' : ' · ACTIVE') : ''}
+                </span>
+                <span className="lab-mod-title">{m.label[viewLocale]}</span>
+              </span>
+              <span className="lab-mod-status" aria-hidden="true">
+                {isDone ? '✓' : isActive ? '●' : ''}
+              </span>
             </button>
           );
         })}
@@ -1486,7 +1495,7 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
             ? `Simulador ${activeIdx + 1} de ${LAB_MODULES.length} · Tu avance se guarda localmente en este navegador.`
             : `Simulator ${activeIdx + 1} of ${LAB_MODULES.length} · Progress is saved locally in your browser.`}
         </span>
-        <button type="button" className="btn btn-emerald-soft btn-sm" onClick={() => setLabTab(nextModule.id)}>
+        <button type="button" className="btn btn-coral btn-sm sim-pill-cta" onClick={() => setLabTab(nextModule.id)}>
           {isEs ? `Siguiente: ${nextModule.label.es} →` : `Next: ${nextModule.label.en} →`}
         </button>
       </div>

@@ -7,6 +7,7 @@ export interface TopicVisualMeta {
   readonly accent: string;
   readonly tier: { readonly en: string; readonly es: string };
   readonly tierTone: 'base' | 'core' | 'critical';
+  readonly subtitle: { readonly en: string; readonly es: string };
 }
 
 export const TOPIC_VISUAL_META: Record<QuestionCategory, TopicVisualMeta> = {
@@ -16,6 +17,10 @@ export const TOPIC_VISUAL_META: Record<QuestionCategory, TopicVisualMeta> = {
     accent: '#F59E0B',
     tier: { en: 'Level 1 · Core', es: 'Nivel 1 · Base' },
     tierTone: 'base',
+    subtitle: {
+      en: 'Regulatory, warning, school, and work-zone shapes & colors.',
+      es: 'Señales reglamentarias, preventivas, escolares y de obra.',
+    },
   },
   'right-of-way': {
     bg: '#EFF6FF',
@@ -23,6 +28,10 @@ export const TOPIC_VISUAL_META: Record<QuestionCategory, TopicVisualMeta> = {
     accent: '#38BDF8',
     tier: { en: 'Level 2 · Key', es: 'Nivel 2 · Clave' },
     tierTone: 'core',
+    subtitle: {
+      en: '4-way stops, roundabouts, pedestrians, and emergency vehicles.',
+      es: 'Cruces de 4 altos, glorietas, peatones y vehículos de emergencia.',
+    },
   },
   'speed-limits': {
     bg: '#FFF7ED',
@@ -30,6 +39,10 @@ export const TOPIC_VISUAL_META: Record<QuestionCategory, TopicVisualMeta> = {
     accent: '#FB923C',
     tier: { en: 'Level 1 · Core', es: 'Nivel 1 · Base' },
     tierTone: 'base',
+    subtitle: {
+      en: 'School zones, residential streets, highways, and work zones.',
+      es: 'Zonas escolares, calles residenciales, autopistas y obras.',
+    },
   },
   parking: {
     bg: '#F0F9FF',
@@ -37,6 +50,10 @@ export const TOPIC_VISUAL_META: Record<QuestionCategory, TopicVisualMeta> = {
     accent: '#0EA5E9',
     tier: { en: 'Level 2 · Key', es: 'Nivel 2 · Clave' },
     tierTone: 'core',
+    subtitle: {
+      en: 'Fire-hydrant distances, hill wheel angles, and curb colors.',
+      es: 'Distancias a hidrantes, giro de llantas en cuesta y banquetas.',
+    },
   },
   'safety-sharing': {
     bg: '#F0FDF4',
@@ -44,6 +61,10 @@ export const TOPIC_VISUAL_META: Record<QuestionCategory, TopicVisualMeta> = {
     accent: '#4ADE80',
     tier: { en: 'Level 2 · Key', es: 'Nivel 2 · Clave' },
     tierTone: 'core',
+    subtitle: {
+      en: 'School buses, cyclists, blind spots, and safe following gaps.',
+      es: 'Autobuses escolares, ciclistas, puntos ciegos y distancia segura.',
+    },
   },
   'lights-weather': {
     bg: '#EEF2FF',
@@ -51,6 +72,10 @@ export const TOPIC_VISUAL_META: Record<QuestionCategory, TopicVisualMeta> = {
     accent: '#818CF8',
     tier: { en: 'Level 2 · Key', es: 'Nivel 2 · Clave' },
     tierTone: 'core',
+    subtitle: {
+      en: 'Headlight rules, wipers-on laws, hydroplaning, and dense fog.',
+      es: 'Uso obligatorio de luces bajas, lluvia intensa, hidroplaneo y niebla.',
+    },
   },
   'alcohol-dui': {
     bg: '#FEF2F2',
@@ -58,6 +83,10 @@ export const TOPIC_VISUAL_META: Record<QuestionCategory, TopicVisualMeta> = {
     accent: '#F87171',
     tier: { en: 'Level 3 · Critical', es: 'Nivel 3 · Crítico' },
     tierTone: 'critical',
+    subtitle: {
+      en: 'BAC limits (0.08% / 0.02%), implied consent, and suspensions.',
+      es: 'Límites BAC (0.08% / 0.02%), consentimiento implícito y multas.',
+    },
   },
   'teen-rules': {
     bg: '#FEFCE8',
@@ -65,6 +94,10 @@ export const TOPIC_VISUAL_META: Record<QuestionCategory, TopicVisualMeta> = {
     accent: '#FACC15',
     tier: { en: 'Level 1 · Rules', es: 'Nivel 1 · Reglas' },
     tierTone: 'base',
+    subtitle: {
+      en: 'Learner permits, supervised hours, curfews, and point limits.',
+      es: 'Permisos juveniles, horas supervisadas, horarios y puntos.',
+    },
   },
 };
 

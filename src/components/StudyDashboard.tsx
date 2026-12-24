@@ -247,7 +247,7 @@ export default function StudyDashboard({
 
             <div className="dash-hero-split">
               <div className="dash-hero-text">
-                {/* Dynamic Verified State Practice Permit Pass (zero fake persona data) */}
+                {/* Verified state practice target card */}
                 <div className="permit-pass-card">
                   <div className="permit-pass-stripe" aria-hidden="true" />
                   <div className="permit-pass-inner">
@@ -348,19 +348,25 @@ export default function StudyDashboard({
             </div>
 
             <div className="dash-kpi-card">
-              <span className="dash-kpi-label">{isEs ? 'Mejor simulacro oficial' : 'Best official exam'}</span>
-              <strong className="dash-kpi-val">
-                {bestExam ? `${bestExam.scorePercent}%` : '—'}
+              <div className="dash-kpi-head-row">
+                <span className="dash-kpi-label">{isEs ? 'Mejor simulacro oficial' : 'Best official exam'}</span>
+                <svg className="dash-kpi-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="9" r="5" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M9.5 13.5 8 21l4-2.2L16 21l-1.5-7.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+              <strong className="dash-kpi-val" style={!bestExam ? { fontSize: '1.22rem' } : undefined}>
+                {bestExam ? `${bestExam.scorePercent}%` : isEs ? 'Sin intentos' : 'No attempts'}
               </strong>
               <span
-                className="dash-kpi-sub"
+                className="dash-kpi-sub mono"
                 style={{
                   color: bestExam
                     ? bestExam.passed
                       ? 'var(--correct-text)'
                       : 'var(--wrong-text)'
                     : 'var(--ink-muted)',
-                  fontWeight: bestExam ? 600 : 400,
+                  fontWeight: bestExam ? 600 : 500,
                 }}
               >
                 {bestExam
@@ -370,14 +376,22 @@ export default function StudyDashboard({
                         : isEs ? 'Aún bajo el mínimo' : 'Below pass mark'
                     }`
                   : isEs
-                    ? 'Sin intentos oficiales aún'
-                    : 'No official attempts yet'}
+                    ? `Meta: ${activeSpec.passingScoreLabel.es}`
+                    : `Target: ${activeSpec.passingScoreLabel.en}`}
               </span>
             </div>
 
             <div className={`dash-kpi-card ${missedQuestions.length > 0 ? 'is-alert-tint' : ''}`}>
-              <span className="dash-kpi-label">{isEs ? 'Banco de errores' : 'Mistake bank'}</span>
-              <strong className="dash-kpi-val">{missedQuestions.length}</strong>
+              <div className="dash-kpi-head-row">
+                <span className="dash-kpi-label">{isEs ? 'Banco de errores' : 'Mistake bank'}</span>
+                <svg className="dash-kpi-icon is-coral" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" />
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
+                </svg>
+              </div>
+              <strong className="dash-kpi-val" style={{ fontSize: '1.22rem' }}>
+                {missedQuestions.length} {isEs ? (missedQuestions.length === 1 ? 'pendiente' : 'pendientes') : 'pending'}
+              </strong>
               {missedQuestions.length > 0 ? (
                 <button
                   type="button"
@@ -388,7 +402,7 @@ export default function StudyDashboard({
                   {isEs ? 'Repasar errores →' : 'Clear mistakes →'}
                 </button>
               ) : (
-                <span className="dash-kpi-sub">{isEs ? '0 errores pendientes' : '0 pending mistakes'}</span>
+                <span className="dash-kpi-sub">{isEs ? 'Repaso inteligente listo' : 'Smart review ready'}</span>
               )}
             </div>
 
@@ -462,7 +476,7 @@ export default function StudyDashboard({
             <div className="dash-route-stage">
               {/* STAGE 1: OFFICIAL 3D-ILLUSTRATED EXAM SIMULATORS */}
               <div className="route-step-block">
-                <div className="route-step-head">
+                <div className="route-step-head route-step-head-split">
                   <span className="route-step-num">1</span>
                   <div>
                     <h2 className="dash-sec-heading" style={{ margin: 0 }}>
@@ -474,6 +488,9 @@ export default function StudyDashboard({
                         : 'Matches your state agency exam rules. Opens in a clean focus overlay without leaving your dashboard.'}
                     </p>
                   </div>
+                  <span className="route-step-meta mono">
+                    {activeSpec.agencyAcronym} · {activeSpec.officialQuestionCount} {isEs ? 'PREGUNTAS' : 'QUESTIONS'}
+                  </span>
                 </div>
 
                 <div className="grid-2">
@@ -588,11 +605,11 @@ export default function StudyDashboard({
 
               {/* STAGE 2: ILLUSTRATED TOPIC QUIZZES BY DIFFICULTY LEVEL */}
               <div className="route-step-block">
-                <div className="route-step-head">
+                <div className="route-step-head route-step-head-split">
                   <span className="route-step-num">2</span>
                   <div>
                     <h2 className="dash-sec-heading" style={{ margin: 0 }}>
-                      {isEs ? 'Quizzes guiados por tema del manual' : 'Guided topic quizzes from the manual'}
+                      {isEs ? 'Dominio por temas del manual' : 'Guided topic quizzes from the manual'}
                     </h2>
                     <p style={{ margin: '2px 0 0', fontSize: '0.88rem' }}>
                       {isEs
@@ -600,6 +617,9 @@ export default function StudyDashboard({
                         : 'Instant rationale and verified .gov handbook section after every single answer.'}
                     </p>
                   </div>
+                  <span className="route-step-meta mono">
+                    {topicCards.length + 1} {isEs ? 'MÓDULOS · 100% VERIFICADOS' : 'MODULES · 100% VERIFIED'}
+                  </span>
                 </div>
 
                 <div className="grid-3">
@@ -617,6 +637,7 @@ export default function StudyDashboard({
                           <h3 style={{ fontSize: '1.04rem', margin: '12px 0 4px' }}>
                             {CATEGORY_LABELS[item.category][locale]}
                           </h3>
+                          <p className="dash-topic-desc">{meta.subtitle[locale]}</p>
                           <div className="dash-topic-meta">
                             <span>
                               {item.total} {isEs ? 'preguntas' : 'questions'}
@@ -633,10 +654,10 @@ export default function StudyDashboard({
                         <div className="dash-topic-foot">
                           <button
                             type="button"
-                            className="btn btn-emerald-soft btn-sm"
+                            className="dash-topic-link"
                             onClick={() => openTopicQuiz(item.category)}
                           >
-                            {isEs ? 'Practicar tema' : 'Start quiz'} →
+                            {isEs ? 'Practicar tema' : 'Practice topic'} →
                           </button>
                           <a
                             href={`${stateBase}/${activeSpec.slug}/?mode=study&topic=${item.category}`}
@@ -663,14 +684,14 @@ export default function StudyDashboard({
                       <h3 style={{ fontSize: '1.04rem', margin: '12px 0 4px' }}>
                         {isEs ? `Quiz visual de ${signs.length} señales` : `Visual ${signs.length}-sign drill`}
                       </h3>
-                      <p style={{ fontSize: '0.84rem', margin: 0 }}>
-                        {isEs ? 'Formas, colores y significado federal.' : 'Shapes, colors, and federal meanings.'}
+                      <p className="dash-topic-desc">
+                        {isEs ? 'Formas, colores y significado federal FHWA.' : 'Shapes, colors, and official FHWA meanings.'}
                       </p>
                     </div>
                     <div className="dash-topic-foot">
                       <button
                         type="button"
-                        className="btn btn-emerald-soft btn-sm"
+                        className="dash-topic-link"
                         onClick={() => setOverlay({ kind: 'signs', key: `signs-${Date.now()}` })}
                       >
                         {isEs ? 'Abrir quiz visual' : 'Open signs quiz'} →
@@ -886,6 +907,8 @@ export default function StudyDashboard({
                 key={overlay.key}
                 stateSlug={activeSpec.slug}
                 stateName={activeSpec.stateName[locale]}
+                stateCode={activeSpec.stateCode}
+                agencyAcronym={activeSpec.agencyAcronym}
                 locale={locale}
                 passingScorePercent={activeSpec.passingScorePercent}
                 officialQuestionCount={activeSpec.officialQuestionCount}
