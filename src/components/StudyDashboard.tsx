@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type { Locale, PermitQuestion, QuestionCategory, RoadSignItem, StateExamSpec } from '../types/permit';
 import { CATEGORY_LABELS } from '../lib/i18n';
 import {
+  getLabMasteredIds,
   getSavedActiveState,
   getStateProgress,
   resetStateProgress,
@@ -57,6 +58,7 @@ export default function StudyDashboard({
     scores: [],
     signsMasteredIds: [],
   });
+  const [labDoneCount, setLabDoneCount] = useState<number>(0);
   const [overlay, setOverlay] = useState<OverlaySession | null>(null);
 
   const activeSpec = useMemo(
@@ -79,6 +81,7 @@ export default function StudyDashboard({
     if (!activeSpec) return;
     function refresh() {
       setProgress(getStateProgress(activeSpec.slug));
+      setLabDoneCount(getLabMasteredIds().length);
     }
     refresh();
     window.addEventListener('permitcommons:progress-updated', refresh);
@@ -433,7 +436,7 @@ export default function StudyDashboard({
               className={`dash-tab-pill ${tab === 'lab' ? 'is-active' : ''}`}
               onClick={() => setTab('lab')}
             >
-              {isEs ? 'Laboratorio vial interactivo' : 'Interactive road lab'}
+              {isEs ? `Laboratorio vial (${labDoneCount}/8)` : `Road lab (${labDoneCount}/8)`}
             </button>
             <button
               type="button"

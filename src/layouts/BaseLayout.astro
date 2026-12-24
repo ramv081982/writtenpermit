@@ -35,7 +35,7 @@ const currentPath = Astro.url.pathname;
 const navBase = locale === 'es' ? '/es' : '';
 const dashHref = locale === 'es' ? '/es/panel/' : '/dashboard/';
 const mapHref = locale === 'es' ? '/es/#mapa' : '/#map';
-const labHref = locale === 'es' ? '/es/#laboratorio' : '/#road-lab';
+const labHref = locale === 'es' ? '/es/laboratorio/' : '/road-lab/';
 const signsHref = locale === 'es' ? '/es/senales/' : '/road-signs/';
 const methHref = locale === 'es' ? '/es/metodologia/' : '/methodology/';
 const donateHref = locale === 'es' ? '/es/apoyar/' : '/donate/';
@@ -103,7 +103,7 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
                 </a>
               </li>
               <li>
-                <a href={labHref}>
+                <a href={labHref} aria-current={currentPath === labHref ? 'page' : undefined}>
                   {locale === 'es' ? 'Laboratorio vial' : 'Road lab'}
                 </a>
               </li>
@@ -184,6 +184,7 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
             <div class="footer-heading">{t.footerResources}</div>
             <ul class="footer-list">
               <li><a href={dashHref}>{t.navDashboard}</a></li>
+              <li><a href={labHref}>{locale === 'es' ? 'Laboratorio vial (8 simuladores)' : 'Road Scenario Lab (8 sims)'}</a></li>
               <li><a href={signsHref}>{t.navSigns}</a></li>
               <li><a href={methHref}>{t.footerMethodology}</a></li>
               <li><a href={donateHref}>{t.navDonate}</a></li>

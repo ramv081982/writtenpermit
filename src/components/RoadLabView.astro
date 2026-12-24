@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RoadScenarioLab from './RoadScenarioLab';
+import { STATE_SPECS } from '../data/states';
+import { ROAD_SIGNS } from '../data/roadSigns';
+import { SITE, type Locale } from '../config/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+const homeHref = isEs ? '/es/' : '/';
+const dashHref = isEs ? '/es/panel/' : '/dashboard/';
+const signsHref = isEs ? '/es/senales/' : '/road-signs/';
+
+const title = isEs
+  ? 'Laboratorio Vial Interactivo (8 Simuladores de Manejo) | PermitCommons'
+  : 'Interactive Road Scenario Lab (8 Visual Driving Simulators) | PermitCommons';
+const description = isEs
+  ? 'Practica visualmente las 8 maniobras donde más reprueban en el examen del DMV: llantas en cuesta, autobús escolar por estado, glorieta, flecha amarilla intermitente, marcas viales, puntos ciegos de camión, frenado e hidrantes.'
+  : 'Visually master the 8 maneuvers most missed on U.S. DMV written tests: hill parking wheels, school bus medians, roundabouts, flashing yellow arrows, lane markings, truck No-Zones, stopping physics, and hydrant distances.';
+
+const labSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: isEs ? 'Laboratorio Vial Interactivo de PermitCommons' : 'PermitCommons Interactive Road Scenario Lab',
+  description,
+  educationalUse: 'practice',
+  isAccessibleForFree: true,
+  inLanguage: locale,
+  provider: {
+    '@type': 'EducationalOrganization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} jsonLd={labSchema}>
+  <section class="legal-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label={isEs ? 'Ruta de navegación' : 'Breadcrumb'}>
+        <a href={homeHref}>{isEs ? 'Inicio' : 'Home'}</a>
+        <span>/</span>
+        <span>{isEs ? 'Laboratorio vial' : 'Road Lab'}</span>
+      </nav>
+      <div class="legal-hero-top">
+        <span class="badge badge-emerald">
+          {isEs ? '8 Simuladores Interactivos · 100% Gratis' : '8 Interactive Simulators · 100% Free'}
+        </span>
+        <span class="legal-date-chip">FHWA MUTCD · FMCSA · 10 {isEs ? 'estados .gov' : '.gov states'}</span>
+      </div>
+      <h1>
+        {isEs ? (
+          <>
+            Laboratorio Vial <span class="text-emerald-accent">Interactivo.</span>
+          </>
+        ) : (
+          <>
+            Interactive Road <span class="text-emerald-accent">Scenario Lab.</span>
+          </>
+        )}
+      </h1>
+      <p class="legal-lead">
+        {isEs
+          ? 'La mayoría de quienes reprueban el examen escrito del DMV fallan al imaginar maniobras en movimiento. Aquí giras llantas, mueves autos alrededor de un tráiler, pruebas frenado bajo lluvia y comparas reglas entre estados antes de ir a ventanilla.'
+          : 'Most first-time DMV written test misses happen on situational maneuvers that are hard to picture from plain text. Turn wheels, move around a semi-truck’s blind spots, test wet braking physics, and compare state laws interactively.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <RoadScenarioLab client:load locale={locale} />
+    </div>
+  </section>
+
+  <section class="section section-mint section-border">
+    <div class="container">
+      <div class="section-head-split" style="margin-bottom: 20px;">
+        <div style="max-width: 640px;">
+          <h2 style="margin-bottom: 6px;">
+            {isEs ? '¿Listo para probar lo que aprendiste en tu examen estatal?' : 'Ready to test these rules on your state exam?'}
+          </h2>
+          <p style="margin: 0;">
+            {isEs
+              ? `Salta directo al Panel de Estudio de cualquiera de los ${STATE_SPECS.length} estados cubiertos o practica nuestras ${ROAD_SIGNS.length} señales federales MUTCD.`
+              : `Jump straight into any of our ${STATE_SPECS.length} state Study Dashboards or drill all ${ROAD_SIGNS.length} federal MUTCD road signs.`}
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href={dashHref} class="btn btn-coral btn-sm">
+            {isEs ? 'Abrir Panel de Estudio →' : 'Open Study Dashboard →'}
+          </a>
+          <a href={signsHref} class="btn btn-outline btn-sm">
+            {isEs ? `Ver ${ROAD_SIGNS.length} señales MUTCD →` : `View ${ROAD_SIGNS.length} MUTCD signs →`}
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-state-chips">
+        {STATE_SPECS.map((st) => (
+          <a href={`${dashHref}?state=${st.slug}`} class="hero-state-chip">
+            <span class="mono">{st.stateCode}</span>
+            <span>{st.stateName[locale]}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

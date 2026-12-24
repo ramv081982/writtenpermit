@@ -170,7 +170,7 @@ const description = isEs
   {/* CHAPTER 3: INTERACTIVE ROAD SCENARIO LAB + 3D VISUAL PREVIEW */}
   <section class="section section-surface section-border" id={isEs ? 'laboratorio' : 'road-lab'}>
     <div class="container">
-      <RoadScenarioLab client:load locale={locale} />
+      <RoadScenarioLab client:load locale={locale} compactHome fullLabHref={isEs ? '/es/laboratorio/' : '/road-lab/'} />
 
       {/* Clean 2-Card 3D Visual Showcase leading directly into the Dashboard */}
       <div class="showcase-3d-grid" style="margin-top: 32px;">

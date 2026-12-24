@@ -3,6 +3,7 @@ import type { Locale, QuestionCategory } from '../types/permit';
 export const ROUTE_PAIRS: readonly { readonly en: string; readonly es: string }[] = [
   { en: '/', es: '/es/' },
   { en: '/dashboard/', es: '/es/panel/' },
+  { en: '/road-lab/', es: '/es/laboratorio/' },
   { en: '/states/california/', es: '/es/estados/california/' },
   { en: '/states/texas/', es: '/es/estados/texas/' },
   { en: '/states/florida/', es: '/es/estados/florida/' },

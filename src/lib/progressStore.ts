@@ -16,6 +16,7 @@ export interface StateProgressSnapshot {
 
 const ACTIVE_STATE_KEY = 'permitcommons_active_state';
 const SIGNS_MASTERED_KEY = 'permitcommons_signs_mastered';
+const LAB_MASTERED_KEY = 'permitcommons_lab_mastered';
 
 function readJsonArray<T>(key: string): T[] {
   if (typeof window === 'undefined') return [];
@@ -144,6 +145,27 @@ export function setSavedActiveState(stateSlug: string): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(ACTIVE_STATE_KEY, stateSlug);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getLabMasteredIds(): string[] {
+  return readJsonArray<string>(LAB_MASTERED_KEY);
+}
+
+export function recordLabOutcome(labId: string, passed: boolean): void {
+  if (!passed) return;
+  const mastered = new Set(readJsonArray<string>(LAB_MASTERED_KEY));
+  mastered.add(labId);
+  writeJson(LAB_MASTERED_KEY, Array.from(mastered));
+}
+
+export function resetLabProgress(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(LAB_MASTERED_KEY);
+    window.dispatchEvent(new CustomEvent('permitcommons:progress-updated'));
   } catch {
     // Ignore storage errors
   }
