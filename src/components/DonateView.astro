@@ -1,0 +1,231 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SupportWidget from './SupportWidget';
+import { SITE, type Locale } from '../config/site';
+import { STATE_SPECS } from '../data/states';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+const totalQuestions = STATE_SPECS.reduce((sum, s) => sum + s.questions.length, 0);
+const contactHref = isEs ? '/es/contacto/' : '/contact/';
+const termsHref = isEs ? '/es/terminos/#donaciones' : '/terms/#donations';
+const privacyHref = isEs ? '/es/privacidad/#terceros' : '/privacy-policy/#processors';
+const dashHref = isEs ? '/es/panel/' : '/dashboard/';
+
+const title = isEs
+  ? 'Apoyar a PermitCommons | Mantén el estudio de manejo 100% libre'
+  : 'Support PermitCommons | Keep Driver Permit Prep Free for Everyone';
+const description = isEs
+  ? 'PermitCommons mantiene abiertos sus 10 estados, 374 preguntas bilingües y simuladores sin muros de pago. Descubre cómo apoyar el proyecto voluntariamente.'
+  : 'PermitCommons keeps all 10 states, 374 bilingual questions, and interactive simulators free without paywalls. See how voluntary support keeps it alive.';
+---
+
+<BaseLayout title={title} description={description} locale={locale}>
+  {/* LAYER 1: EMOTIONAL DAYLIGHT HERO WITH REAL PHOTO + OVERLAPPING VALUE COMPARISON */}
+  <section class="donate-hero">
+    <div class="container donate-hero-grid">
+      <div>
+        <span class="badge badge-emerald" style="margin-bottom: 12px;">
+          {isEs ? 'Sostenido por la comunidad · Cero paywalls' : 'Community-supported · Zero paywalls'}
+        </span>
+        <h1>
+          {isEs ? (
+            <>
+              Te ahorramos pagar por practicar.{' '}
+              <span class="text-emerald-accent">Ayúdanos a mantenerlo libre.</span>
+            </>
+          ) : (
+            <>
+              We keep every test free for you.{' '}
+              <span class="text-emerald-accent">Help keep it open for the next learner.</span>
+            </>
+          )}
+        </h1>
+        <p class="legal-lead" style="margin-bottom: 22px;">
+          {isEs
+            ? `Prepararse para sacar la licencia de manejo no debería costar $60 al mes. En ${SITE.name} dejamos abiertos los ${STATE_SPECS.length} estados, las ${totalQuestions} preguntas bilingües citadas a manuales .gov y el Laboratorio Vial — sin registro y sin anuncios invasivos.`
+            : `Preparing for a driver’s license shouldn’t require a $60 subscription. ${SITE.name} keeps all ${STATE_SPECS.length} states, ${totalQuestions} bilingual .gov-cited questions, and our interactive Road Lab open for everyone—with zero logins and zero ad clutter.`}
+        </p>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="#apoyar-ahora" class="btn btn-coral hero-btn-lg">
+            {isEs ? 'Elegir cómo apoyar ↓' : 'Choose how to support ↓'}
+          </a>
+          <a href={dashHref} class="btn btn-outline hero-btn-lg">
+            {isEs ? 'Volver al Panel de Estudio' : 'Back to Study Dashboard'}
+          </a>
+        </div>
+      </div>
+
+      {/* Layered Photo + Overlapping Price Contrast Card */}
+      <div class="donate-visual-stack">
+        <figure class="donate-photo-frame">
+          <img
+            src="/images/learners-study.jpg"
+            alt={
+              isEs
+                ? 'Estudiantes preparándose juntos para su examen escrito de manejo'
+                : 'Learners studying together for their written driving permit exam'
+            }
+            width="1200"
+            height="675"
+            loading="eager"
+          />
+        </figure>
+
+        <div class="donate-contrast-card">
+          <div class="donate-contrast-row is-muted">
+            <span>{isEs ? 'Plataformas con muro de pago' : 'Paywalled DMV prep sites'}</span>
+            <strong class="mono">$49 – $80+</strong>
+          </div>
+          <div class="donate-contrast-row is-ours">
+            <span>
+              <strong>{SITE.name}</strong> ({STATE_SPECS.length} {isEs ? 'estados + ES/EN' : 'states + EN/ES'})
+            </span>
+            <strong class="mono">$0 {isEs ? 'siempre' : 'always'}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* LAYER 2: INTERACTIVE SUPPORT SELECTOR */}
+  <section class="section section-surface" id="apoyar-ahora">
+    <div class="container" style="max-width: 920px;">
+      <SupportWidget
+        client:load
+        locale={locale}
+        donationUrl={SITE.donationUrl}
+        siteName={SITE.name}
+        siteUrl={SITE.url}
+        contactHref={contactHref}
+      />
+    </div>
+  </section>
+
+  {/* LAYER 3: WHY YOUR SUPPORT MATTERS (3 HONEST PILLARS) */}
+  <section class="section section-mint section-border">
+    <div class="container">
+      <div style="max-width: 660px; margin-bottom: 28px;">
+        <span class="badge badge-emerald" style="margin-bottom: 8px;">
+          {isEs ? 'Por qué importa tu ayuda' : 'Why your support matters'}
+        </span>
+        <h2>
+          {isEs
+            ? 'Un aporte pequeño evita muros de pago y mantiene los manuales al día'
+            : 'Small voluntary gifts keep paywalls out and state rules up to date'}
+        </h2>
+      </div>
+
+      <div class="grid-3">
+        <article class="donate-pillar-card">
+          <span class="donate-pillar-num">01</span>
+          <h3>{isEs ? 'Sin muros de pago ni trampas' : 'No review locks or bait-and-switch'}</h3>
+          <p>
+            {isEs
+              ? 'Cuando fallas una pregunta en muchas plataformas te cobran por ver la respuesta o repetir tus errores. Aquí el banco personal de errores y el examen oficial siempre están abiertos.'
+              : 'Many prep apps hook learners with one free quiz, then lock missed questions behind monthly billing. Here, your mistake bank and official mock tests stay open.'}
+          </p>
+        </article>
+
+        <article class="donate-pillar-card">
+          <span class="donate-pillar-num">02</span>
+          <h3>{isEs ? 'Revisión real cuando cambian las leyes' : 'Real checks when state laws change'}</h3>
+          <p>
+            {isEs
+              ? 'Cuando un estado modifica su normativa (como Florida exigiendo examen solo en inglés desde febrero de 2026), actualizamos preguntas, advertencias y citas directas a los portales .gov.'
+              : 'When states update rules—like Florida switching Class E exams to English-only in February 2026—someone has to verify the .gov handbook and update both languages.'}
+          </p>
+        </article>
+
+        <article class="donate-pillar-card">
+          <span class="donate-pillar-num">03</span>
+          <h3>{isEs ? 'Acceso digno para toda la comunidad' : 'Open access for every learner'}</h3>
+          <p>
+            {isEs
+              ? 'Sirve por igual a adolescentes que tramitan su primer permiso, trabajadores hispanohablantes que necesitan ver el vocabulario en inglés y bibliotecas o escuelas comunitarias.'
+              : 'Built to serve teen first-time drivers, bilingual households checking English handbook phrasing, public libraries, and community driver-ed programs alike.'}
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {/* LAYER 4: TRANSPARENT ALLOCATION + NON-FINANCIAL SUPPORT + HONEST DISCLOSURE */}
+  <section class="section section-surface section-border">
+    <div class="container">
+      <div class="grid-2" style="gap: 28px; align-items: start;">
+        <div class="panel">
+          <span class="badge badge-emerald" style="margin-bottom: 8px;">
+            {isEs ? 'Transparencia directa' : 'Straightforward transparency'}
+          </span>
+          <h2 style="font-size: 1.35rem; margin-bottom: 12px;">
+            {isEs ? 'En qué se invierte cada aporte' : 'Where every contribution goes'}
+          </h2>
+          <ul class="donate-clean-list">
+            <li>
+              <strong>{isEs ? 'Dominio y alojamiento rápido:' : 'Domain & fast static hosting:'}</strong>{' '}
+              {isEs
+                ? 'renovación anual del dominio, DNS seguro HTTPS y entrega global sin anuncios.'
+                : 'annual domain renewal, HTTPS security headers, and fast ad-free global delivery.'}
+            </li>
+            <li>
+              <strong>{isEs ? 'Verificación de manuales .gov:' : 'Annual .gov handbook verification:'}</strong>{' '}
+              {isEs
+                ? 'revisión continua de los 10 estados actuales y ampliación a bancos más grandes (100+ preguntas por estado).'
+                : 'ongoing review across all 10 covered states and expansion toward deeper 100+ question banks.'}
+            </li>
+            <li>
+              <strong>{isEs ? 'Más herramientas visuales:' : 'New visual learning tools:'}</strong>{' '}
+              {isEs
+                ? 'nuevos escenarios interactivos en el Laboratorio Vial y cobertura de más estados de EE. UU.'
+                : 'additional interactive maneuvers in the Road Scenario Lab and coverage for more U.S. states.'}
+            </li>
+          </ul>
+        </div>
+
+        <div class="panel" style="background: #f7fbfa; border-color: #d5e6e1;">
+          <span class="badge badge-amber" style="margin-bottom: 8px;">
+            {isEs ? '¿No puedes aportar dinero hoy?' : 'Can’t contribute right now?'}
+          </span>
+          <h2 style="font-size: 1.35rem; margin-bottom: 12px;">
+            {isEs ? 'Dos formas gratuitas que ayudan muchísimo' : 'Two free ways that help just as much'}
+          </h2>
+          <ul class="donate-clean-list">
+            <li>
+              <strong>{isEs ? 'Pasa la voz cuando apruebes:' : 'Pass it on after you pass:'}</strong>{' '}
+              {isEs
+                ? 'comparte el enlace en grupos familiares, de tu ciudad, escuelas o con un amigo que esté por presentar el examen.'
+                : 'share the link with a friend, family group, or community board for someone preparing for their permit.'}
+            </li>
+            <li>
+              <strong>{isEs ? 'Ayúdanos a detectar cambios:' : 'Flag any handbook update:'}</strong>{' '}
+              {isEs
+                ? 'si notas una cifra nueva en el manual oficial de tu estado, repórtala en 1 minuto y la corregimos para todos.'
+                : 'if you spot a newly updated state rule, flag it in one minute so we can update it for everyone.'}
+            </li>
+          </ul>
+          <div style="margin-top: 16px;">
+            <a href={contactHref} class="btn btn-outline btn-sm">
+              {isEs ? 'Enviar un reporte o sugerencia →' : 'Send a rule report or suggestion →'}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Honest Legal Disclosure Footnote */}
+      <div class="donate-legal-footnote">
+        <strong>{isEs ? 'Aclaración legal y fiscal:' : 'Legal & tax disclosure:'}</strong>{' '}
+        {isEs
+          ? `${SITE.name} es un proyecto educativo independiente, no una organización benéfica 501(c)(3); por lo tanto, las contribuciones voluntarias no son deducibles de impuestos y no desbloquean contenido exclusivo. Cuando el enlace de pago externo esté activo, las transacciones se procesan fuera de este sitio sin almacenar datos de tarjeta.`
+          : `${SITE.name} is an independent educational project, not a 501(c)(3) charity; voluntary contributions are not tax-deductible and do not unlock gated features. When active, payment processing occurs strictly on the external provider’s checkout without storing card data here.`}{' '}
+        <a href={termsHref}>{isEs ? 'Términos' : 'Terms'}</a> ·{' '}
+        <a href={privacyHref}>{isEs ? 'Privacidad' : 'Privacy'}</a>.
+      </div>
+    </div>
+  </section>
+</BaseLayout>
