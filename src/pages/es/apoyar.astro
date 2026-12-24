@@ -7,22 +7,29 @@ import { SITE } from '../../config/site';
   description="PermitCommons se mantiene gratuito. Las contribuciones opcionales ayudan a cubrir dominio, alojamiento y revisión anual de manuales."
   locale="es"
 >
-  <section class="section">
-    <div class="container-narrow prose">
+  <section class="legal-hero">
+    <div class="container">
+      <div class="legal-hero-top">
+        <span class="badge badge-emerald">Apoyo voluntario · Sin muros de pago</span>
+      </div>
       <h1>Apoyar a {SITE.name}</h1>
-      <p>
-        Todos los exámenes, el repaso de errores y la tabla de señales permanecen abiertos y gratuitos. No hace falta pagar ni registrarse para usar ninguna función.
+      <p class="legal-lead">
+        Todos los simuladores, el Laboratorio Vial, el banco de errores y la tabla de señales permanecen abiertos y gratuitos. No hace falta pagar ni registrarse para usar ninguna función.
       </p>
+    </div>
+  </section>
 
-      <div class="panel" style="margin-block: 22px;">
+  <section class="section section-surface">
+    <div class="container-narrow prose">
+      <div class="panel" style="margin-bottom: 28px; border-color: #d5e6e1; background: #f7fbfa;">
         <h2 style="margin-top: 0;">Aporte voluntario</h2>
         {SITE.donationUrl ? (
           <>
             <p style="margin-bottom: 16px;">
               Si esta guía te sirvió para prepararte, puedes hacer una contribución voluntaria para ayudar con el dominio, el hosting y la revisión anual de los manuales.
             </p>
-            <a href={SITE.donationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-amber">
-              Hacer un aporte voluntario
+            <a href={SITE.donationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-coral">
+              Hacer un aporte voluntario →
             </a>
           </>
         ) : (
@@ -32,11 +39,12 @@ import { SITE } from '../../config/site';
         )}
       </div>
 
-      <h2>Aclaraciones</h2>
+      <h2>Aclaraciones transparentes</h2>
       <ul>
         <li><strong>Para qué sirve:</strong> Renovación anual del dominio, alojamiento y tiempo de verificación contra manuales <code>.gov</code>.</li>
         <li><strong>No deducible de impuestos:</strong> {SITE.name} es un proyecto educativo independiente, no una organización benéfica 501(c)(3).</li>
         <li><strong>Sin funciones bloqueadas:</strong> Contribuir no desbloquea preguntas extra porque todo está abierto desde el primer día.</li>
+        <li><strong>Procesamiento externo:</strong> Cuando esté activo, cualquier aporte se procesa en la plataforma externa de pagos; {SITE.name} nunca almacena tarjetas. Revisa los <a href="/es/terminos/#donaciones">Términos</a> y la <a href="/es/privacidad/#terceros">Política de Privacidad</a>.</li>
       </ul>
     </div>
   </section>

@@ -1,0 +1,435 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, type Locale } from '../config/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+const termsHref = isEs ? '/es/terminos/' : '/terms/';
+const contactHref = isEs ? '/es/contacto/' : '/contact/';
+const methHref = isEs ? '/es/metodologia/' : '/methodology/';
+const effectiveDate = isEs ? '23 de diciembre de 2026' : 'December 23, 2026';
+
+const title = isEs ? 'Política de Privacidad | PermitCommons' : 'Privacy Policy | PermitCommons';
+const description = isEs
+  ? 'Política de privacidad completa de PermitCommons: inventario de almacenamiento local, cero cookies de anuncios, analítica opcional, GPC, CCPA/CPRA, TDPSA, FDBR, NJDPA, GDPR y COPPA.'
+  : 'Comprehensive PermitCommons Privacy Policy: exact localStorage inventory, zero ad cookies, opt-in analytics, GPC, CCPA/CPRA, TDPSA, FDBR, NJDPA, GDPR, and COPPA.';
+
+const sections = isEs
+  ? [
+      { id: 'resumen', label: '1. Minimización de datos' },
+      { id: 'almacenamiento', label: '2. Inventario localStorage' },
+      { id: 'publicidad', label: '3. Cero anuncios y no venta' },
+      { id: 'analitica', label: '4. Analítica opcional y GPC' },
+      { id: 'contacto-datos', label: '5. Reportes y correos' },
+      { id: 'terceros', label: '6. Infraestructura y terceros' },
+      { id: 'menores', label: '7. Menores y COPPA' },
+      { id: 'derechos', label: '8. Derechos (EE. UU. y UE/UK)' },
+      { id: 'seguridad', label: '9. Seguridad y cambios' },
+      { id: 'contacto', label: '10. Contacto de privacidad' },
+    ]
+  : [
+      { id: 'summary', label: '1. Data minimization' },
+      { id: 'storage', label: '2. localStorage inventory' },
+      { id: 'advertising', label: '3. Zero ads & no data sales' },
+      { id: 'analytics', label: '4. Opt-in analytics & GPC' },
+      { id: 'emails', label: '5. Reports & emails' },
+      { id: 'processors', label: '6. Infrastructure & links' },
+      { id: 'youth', label: '7. Teens & COPPA' },
+      { id: 'rights', label: '8. U.S., EEA & UK rights' },
+      { id: 'security', label: '9. Security & updates' },
+      { id: 'contact', label: '10. Privacy contact' },
+    ];
+---
+
+<BaseLayout title={title} description={description} locale={locale}>
+  <section class="legal-hero">
+    <div class="container">
+      <div class="legal-hero-top">
+        <span class="badge badge-emerald">
+          {isEs ? 'Documento legal · Privacidad y datos' : 'Legal document · Privacy & data'}
+        </span>
+        <span class="legal-date-chip">
+          {isEs ? `Vigente desde: ${effectiveDate}` : `Effective: ${effectiveDate}`}
+        </span>
+      </div>
+      <h1>{isEs ? 'Política de Privacidad' : 'Privacy Policy'}</h1>
+      <p class="legal-lead">
+        {isEs
+          ? `${SITE.name} fue diseñado bajo el principio de privacidad por defecto: puedes estudiar para el examen de los 10 estados sin crear cuenta, sin entregar tu correo y sin cookies de publicidad.`
+          : `${SITE.name} is built around privacy by default: you can practice across all 10 U.S. states without creating an account, handing over an email address, or accepting cross-site ad trackers.`}
+      </p>
+
+      <div class="legal-highlights">
+        <div class="legal-hi-card">
+          <strong>{isEs ? '0 cuentas ni registros' : '0 accounts or logins'}</strong>
+          <span>
+            {isEs
+              ? 'No pedimos nombre, teléfono, dirección, número de licencia ni SSN.'
+              : 'We never ask for your name, phone, address, license number, or SSN.'}
+          </span>
+        </div>
+        <div class="legal-hi-card">
+          <strong>{isEs ? '0 cookies publicitarias' : '0 ad cookies or data sales'}</strong>
+          <span>
+            {isEs
+              ? 'Sin redes de anuncios, sin remarketing y sin venta o intercambio de datos.'
+              : 'No display ad networks, no remarketing pixels, and no selling or sharing of data.'}
+          </span>
+        </div>
+        <div class="legal-hi-card">
+          <strong>{isEs ? 'Progreso 100% en tu dispositivo' : '100% on-device progress'}</strong>
+          <span>
+            {isEs
+              ? 'Tus aciertos y banco de errores se guardan solo en el navegador local.'
+              : 'Your scores and mistake bank stay strictly inside your own browser.'}
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container legal-layout">
+      <aside class="legal-toc" aria-label={isEs ? 'Índice de secciones' : 'Table of contents'}>
+        <div class="legal-toc-card">
+          <div class="legal-toc-title">{isEs ? 'En esta página' : 'On this page'}</div>
+          <ul>
+            {sections.map((s) => (
+              <li><a href={`#${s.id}`}>{s.label}</a></li>
+            ))}
+          </ul>
+          <div class="legal-toc-foot">
+            <a href={termsHref}>{isEs ? 'Ver Términos y No Afiliación →' : 'Read Terms & Disclaimer →'}</a>
+            <a href={methHref}>{isEs ? 'Fuentes oficiales .gov →' : 'Official .gov sources →'}</a>
+          </div>
+        </div>
+      </aside>
+
+      <article class="legal-body prose">
+        {isEs ? (
+          <>
+            <h2 id="resumen">1. Alcance y minimización de datos</h2>
+            <p>
+              Esta Política de Privacidad explica cómo <strong>{SITE.name}</strong> (<code>{SITE.domain}</code>) trata la información cuando visitas el sitio, utilizas el Panel de Estudio, practicas en los simuladores escritos o interactúas con el Laboratorio Vial.
+            </p>
+            <p>
+              A diferencia de plataformas comerciales de preparación vehicular, <strong>no operamos cuentas de usuario ni bases de datos de estudiantes</strong>. Específicamente, {SITE.name} <strong>no recopila</strong>:
+            </p>
+            <ul>
+              <li>Nombres legales, fechas de nacimiento, direcciones postales ni números de teléfono.</li>
+              <li>Números de licencia de conducir, permisos de aprendiz, documentos migratorios ni números de Seguro Social (SSN).</li>
+              <li>Datos de tarjetas bancarias o facturación (el sitio es gratuito; los aportes voluntarios se procesan externamente solo si decides hacer clic).</li>
+              <li>Geolocalización GPS precisa, contactos del dispositivo ni datos biométricos.</li>
+            </ul>
+
+            <h2 id="almacenamiento">2. Inventario exacto de almacenamiento local (<code>localStorage</code>)</h2>
+            <p>
+              Para que tu avance en los 10 estados, tu banco personal de errores y tus preferencias de privacidad no se pierdan al cerrar la pestaña, el navegador guarda únicamente las siguientes claves locales dentro de tu propio dispositivo. <strong>Estos datos nunca se transmiten a servidores propios de {SITE.name}.</strong>
+            </p>
+
+            <div class="table-wrap" style="margin-block: 18px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Clave exacta</th>
+                    <th>Finalidad</th>
+                    <th>Ubicación y control</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>permitcommons_active_state</code></td>
+                    <td>Recuerda el último estado seleccionado en el Panel de Estudio.</td>
+                    <td>Solo en tu navegador; borrable en cualquier momento.</td>
+                  </tr>
+                  <tr>
+                    <td><code>permitcommons_mastered_&lt;estado&gt;</code></td>
+                    <td>Lista de IDs de preguntas respondidas correctamente para calcular tu porcentaje de dominio.</td>
+                    <td>Solo en tu navegador; no sale del dispositivo.</td>
+                  </tr>
+                  <tr>
+                    <td><code>permitcommons_missed_&lt;estado&gt;</code></td>
+                    <td>Lista de IDs de preguntas falladas para alimentar tu Banco personal de errores.</td>
+                    <td>Solo en tu navegador; se limpia al acertar o reiniciar.</td>
+                  </tr>
+                  <tr>
+                    <td><code>permitcommons_scores_&lt;estado&gt;</code></td>
+                    <td>Últimos 8 resultados de sesiones calificadas (modo, fecha y puntaje).</td>
+                    <td>Solo en tu navegador; máximo 8 registros por estado.</td>
+                  </tr>
+                  <tr>
+                    <td><code>permitcommons_signs_mastered</code></td>
+                    <td>IDs de señales de tránsito MUTCD respondidas correctamente.</td>
+                    <td>Solo en tu navegador.</td>
+                  </tr>
+                  <tr>
+                    <td><code>permitcommons_privacy_v1</code></td>
+                    <td>Guarda tu elección sobre analítica opcional (<code>essential</code> o <code>accepted</code>).</td>
+                    <td>Solo en tu navegador.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="legal-action-box">
+              <div>
+                <strong>Control directo sobre tus datos locales</strong>
+                <p style="margin: 4px 0 0; font-size: 0.88rem;">
+                  Puedes revisar tus preferencias de privacidad o eliminar ahora mismo todo tu historial y progreso guardado en este navegador.
+                </p>
+              </div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" id="legal-open-privacy" class="btn btn-outline btn-sm">
+                  Abrir preferencias de privacidad
+                </button>
+                <button type="button" id="legal-clear-local" class="btn btn-coral btn-sm">
+                  Borrar mi progreso local
+                </button>
+              </div>
+              <div id="legal-clear-status" role="status" aria-live="polite" class="legal-clear-msg" hidden></div>
+            </div>
+
+            <h2 id="publicidad">3. Cero rastreadores publicitarios y no venta de datos</h2>
+            <p>
+              {SITE.name} <strong>no integra redes de anuncios de terceros</strong>, no coloca cookies de seguimiento entre sitios, no vende datos personales a aseguradoras ni a escuelas de manejo, y no realiza <em>"sale"</em> ni <em>"sharing"</em> de información personal para publicidad conductual cruzada según las definiciones de la ley de California (CCPA/CPRA) y demás leyes estatales de EE. UU.
+            </p>
+
+            <h2 id="analitica">4. Analítica opcional y Global Privacy Control (GPC)</h2>
+            <ul>
+              <li><strong>Métricas agregadas sin cookies:</strong> Podemos utilizar analítica web agregada y sin cookies (como Cloudflare Web Analytics) únicamente para conocer páginas más consultadas y detectar errores de carga sin identificar visitantes individuales.</li>
+              <li><strong>Google Analytics 4 (solo con consentimiento explícito):</strong> Cuando la analítica opcional esté habilitada en el sitio, el script <strong>no se carga por defecto</strong>. Únicamente se activa si haces clic en <em>Aceptar</em> en la barra de privacidad, con anonimización de IP habilitada.</li>
+              <li><strong>Respeto automático de GPC:</strong> Si tu navegador envía la señal <strong>Global Privacy Control (GPC)</strong>, {SITE.name} la detecta automáticamente, bloquea cualquier analítica opcional y registra la preferencia en modo solo esencial sin mostrar solicitudes invasivas.</li>
+            </ul>
+
+            <h2 id="contacto-datos">5. Correos electrónicos y reportes de corrección</h2>
+            <p>
+              Nuestra página de <a href={contactHref}>reporte de errores</a> es estática y <strong>no transmite formularios en segundo plano</strong>: únicamente arma un borrador que puedes abrir en tu propia aplicación de correo o copiar manualmente para enviarlo a <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+            </p>
+            <p>
+              Si nos escribes voluntariamente para reportar un cambio legal en un manual o hacer una consulta, utilizaremos tu dirección de correo exclusivamente para responderte o confirmar la corrección. Conservamos los correos solo el tiempo razonablemente necesario para gestionar el reporte y los eliminamos si nos lo solicitas.
+            </p>
+
+            <h2 id="terceros">6. Infraestructura de alojamiento, enlaces `.gov` y donaciones</h2>
+            <ul>
+              <li><strong>Alojamiento estático y CDN:</strong> El sitio se entrega mediante infraestructura estática y red de distribución de contenidos (CDN), la cual puede procesar registros técnicos transitorios de red (como dirección IP, agente de usuario y ruta solicitada) estrictamente para seguridad, prevención de ataques DDoS y entrega de archivos.</li>
+              <li><strong>Portales oficiales <code>.gov</code>:</strong> Cada explicación enlaza a manuales gubernamentales estatales y al portal federal MUTCD. Al salir hacia un sitio externo, rige la política de privacidad de dicha agencia.</li>
+              <li><strong>Aportes voluntarios:</strong> Si en el futuro activamos un enlace externo de donaciones voluntarias, cualquier transacción ocurrirá íntegramente en la plataforma de pagos del proveedor tercero bajo sus propios términos y políticas; {SITE.name} nunca almacena datos de tarjetas bancarias.</li>
+            </ul>
+
+            <h2 id="menores">7. Privacidad de menores y conductores adolescentes (COPPA)</h2>
+            <p>
+              Sabemos que muchos estudiantes que se preparan para su primer permiso de aprendiz son adolescentes de entre 15 y 17 años. {SITE.name} <strong>no exige registro ni recopila intencionalmente información personal identificable de menores de 13 años</strong> conforme a la ley federal estadounidense <strong>COPPA</strong> (Children’s Online Privacy Protection Act).
+            </p>
+            <p>
+              Si eres madre, padre o tutor legal y crees que un menor de 13 años envió datos personales por correo electrónico a nuestra dirección de contacto, escríbenos a <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> con el asunto <em>«COPPA Deletion»</em> para eliminar la correspondencia de inmediato.
+            </p>
+
+            <h2 id="derechos">8. Derechos de privacidad en EE. UU., EEE y Reino Unido</h2>
+            <p>
+              Respetamos los derechos de acceso, corrección, eliminación, portabilidad, exclusión y no discriminación contemplados en las principales normativas aplicables:
+            </p>
+            <ul>
+              <li><strong>Estados Unidos:</strong> California (CCPA/CPRA), Texas (TDPSA), Florida (FDBR), Nueva Jersey (NJDPA) y leyes estatales equivalentes de privacidad del consumidor.</li>
+              <li><strong>Europa y Reino Unido:</strong> Reglamento General de Protección de Datos (GDPR / UK GDPR), cuando corresponda, bajo las bases legales de interés legítimo (seguridad técnica del sitio) y consentimiento explícito (analítica opcional).</li>
+            </ul>
+            <p>
+              Dado que no mantenemos cuentas ni perfiles de usuario, la mayoría de tus datos de estudio viven únicamente en tu navegador y puedes borrarlos al instante con el botón superior. Para cualquier solicitud relativa a correos enviados a nuestro equipo, responderemos en un plazo máximo de <strong>30 días calendario</strong>.
+            </p>
+
+            <h2 id="seguridad">9. Seguridad técnica y actualizaciones</h2>
+            <p>
+              Servimos el sitio exclusivamente sobre <strong>HTTPS</strong> con encabezados de seguridad estrictos (<code>HSTS</code>, <code>Content-Security-Policy</code>, <code>X-Frame-Options: DENY</code> y <code>Referrer-Policy</code> restrictiva). Si modificamos esta Política de Privacidad para reflejar cambios técnicos o legales, actualizaremos la fecha de vigencia en la parte superior de esta página.
+            </p>
+
+            <h2 id="contacto">10. Contacto para asuntos de privacidad</h2>
+            <p>
+              Para ejercer cualquier derecho de privacidad o realizar consultas sobre esta política, escribe a{' '}
+              <a href={`mailto:${SITE.contactEmail}`} style="font-weight: 700;">{SITE.contactEmail}</a>{' '}
+              o visita nuestra página de <a href={contactHref}>contacto y reportes</a>.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 id="summary">1. Scope &amp; Data Minimization</h2>
+            <p>
+              This Privacy Policy describes how <strong>{SITE.name}</strong> (<code>{SITE.domain}</code>) handles information when you browse the site, use the Study Dashboard, run practice tests, or interact with the Road Scenario Lab.
+            </p>
+            <p>
+              Unlike commercial test-prep portals, <strong>we do not operate user accounts or maintain student databases</strong>. Specifically, {SITE.name} <strong>does not collect</strong>:
+            </p>
+            <ul>
+              <li>Legal names, birthdates, mailing addresses, or phone numbers.</li>
+              <li>Driver’s license numbers, learner permit numbers, immigration records, or Social Security Numbers (SSNs).</li>
+              <li>Payment card or billing details (the site is free; optional voluntary contributions, if enabled, are handled externally only if you click through).</li>
+              <li>Precise GPS location, device contacts, or biometric identifiers.</li>
+            </ul>
+
+            <h2 id="storage">2. Exact Browser Storage Inventory (<code>localStorage</code>)</h2>
+            <p>
+              To preserve your study mastery across all 10 states, your personal mistake bank, and your privacy preference between visits, your browser stores only the exact keys listed below locally on your device. <strong>None of these keys are uploaded to {SITE.name} servers.</strong>
+            </p>
+
+            <div class="table-wrap" style="margin-block: 18px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Exact Key</th>
+                    <th>Purpose</th>
+                    <th>Storage &amp; Control</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>permitcommons_active_state</code></td>
+                    <td>Remembers your last selected state in the Study Dashboard.</td>
+                    <td>On-device only; clearable anytime.</td>
+                  </tr>
+                  <tr>
+                    <td><code>permitcommons_mastered_&lt;state&gt;</code></td>
+                    <td>Question IDs answered correctly to display your readiness ring.</td>
+                    <td>On-device only; never leaves your browser.</td>
+                  </tr>
+                  <tr>
+                    <td><code>permitcommons_missed_&lt;state&gt;</code></td>
+                    <td>Question IDs missed so you can review them in your Mistake Bank.</td>
+                    <td>On-device only; cleared when answered right or reset.</td>
+                  </tr>
+                  <tr>
+                    <td><code>permitcommons_scores_&lt;state&gt;</code></td>
+                    <td>Last 8 graded practice or official mock exam scores per state.</td>
+                    <td>On-device only; capped at 8 entries per state.</td>
+                  </tr>
+                  <tr>
+                    <td><code>permitcommons_signs_mastered</code></td>
+                    <td>MUTCD road sign IDs answered correctly in the visual sign drill.</td>
+                    <td>On-device only.</td>
+                  </tr>
+                  <tr>
+                    <td><code>permitcommons_privacy_v1</code></td>
+                    <td>Stores your optional analytics preference (<code>essential</code> or <code>accepted</code>).</td>
+                    <td>On-device only.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="legal-action-box">
+              <div>
+                <strong>Direct control over your local data</strong>
+                <p style="margin: 4px 0 0; font-size: 0.88rem;">
+                  Review your privacy choices or erase all saved practice progress stored in this browser right now.
+                </p>
+              </div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" id="legal-open-privacy" class="btn btn-outline btn-sm">
+                  Open privacy choices
+                </button>
+                <button type="button" id="legal-clear-local" class="btn btn-coral btn-sm">
+                  Clear my local study data
+                </button>
+              </div>
+              <div id="legal-clear-status" role="status" aria-live="polite" class="legal-clear-msg" hidden></div>
+            </div>
+
+            <h2 id="advertising">3. Zero Advertising Trackers &amp; No Data Sales</h2>
+            <p>
+              {SITE.name} <strong>does not load third-party display ad networks</strong>, does not set cross-site advertising cookies, does not sell personal leads to insurance brokers or driving schools, and does not “sell” or “share” personal information for cross-context behavioral advertising under California CCPA/CPRA or other U.S. state privacy statutes.
+            </p>
+
+            <h2 id="analytics">4. Opt-In Analytics &amp; Global Privacy Control (GPC)</h2>
+            <ul>
+              <li><strong>Cookieless aggregate metrics:</strong> We may use privacy-first aggregate traffic counts (such as Cloudflare Web Analytics, cookieless) purely to see which state guides help readers most and spot technical errors without tracking individuals.</li>
+              <li><strong>Optional Google Analytics 4 (strictly opt-in):</strong> When configured, GA4 <strong>never loads by default</strong>. It loads only after explicit consent via the privacy bar, with IP anonymization enabled.</li>
+              <li><strong>Automatic GPC honoring:</strong> When your browser sends a <strong>Global Privacy Control (GPC)</strong> signal, {SITE.name} honors it automatically, blocks optional analytics, and keeps storage strictly essential.</li>
+            </ul>
+
+            <h2 id="emails">5. Rule Reports &amp; Direct Emails</h2>
+            <p>
+              Our <a href={contactHref}>rule-correction form</a> is completely static and <strong>never transmits background form submissions</strong>. It simply prepares a formatted message you may open in your email client or copy manually to send to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+            </p>
+            <p>
+              If you voluntarily email us to flag a handbook change or ask a question, we use your email address solely to review the report or reply. We retain correspondence only as long as reasonably needed to handle the inquiry and delete it promptly upon request.
+            </p>
+
+            <h2 id="processors">6. Static Hosting Infrastructure, <code>.gov</code> Links &amp; Donations</h2>
+            <ul>
+              <li><strong>Static hosting &amp; CDN:</strong> The site is delivered through static web hosting and CDN infrastructure, which may temporarily process standard network access logs (such as IP address, user-agent, and requested path) strictly for uptime, abuse mitigation, and DDoS defense.</li>
+              <li><strong>External <code>.gov</code> portals:</strong> Explanations link out to official state driver handbooks and the federal MUTCD site. Once you leave {SITE.name}, that agency’s privacy policy governs your visit.</li>
+              <li><strong>Optional donations:</strong> If an external voluntary donation link is active, payment processing occurs solely on the third-party provider’s site under its own privacy policy; {SITE.name} never handles or stores card details.</li>
+            </ul>
+
+            <h2 id="youth">7. Teen Learners &amp; Children’s Privacy (COPPA)</h2>
+            <p>
+              Many learners preparing for a first learner permit are teenagers aged 15–17. {SITE.name} <strong>requires no account registration and does not knowingly collect personal information from children under 13</strong> under the federal <strong>Children’s Online Privacy Protection Act (COPPA)</strong>.
+            </p>
+            <p>
+              If you are a parent or legal guardian and believe a child under 13 emailed personal information to our inbox, contact <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> with the subject <em>“COPPA Deletion”</em> and we will delete it immediately.
+            </p>
+
+            <h2 id="rights">8. U.S. State, EEA &amp; UK Privacy Rights</h2>
+            <p>
+              We honor rights of access, correction, deletion, portability, opt-out, and non-discrimination under applicable privacy frameworks:
+            </p>
+            <ul>
+              <li><strong>United States:</strong> California (CCPA/CPRA), Texas (TDPSA), Florida (FDBR), New Jersey (NJDPA), and equivalent U.S. state consumer privacy statutes.</li>
+              <li><strong>EEA &amp; United Kingdom:</strong> GDPR and UK GDPR, relying strictly on legitimate interest (technical security/delivery) and explicit consent (optional analytics).</li>
+            </ul>
+            <p>
+              Because we keep no user accounts, your practice history resides exclusively in your browser and can be erased instantly using the control above. For email-based privacy requests, we respond within <strong>30 calendar days</strong>.
+            </p>
+
+            <h2 id="security">9. Security &amp; Policy Updates</h2>
+            <p>
+              {SITE.name} is delivered exclusively over <strong>HTTPS</strong> with strict security headers (<code>HSTS</code>, <code>Content-Security-Policy</code>, <code>X-Frame-Options: DENY</code>, and strict <code>Referrer-Policy</code>). When we revise this policy to reflect legal or technical updates, we update the Effective Date shown at the top of this page.
+            </p>
+
+            <h2 id="contact">10. Privacy Contact</h2>
+            <p>
+              For privacy questions, data-deletion requests, or COPPA notices, email{' '}
+              <a href={`mailto:${SITE.contactEmail}`} style="font-weight: 700;">{SITE.contactEmail}</a>{' '}
+              or visit our <a href={contactHref}>contact &amp; reports</a> page.
+            </p>
+          </>
+        )}
+      </article>
+    </div>
+  </section>
+
+  <script define:vars={{ isEs }}>
+    const openBtn = document.getElementById('legal-open-privacy');
+    if (openBtn) {
+      openBtn.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('permitcommons:open-privacy'));
+      });
+    }
+
+    const clearBtn = document.getElementById('legal-clear-local');
+    const statusBox = document.getElementById('legal-clear-status');
+    if (clearBtn && statusBox) {
+      clearBtn.addEventListener('click', () => {
+        try {
+          const toDelete = [];
+          for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (k && k.startsWith('permitcommons_')) toDelete.push(k);
+          }
+          for (const k of toDelete) window.localStorage.removeItem(k);
+          window.dispatchEvent(new CustomEvent('permitcommons:progress-updated'));
+          statusBox.hidden = false;
+          statusBox.textContent = isEs
+            ? `Listo: se eliminaron ${toDelete.length} claves locales de PermitCommons en este navegador.`
+            : `Done: removed ${toDelete.length} local PermitCommons storage entries from this browser.`;
+        } catch {
+          statusBox.hidden = false;
+          statusBox.textContent = isEs
+            ? 'No fue posible acceder al almacenamiento local en este modo de navegador.'
+            : 'Could not access local browser storage in this browser mode.';
+        }
+      });
+    }
+  </script>
+</BaseLayout>

@@ -7,22 +7,29 @@ import { SITE } from '../config/site';
   description="PermitCommons stays free for every learner. Optional contributions help cover domain renewal, hosting, and annual state handbook checks."
   locale="en"
 >
-  <section class="section">
-    <div class="container-narrow prose">
+  <section class="legal-hero">
+    <div class="container">
+      <div class="legal-hero-top">
+        <span class="badge badge-emerald">Voluntary Support · Zero Paywalls</span>
+      </div>
       <h1>Support {SITE.name}</h1>
-      <p>
-        Every practice test, missed-question review, and road signs chart on this site stays open for free. You do not need to pay or create an account to use any part of it.
+      <p class="legal-lead">
+        Every practice simulator, road scenario, mistake bank, and road-sign chart stays free for everyone. You never need to pay or create an account to use any part of the site.
       </p>
+    </div>
+  </section>
 
-      <div class="panel" style="margin-block: 22px;">
+  <section class="section section-surface">
+    <div class="container-narrow prose">
+      <div class="panel" style="margin-bottom: 28px; border-color: #d5e6e1; background: #f7fbfa;">
         <h2 style="margin-top: 0;">Optional contribution</h2>
         {SITE.donationUrl ? (
           <>
             <p style="margin-bottom: 16px;">
               If these practice sheets helped you get ready for your exam, you can leave a voluntary contribution to help cover domain costs, hosting, and annual handbook updates.
             </p>
-            <a href={SITE.donationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-amber">
-              Make a voluntary donation
+            <a href={SITE.donationUrl} target="_blank" rel="noopener noreferrer" class="btn btn-coral">
+              Make a voluntary donation →
             </a>
           </>
         ) : (
@@ -32,11 +39,12 @@ import { SITE } from '../config/site';
         )}
       </div>
 
-      <h2>A few straight facts</h2>
+      <h2>Clear financial disclosures</h2>
       <ul>
         <li><strong>What it covers:</strong> Annual domain renewal, static hosting, and the time spent reviewing state <code>.gov</code> handbooks.</li>
         <li><strong>Not tax-deductible:</strong> {SITE.name} is an independent educational project, not a 501(c)(3) charity. Contributions are not tax-deductible.</li>
         <li><strong>Nothing locked:</strong> Contributing does not unlock extra questions because nothing is locked in the first place.</li>
+        <li><strong>External payment processing:</strong> When active, donations are handled directly by an external payment provider; {SITE.name} never stores card numbers. See our <a href="/terms/#donations">Terms</a> and <a href="/privacy-policy/#processors">Privacy Policy</a>.</li>
       </ul>
     </div>
   </section>

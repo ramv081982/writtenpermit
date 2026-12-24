@@ -1,30 +1,58 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../config/site';
+import { STATE_SPECS } from '../../data/states';
+
+const totalQuestions = STATE_SPECS.reduce((sum, s) => sum + s.questions.length, 0);
 ---
 <BaseLayout
   title="Acerca de PermitCommons | Práctica para el examen de manejo"
   description="Por qué existe PermitCommons: práctica directa en español e inglés para los 10 estados principales de EE. UU., enlazada a manuales .gov."
   locale="es"
 >
-  <section class="section">
-    <div class="container-narrow prose">
+  <section class="legal-hero">
+    <div class="container">
+      <div class="legal-hero-top">
+        <span class="badge badge-emerald">Proyecto educativo independiente</span>
+        <span class="legal-date-chip">{STATE_SPECS.length} estados · {totalQuestions} preguntas bilingües</span>
+      </div>
       <h1>Acerca de {SITE.name}</h1>
-      <p>
-        Estudiar en internet para el examen escrito de manejo suele ser más pesado de lo necesario: muchos sitios cobran por repasar tus errores y otros repiten cifras viejas o traducciones automáticas que contradicen el manual del estado.
+      <p class="legal-lead">
+        Estudiar en internet para el examen escrito de manejo suele ser más pesado de lo necesario: muchos sitios cobran por repasar tus errores y otros repiten cifras viejas o traducciones automáticas que contradicen el manual.
       </p>
+      <div class="legal-highlights">
+        <div class="legal-hi-card">
+          <strong>100% abierto y gratis</strong>
+          <span>Sin cuentas, sin muros de pago ni explicaciones bloqueadas; libre para estudiantes, familias y bibliotecas.</span>
+        </div>
+        <div class="legal-hi-card">
+          <strong>Citas directas .gov</strong>
+          <span>Cada explicación enlaza al manual oficial del estado para que verifiques la regla por tu cuenta.</span>
+        </div>
+        <div class="legal-hi-card">
+          <strong>Independencia total</strong>
+          <span>No somos un DMV, no vendemos datos a aseguradoras y no copiamos exámenes confidenciales de oficina.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container-narrow prose">
+      <h2>Cómo funciona el proyecto</h2>
       <p>
-        {SITE.name} ofrece una alternativa directa y gratuita basada en los manuales públicos de los 10 estados con mayor demanda en EE. UU. Cada pregunta está redactada en español e inglés y enlaza a la página oficial <code>.gov</code> para que compruebes la regla por tu cuenta.
+        {SITE.name} es un panel de estudio bilingüe construido sobre los manuales públicos de los 10 estados con mayor demanda en EE. UU. Cada reactivo está redactado desde cero en español e inglés, junto con un Laboratorio Vial interactivo y práctica visual de señales MUTCD.
       </p>
-      <h2>Cómo funciona el sitio</h2>
       <ul>
-        <li>Sin registro ni cobros para ver fallos. Sirve igual para quien estudia por primera vez, familias, escuelas o bibliotecas.</li>
-        <li>Proyecto independiente. No pertenecemos a ningún DMV, no vendemos tus datos a aseguradoras y no copiamos bancos confidenciales de oficina.</li>
-        <li>Si cambia una ley, puedes reportar el ID exacto de la pregunta desde la misma explicación.</li>
+        <li><strong>Sin funciones bloqueadas:</strong> Tu Panel de Estudio, el banco personal de errores y los simuladores oficiales funcionan de inmediato sin registro.</li>
+        <li><strong>Comprensión bilingüe real:</strong> Cambia cualquier pregunta a inglés en un clic—especialmente útil en estados como Florida donde la prueba oficial es exclusivamente en inglés.</li>
+        <li><strong>Correcciones abiertas:</strong> Si cambia una ley estatal, cualquier persona puede reportar el ID exacto de la pregunta desde la misma explicación.</li>
       </ul>
-      <p>
-        Revisa la página de <a href="/es/metodologia/">fuentes y metodología</a> para ver los manuales oficiales, o <a href="/es/contacto/">envía una corrección</a> si notas algo desactualizado.
-      </p>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px;">
+        <a href="/es/panel/" class="btn btn-coral">Abrir Panel de Estudio →</a>
+        <a href="/es/metodologia/" class="btn btn-outline">Fuentes y metodología</a>
+        <a href="/es/contacto/" class="btn btn-outline">Reportar un cambio</a>
+      </div>
     </div>
   </section>
 </BaseLayout>

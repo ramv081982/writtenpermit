@@ -1,0 +1,331 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { STATE_SPECS } from '../data/states';
+import { SITE, type Locale } from '../config/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+const privacyHref = isEs ? '/es/privacidad/' : '/privacy-policy/';
+const methHref = isEs ? '/es/metodologia/' : '/methodology/';
+const contactHref = isEs ? '/es/contacto/' : '/contact/';
+const donateHref = isEs ? '/es/apoyar/' : '/donate/';
+const effectiveDate = isEs ? '23 de diciembre de 2026' : 'December 23, 2026';
+
+const title = isEs
+  ? 'Términos de Uso, DMCA y Aviso de No Afiliación | PermitCommons'
+  : 'Terms of Use, DMCA & Non-Affiliation Notice | PermitCommons';
+const description = isEs
+  ? 'Términos de uso completos de PermitCommons: aviso de independencia frente a las 10 agencias estatales de EE. UU. y FHWA, propiedad intelectual, DMCA (17 U.S.C. § 512), donaciones y limitación de responsabilidad.'
+  : 'Complete PermitCommons Terms of Use: strict non-affiliation with all 10 U.S. state licensing agencies and FHWA, educational scope, DMCA (17 U.S.C. § 512), donations, and liability disclaimer.';
+
+const sections = isEs
+  ? [
+      { id: 'aceptacion', label: '1. Aceptación y servicio' },
+      { id: 'no-afiliacion', label: '2. No afiliación estatal' },
+      { id: 'alcance', label: '3. Alcance educativo e idiomas' },
+      { id: 'propiedad', label: '4. Propiedad intelectual' },
+      { id: 'uso-aceptable', label: '5. Uso aceptable' },
+      { id: 'dmca', label: '6. Política DMCA (§ 512)' },
+      { id: 'donaciones', label: '7. Donaciones voluntarias' },
+      { id: 'enlaces', label: '8. Enlaces externos .gov' },
+      { id: 'responsabilidad', label: '9. Garantías y responsabilidad' },
+      { id: 'accesibilidad', label: '10. Accesibilidad y cambios' },
+    ]
+  : [
+      { id: 'acceptance', label: '1. Acceptance & service' },
+      { id: 'non-affiliation', label: '2. Government non-affiliation' },
+      { id: 'educational', label: '3. Educational scope & languages' },
+      { id: 'ip', label: '4. Intellectual property' },
+      { id: 'acceptable-use', label: '5. Acceptable use' },
+      { id: 'dmca', label: '6. DMCA policy (§ 512)' },
+      { id: 'donations', label: '7. Voluntary donations' },
+      { id: 'external-links', label: '8. External .gov links' },
+      { id: 'liability', label: '9. Disclaimers & liability' },
+      { id: 'accessibility', label: '10. Accessibility & updates' },
+    ];
+---
+
+<BaseLayout title={title} description={description} locale={locale}>
+  <section class="legal-hero">
+    <div class="container">
+      <div class="legal-hero-top">
+        <span class="badge badge-emerald">
+          {isEs ? 'Documento legal · Términos y descargo' : 'Legal document · Terms & disclaimer'}
+        </span>
+        <span class="legal-date-chip">
+          {isEs ? `Vigente desde: ${effectiveDate}` : `Effective: ${effectiveDate}`}
+        </span>
+      </div>
+      <h1>{isEs ? 'Términos de Uso y Aviso de No Afiliación' : 'Terms of Use & Non-Affiliation Notice'}</h1>
+      <p class="legal-lead">
+        {isEs
+          ? `${SITE.name} es un recurso educativo independiente y gratuito. No pertenecemos ni representamos a ninguna agencia estatal de licencias ni al gobierno federal de los Estados Unidos.`
+          : `${SITE.name} is an independent, free educational study resource. We are not affiliated with, endorsed by, or operated by any U.S. state licensing agency or the federal government.`}
+      </p>
+
+      <div class="legal-notice-banner" role="note">
+        <strong>{isEs ? 'Aviso destacado de independencia:' : 'Important independence notice:'}</strong>{' '}
+        {isEs
+          ? 'Ningún cuestionario en este sitio sustituye el manual oficial vigente ni el examen administrado en persona por las agencias estatales. Verifica siempre requisitos, tarifas e idiomas permitidos en el portal oficial .gov de tu estado.'
+          : 'No practice test on this website replaces the official state driver handbook or the exam administered by your state licensing office. Always confirm current rules, fees, and permitted exam languages on your state’s official .gov portal.'}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container legal-layout">
+      <aside class="legal-toc" aria-label={isEs ? 'Índice de secciones' : 'Table of contents'}>
+        <div class="legal-toc-card">
+          <div class="legal-toc-title">{isEs ? 'En esta página' : 'On this page'}</div>
+          <ul>
+            {sections.map((s) => (
+              <li><a href={`#${s.id}`}>{s.label}</a></li>
+            ))}
+          </ul>
+          <div class="legal-toc-foot">
+            <a href={privacyHref}>{isEs ? 'Ver Política de Privacidad →' : 'Read Privacy Policy →'}</a>
+            <a href={methHref}>{isEs ? 'Fuentes y metodología →' : 'Sources & methodology →'}</a>
+          </div>
+        </div>
+      </aside>
+
+      <article class="legal-body prose">
+        {isEs ? (
+          <>
+            <h2 id="aceptacion">1. Aceptación de los términos y naturaleza del servicio</h2>
+            <p>
+              Al acceder y utilizar <strong>{SITE.name}</strong> (<code>{SITE.domain}</code>), aceptas estos Términos de Uso y nuestra <a href={privacyHref}>Política de Privacidad</a>. Si no estás de acuerdo con alguna disposición, debes abstenerte de usar el sitio.
+            </p>
+            <p>
+              {SITE.name} ofrece de manera gratuita simuladores de estudio, guías resumidas de señales de tránsito y escenarios visuales interactivos diseñados únicamente con fines de práctica educativa personal, escolar o comunitaria.
+            </p>
+
+            <h2 id="no-afiliacion">2. Aviso estricto de no afiliación gubernamental</h2>
+            <p>
+              {SITE.name} es un proyecto privado e independiente. <strong>No estamos afiliados, asociados, patrocinados, autorizados ni respaldados</strong> por la Administración Federal de Carreteras (<strong>FHWA / USDOT</strong>) ni por ninguna de las agencias estatales cubiertas en este portal:
+            </p>
+            <div class="table-wrap" style="margin-block: 16px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Estado</th>
+                    <th>Agencia oficial independiente</th>
+                    <th>Portal oficial</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {STATE_SPECS.map((s) => (
+                    <tr>
+                      <td><strong>{s.stateName.es} ({s.stateCode})</strong></td>
+                      <td>{s.agencyName.es} ({s.agencyAcronym})</td>
+                      <td style="white-space: nowrap;">
+                        <a href={s.officialPortalUrl} target="_blank" rel="noopener noreferrer">
+                          {new URL(s.officialPortalUrl).hostname} ↗
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td><strong>Federal (EE. UU.)</strong></td>
+                    <td>Federal Highway Administration (FHWA — MUTCD)</td>
+                    <td style="white-space: nowrap;">
+                      <a href="https://mutcd.fhwa.dot.gov/" target="_blank" rel="noopener noreferrer">
+                        mutcd.fhwa.dot.gov ↗
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Todas las siglas, nombres de agencias y títulos de manuales gubernamentales se mencionan exclusivamente con fines informativos y de referencia bibliográfica nominativa para dirigir al lector hacia la fuente oficial.
+            </p>
+
+            <h2 id="alcance">3. Alcance educativo, traducciones e idiomas del examen</h2>
+            <ul>
+              <li><strong>Bancos reales confidenciales:</strong> Las preguntas reales que se muestran en las computadoras de las oficinas estatales son confidenciales. {SITE.name} nunca afirma ofrecer ni distribuir bancos filtrados; nuestras preguntas se redactan originalmente sobre reglas públicas publicadas en los manuales oficiales.</li>
+              <li><strong>Cambios legislativos:</strong> Las leyes de tránsito, multas, sistemas de puntos y requisitos para permisos juveniles cambian con frecuencia. Aunque revisamos y citamos las fuentes periódicamente, prevalece siempre el texto legal vigente y el manual oficial del estado.</li>
+              <li><strong>Aviso sobre idioma del examen (caso Florida y otros estados):</strong> Ofrecemos estudio bilingüe (español e inglés) como apoyo de comprensión. Sin embargo, cada estado decide en qué idiomas aplica la prueba oficial; por ejemplo, desde el <strong>6 de febrero de 2026</strong> el FLHSMV de Florida aplica los exámenes de conocimientos y manejo Clase E exclusivamente en inglés. Es responsabilidad del aspirante verificar la política de idioma vigente en su estado.</li>
+              <li><strong>Sin garantía de aprobación ni asesoría legal:</strong> Obtener un puntaje alto en {SITE.name} ayuda a repasar conceptos, pero no garantiza la aprobación en la oficina estatal ni constituye asesoría legal de tránsito.</li>
+            </ul>
+
+            <h2 id="propiedad">4. Propiedad intelectual y licencia educativa permitida</h2>
+            <p>
+              Las preguntas redactadas originalmente, explicaciones bilingües, código fuente, diseño visual, ilustraciones 3D y gráficos vectoriales de señales de {SITE.name} están protegidos por derechos de autor.
+            </p>
+            <ul>
+              <li><strong>Uso permitido sin costo:</strong> Puedes utilizar libremente el sitio para estudio personal, preparación familiar, bibliotecas públicas y aulas educativas sin fines de lucro enlazando a nuestras páginas.</li>
+              <li><strong>Restricciones:</strong> No puedes copiar masivamente el banco de preguntas para republicarlo en sitios comerciales, aplicaciones de pago o materiales vendidos sin autorización previa por escrito.</li>
+            </ul>
+
+            <h2 id="uso-aceptable">5. Uso aceptable del sitio</h2>
+            <p>Te comprometes a no realizar ninguna de las siguientes acciones:</p>
+            <ul>
+              <li>Ejecutar bots de extracción masiva (<em>scraping</em>), sobrecargar la infraestructura o intentar eludir encabezados de seguridad.</li>
+              <li>Incrustar {SITE.name} dentro de marcos (<em>iframes</em>) de terceros haciéndolo pasar como servicio oficial del gobierno o de otra marca.</li>
+              <li>Utilizar nuestros canales de reporte o correo para enviar spam, contenido malicioso o información fraudulenta.</li>
+            </ul>
+
+            <h2 id="dmca">6. Derechos de autor y política DMCA (17 U.S.C. § 512)</h2>
+            <p>
+              Respetamos los derechos de propiedad intelectual de terceros. Si consideras que algún contenido publicado en {SITE.name} infringe derechos de autor, envía una notificación conforme al Título 17 U.S.C. § 512(c)(3) a <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> incluyendo:
+            </p>
+            <ol>
+              <li>Identificación clara de la obra protegida presuntamente infringida.</li>
+              <li>La URL exacta dentro de <code>{SITE.domain}</code> donde aparece el material cuestionado.</li>
+              <li>Tu nombre completo, dirección postal, teléfono y correo electrónico de contacto.</li>
+              <li>Una declaración de buena fe indicando que el uso cuestionado no está autorizado por el titular, su agente o la ley.</li>
+              <li>Una declaración bajo pena de perjurio de que la información de la notificación es exacta y de que eres el titular o estás autorizado para actuar en su nombre.</li>
+              <li>Tu firma física o electrónica.</li>
+            </ol>
+            <p>
+              Procesaremos las notificaciones válidas con prontitud y, cuando corresponda, aceptaremos contranotificaciones conformes a § 512(g).
+            </p>
+
+            <h2 id="donaciones">7. Donaciones voluntarias y transparencia</h2>
+            <p>
+              Todas las herramientas de {SITE.name} están abiertas gratuitamente. Cualquier aporte realizado mediante la página <a href={donateHref}>Apoyar</a> es estrictamente voluntario, no desbloquea funciones ocultas y ayuda a cubrir costos de dominio, alojamiento y actualización editorial. <strong>{SITE.name} no es una organización benéfica registrada bajo 501(c)(3)</strong>, por lo que las contribuciones <strong>no son deducibles de impuestos</strong> y son en principio no reembolsables salvo error técnico de cargo ante el procesador de pagos correspondiente.
+            </p>
+
+            <h2 id="enlaces">8. Enlaces a sitios gubernamentales y terceros</h2>
+            <p>
+              Incluimos enlaces hacia portales oficiales <code>.gov</code> para transparencia y verificación. No controlamos el contenido, la disponibilidad ni las políticas de sitios externos y no asumimos responsabilidad por caídas, cambios de URL o políticas de terceros.
+            </p>
+
+            <h2 id="responsabilidad">9. Exclusión de garantías y limitación de responsabilidad</h2>
+            <p>
+              {SITE.name} se proporciona <strong>«tal cual» (<em>AS IS</em>) y «según disponibilidad» (<em>AS AVAILABLE</em>)</strong>, sin garantías expresas ni implícitas de exactitud absoluta, ininterrupción o idoneidad para un fin específico. En la máxima medida permitida por la ley aplicable, {SITE.name} y sus colaboradores no serán responsables por daños directos, indirectos, incidentales o consecuentes derivados del uso del sitio, incluyendo la no aprobación de un examen oficial, retrasos administrativos, multas de tránsito o decisiones tomadas sin confirmar la normativa estatal vigente.
+            </p>
+
+            <h2 id="accesibilidad">10. Compromiso de accesibilidad, modificaciones y contacto</h2>
+            <p>
+              Diseñamos el sitio buscando cumplir las pautas <strong>WCAG 2.1 nivel AA</strong> (navegación completa por teclado, contraste legible, etiquetas ARIA y soporte para movimiento reducido). Si encuentras una barrera de accesibilidad o un error normativo, repórtalo en nuestra página de <a href={contactHref}>contacto</a> o escribe a <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+            </p>
+            <p>
+              Podemos actualizar estos Términos cuando incorporemos nuevos estados o funcionalidades; la fecha de vigencia en la parte superior indicará siempre la versión activa.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 id="acceptance">1. Acceptance of Terms &amp; Nature of Service</h2>
+            <p>
+              By accessing or using <strong>{SITE.name}</strong> (<code>{SITE.domain}</code>), you agree to these Terms of Use and our <a href={privacyHref}>Privacy Policy</a>. If you do not agree, please discontinue use of the site.
+            </p>
+            <p>
+              {SITE.name} provides free practice simulators, road-sign reference charts, and interactive visual driving scenarios solely for personal, classroom, and community educational study.
+            </p>
+
+            <h2 id="non-affiliation">2. Strict Government Non-Affiliation Notice</h2>
+            <p>
+              {SITE.name} is an independent private educational project. <strong>We are not affiliated with, associated with, sponsored by, authorized by, or endorsed by</strong> the Federal Highway Administration (<strong>FHWA / USDOT</strong>) or any of the state licensing agencies referenced on this site:
+            </p>
+            <div class="table-wrap" style="margin-block: 16px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>State</th>
+                    <th>Independent State Agency</th>
+                    <th>Official Portal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {STATE_SPECS.map((s) => (
+                    <tr>
+                      <td><strong>{s.stateName.en} ({s.stateCode})</strong></td>
+                      <td>{s.agencyName.en} ({s.agencyAcronym})</td>
+                      <td style="white-space: nowrap;">
+                        <a href={s.officialPortalUrl} target="_blank" rel="noopener noreferrer">
+                          {new URL(s.officialPortalUrl).hostname} ↗
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td><strong>Federal (U.S.)</strong></td>
+                    <td>Federal Highway Administration (FHWA — MUTCD)</td>
+                    <td style="white-space: nowrap;">
+                      <a href="https://mutcd.fhwa.dot.gov/" target="_blank" rel="noopener noreferrer">
+                        mutcd.fhwa.dot.gov ↗
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Agency acronyms, names, and handbook titles are used strictly for nominative informational reference to direct learners to official primary sources.
+            </p>
+
+            <h2 id="educational">3. Educational Scope, Translations &amp; Exam Languages</h2>
+            <ul>
+              <li><strong>Confidential live test banks:</strong> Live written tests administered inside state licensing offices are confidential. {SITE.name} never claims to hold or distribute leaked office exams; every question is written originally around public traffic laws published in official state handbooks.</li>
+              <li><strong>Legislative changes:</strong> Traffic statutes, point schedules, fees, and teen permit rules change periodically. Always rely on the current state statute and official <code>.gov</code> handbook as the final authority.</li>
+              <li><strong>Official exam language rules:</strong> We provide English and Spanish study support to aid comprehension. However, each state determines permitted exam languages—for example, effective <strong>February 6, 2026</strong>, Florida FLHSMV administers Class E knowledge and skills exams exclusively in English. Learners are responsible for verifying their state’s current language policy.</li>
+              <li><strong>No legal advice or pass guarantee:</strong> Scoring well on {SITE.name} reinforces handbook concepts, but does not guarantee passing an official exam and does not constitute legal advice.</li>
+            </ul>
+
+            <h2 id="ip">4. Intellectual Property &amp; Educational License</h2>
+            <p>
+              Original practice questions, bilingual rationales, source code, layout design, 3D visuals, and custom SVG sign graphics on {SITE.name} are protected by copyright.
+            </p>
+            <ul>
+              <li><strong>Permitted free use:</strong> Individuals, families, public libraries, and non-profit classrooms may use and link to {SITE.name} freely.</li>
+              <li><strong>Restrictions:</strong> Bulk copying, republishing, or repackaging our question banks into commercial websites, paid apps, or print guides without prior written consent is prohibited.</li>
+            </ul>
+
+            <h2 id="acceptable-use">5. Acceptable Use</h2>
+            <p>You agree not to:</p>
+            <ul>
+              <li>Run automated bulk scrapers, overload site infrastructure, or attempt to bypass security headers.</li>
+              <li>Frame or mirror {SITE.name} in a misleading way that implies official government endorsement or another brand’s authorship.</li>
+              <li>Use our correction template or contact email for spam, malicious payloads, or fraudulent reports.</li>
+            </ul>
+
+            <h2 id="dmca">6. Copyright &amp; DMCA Policy (17 U.S.C. § 512)</h2>
+            <p>
+              We respect third-party intellectual property rights. If you believe content hosted on {SITE.name} infringes your copyright, send a notice complying with 17 U.S.C. § 512(c)(3) to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> containing:
+            </p>
+            <ol>
+              <li>Identification of the copyrighted work claimed to have been infringed.</li>
+              <li>The exact URL on <code>{SITE.domain}</code> where the material is located.</li>
+              <li>Your full name, mailing address, telephone number, and email address.</li>
+              <li>A good-faith statement that the disputed use is not authorized by the copyright owner, its agent, or the law.</li>
+              <li>A statement under penalty of perjury that the information in your notice is accurate and that you are the copyright owner or authorized to act on the owner’s behalf.</li>
+              <li>Your physical or electronic signature.</li>
+            </ol>
+            <p>
+              We review valid notices promptly and process counter-notifications consistent with 17 U.S.C. § 512(g).
+            </p>
+
+            <h2 id="donations">7. Voluntary Donations &amp; Financial Transparency</h2>
+            <p>
+              Every study feature on {SITE.name} is open at no cost. Optional contributions made through our <a href={donateHref}>Support</a> page are strictly voluntary gifts helping fund domain renewals, static hosting, and annual handbook reviews. <strong>{SITE.name} is not a registered 501(c)(3) charity</strong>; contributions are <strong>not tax-deductible</strong> and do not unlock gated features.
+            </p>
+
+            <h2 id="external-links">8. External <code>.gov</code> &amp; Third-Party Links</h2>
+            <p>
+              We link to official state <code>.gov</code> portals and federal resources for transparent verification. We do not control external sites and assume no responsibility for their uptime, URL changes, or policies.
+            </p>
+
+            <h2 id="liability">9. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+            <p>
+              {SITE.name} is provided strictly <strong>“AS IS” and “AS AVAILABLE,”</strong> without express or implied warranties of completeness, uninterrupted uptime, or fitness for a particular purpose. To the fullest extent permitted by law, {SITE.name} and its contributors shall not be liable for any direct, indirect, incidental, or consequential damages arising from use of the site—including failing a licensing test, administrative delays, traffic citations, or reliance on rules without verifying current official state publications.
+            </p>
+
+            <h2 id="accessibility">10. Accessibility Commitment, Changes &amp; Contact</h2>
+            <p>
+              We strive to meet <strong>WCAG 2.1 Level AA</strong> accessibility standards (keyboard navigation, readable color contrast, ARIA semantics, and reduced-motion support). If you encounter an accessibility barrier or outdated rule, please reach out via our <a href={contactHref}>contact page</a> or email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+            </p>
+            <p>
+              We may revise these Terms as we add states or features; the Effective Date at the top always reflects the latest active version.
+            </p>
+          </>
+        )}
+      </article>
+    </div>
+  </section>
+</BaseLayout>

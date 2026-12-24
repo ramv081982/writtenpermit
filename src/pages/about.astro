@@ -1,30 +1,58 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config/site';
+import { STATE_SPECS } from '../data/states';
+
+const totalQuestions = STATE_SPECS.reduce((sum, s) => sum + s.questions.length, 0);
 ---
 <BaseLayout
   title="About PermitCommons | Written Driving Test Practice"
   description="Why PermitCommons exists: straightforward English and Spanish practice tests across the top 10 U.S. states linked to official state handbooks."
   locale="en"
 >
-  <section class="section">
-    <div class="container-narrow prose">
+  <section class="legal-hero">
+    <div class="container">
+      <div class="legal-hero-top">
+        <span class="badge badge-emerald">Independent Educational Project</span>
+        <span class="legal-date-chip">{STATE_SPECS.length} states · {totalQuestions} bilingual questions</span>
+      </div>
       <h1>About {SITE.name}</h1>
-      <p>
-        Studying for a written driving test online is more frustrating than it needs to be. Half the sites lock missed questions behind a monthly subscription; the other half recycle outdated numbers or rough machine translations that disagree with the actual handbook.
+      <p class="legal-lead">
+        Studying for a written driving test online is more frustrating than it needs to be. Half the sites lock missed questions behind a monthly subscription; the other half recycle outdated numbers or rough machine translations.
       </p>
+      <div class="legal-highlights">
+        <div class="legal-hi-card">
+          <strong>100% open &amp; free</strong>
+          <span>Zero accounts, zero paywalls, zero locked explanations—open for learners, families, and libraries.</span>
+        </div>
+        <div class="legal-hi-card">
+          <strong>Direct .gov citations</strong>
+          <span>Every answer links back to the official state handbook chapter so you can verify rules yourself.</span>
+        </div>
+        <div class="legal-hi-card">
+          <strong>Strictly independent</strong>
+          <span>Not a DMV, not an insurance lead funnel, and never copies confidential office exam banks.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container-narrow prose">
+      <h2>How the project is built</h2>
       <p>
-        {SITE.name} is a plain, free alternative built around the published state manuals across the 10 largest U.S. driver-license states. Every question is written from scratch in both English and Spanish, and every explanation links back to the state agency's own <code>.gov</code> page so you can double-check it yourself.
+        {SITE.name} is an open, bilingual study studio built around the published state manuals across the 10 largest U.S. driver-license states. Every question is written from scratch in both English and Spanish, paired with interactive road maneuvers and MUTCD road sign drills.
       </p>
-      <h2>How the site is run</h2>
       <ul>
-        <li>No accounts, popups, or paid review locks. Anyone studying (or teaching in a school or library) can open a test right away.</li>
-        <li>Independent from every state agency. We are not a DMV, we do not sell insurance quotes, and we do not copy confidential office exam questions.</li>
-        <li>If a rule changes, readers can flag the exact question ID from the answer box so it gets fixed promptly.</li>
+        <li><strong>No paywalls or review locks:</strong> Your Study Dashboard, personal mistake bank, and official mock simulators work immediately on any device.</li>
+        <li><strong>Bilingual clarity:</strong> Switch any question between English and Spanish in one click—especially useful in states like Florida where the official exam is administered exclusively in English.</li>
+        <li><strong>Open corrections:</strong> If a state updates a traffic statute, any reader can flag the exact question ID straight from the explanation box.</li>
       </ul>
-      <p>
-        See the <a href="/methodology/">sources and methodology</a> page for official handbook links, or <a href="/contact/">send a correction</a> if you spot an outdated rule.
-      </p>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px;">
+        <a href="/dashboard/" class="btn btn-coral">Open Study Dashboard →</a>
+        <a href="/methodology/" class="btn btn-outline">Sources &amp; methodology</a>
+        <a href="/contact/" class="btn btn-outline">Report a rule change</a>
+      </div>
     </div>
   </section>
 </BaseLayout>
