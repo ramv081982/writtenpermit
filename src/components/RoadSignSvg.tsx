@@ -43,8 +43,8 @@ export default function RoadSignSvg({ code, size = 148, label }: RoadSignSvgProp
       {code === 'yield' && (
         <>
           <polygon points="8,16 112,16 60,108" fill="#C8102E" stroke="#FFFFFF" strokeWidth="3" strokeLinejoin="round" />
-          <polygon points="26,27 94,27 60,88" fill="#FFFFFF" strokeLinejoin="round" />
-          <text x="60" y="48" textAnchor="middle" fill="#C8102E" fontSize="15.5" fontWeight="800" fontFamily="sans-serif">
+          <polygon points="24,26 96,26 60,90" fill="#FFFFFF" strokeLinejoin="round" />
+          <text x="60" y="45" textAnchor="middle" fill="#C8102E" fontSize="12.5" fontWeight="800" fontFamily="sans-serif" letterSpacing="0.4">
             YIELD
           </text>
         </>
