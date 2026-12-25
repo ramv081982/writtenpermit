@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import StudyDashboard from './StudyDashboard';
+import StudyDashboard, { type DashboardStateSpec } from './StudyDashboard';
 import { STATE_SPECS } from '../data/states';
 import { ROAD_SIGNS } from '../data/roadSigns';
 import { SITE, type Locale } from '../config/site';
@@ -14,18 +14,23 @@ const isEs = locale === 'es';
 const donateHref = isEs ? '/es/apoyar/' : '/donate/';
 
 const title = isEs
-  ? 'Panel de Estudio y Simuladores (20 Estados) | WrittenPermit'
-  : 'Study Dashboard & Permit Simulators (20 States) | WrittenPermit';
+  ? 'Panel de Estudio (20 Estados) | WrittenPermit'
+  : 'Study Dashboard (20 States) | WrittenPermit';
 const description = isEs
   ? 'Organiza tu preparación para el examen escrito de manejo en 20 estados de EE. UU.: simuladores oficiales en superposición, quizzes por tema y banco de errores.'
-  : 'Track your driver permit readiness across 10 U.S. states: official exam simulators in focus overlay, manual topic quizzes, and personal mistake bank.';
+  : 'Track your driver permit readiness across 20 U.S. states: official exam simulators in focus overlay, manual topic quizzes, and personal mistake bank.';
+
+const dashboardStates: DashboardStateSpec[] = STATE_SPECS.map(({ questions, ...rest }) => ({
+  ...rest,
+  questionIndex: questions.map((q) => ({ id: q.id, category: q.category })),
+}));
 ---
 
 <BaseLayout title={title} description={description} locale={locale}>
   <StudyDashboard
     client:load
     locale={locale}
-    states={STATE_SPECS}
+    states={dashboardStates}
     signs={ROAD_SIGNS}
     contactEmail={SITE.contactEmail}
     donationHref={donateHref}

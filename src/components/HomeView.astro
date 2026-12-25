@@ -88,12 +88,15 @@ const description = isEs
         </div>
 
         <div class="hero-state-chips" aria-label={isEs ? 'Acceso directo por estado' : 'Quick jump by state'}>
-          {STATE_SPECS.map((st) => (
+          {STATE_SPECS.slice(0, 8).map((st) => (
             <a href={`${dashBase}?state=${st.slug}`} class="hero-state-chip">
               <span class="mono">{st.stateCode}</span>
               <span>{st.stateName[locale]}</span>
             </a>
           ))}
+          <a href={isEs ? '#mapa' : '#map'} class="hero-state-chip is-more">
+            <span>+{STATE_SPECS.length - 8} {isEs ? 'estados en el mapa ↓' : 'more on map ↓'}</span>
+          </a>
         </div>
 
         <div class="home-facts-line">

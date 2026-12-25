@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Locale, PermitQuestion, QuestionCategory, RoadSignItem, StateExamSpec } from '../types/permit';
 import { CATEGORY_LABELS } from '../lib/i18n';
 import {
@@ -9,16 +9,23 @@ import {
   setSavedActiveState,
   type StateProgressSnapshot,
 } from '../lib/progressStore';
-import InteractiveUsMap, { buildMapSummaries } from './InteractiveUsMap';
+import InteractiveUsMap, { type MapStateSummary } from './InteractiveUsMap';
 import PermitSimulator from './PermitSimulator';
 import RoadScenarioLab from './RoadScenarioLab';
 import RoadSignsQuiz from './RoadSignsQuiz';
 import RoadSignSvg from './RoadSignSvg';
 import TopicIconSvg, { getTopicTierLabel, TOPIC_VISUAL_META } from './TopicIconSvg';
 
+export interface DashboardStateSpec extends Omit<StateExamSpec, 'questions'> {
+  readonly questionIndex: readonly {
+    readonly id: string;
+    readonly category: QuestionCategory;
+  }[];
+}
+
 interface StudyDashboardProps {
   readonly locale: Locale;
-  readonly states: readonly StateExamSpec[];
+  readonly states: readonly DashboardStateSpec[];
   readonly signs: readonly RoadSignItem[];
   readonly contactEmail: string;
   readonly donationHref: string;
@@ -60,13 +67,66 @@ export default function StudyDashboard({
   });
   const [labDoneCount, setLabDoneCount] = useState<number>(0);
   const [overlay, setOverlay] = useState<OverlaySession | null>(null);
+  const [loadedQuestions, setLoadedQuestions] = useState<readonly PermitQuestion[] | null>(null);
+  const [loadingBank, setLoadingBank] = useState<boolean>(false);
+  const bankCacheRef = useRef<Map<string, readonly PermitQuestion[]>>(new Map());
 
   const activeSpec = useMemo(
     () => states.find((s) => s.slug === activeSlug) ?? states[0],
     [states, activeSlug]
   );
 
-  const mapSummaries = useMemo(() => buildMapSummaries(states, locale), [states, locale]);
+  const mapSummaries = useMemo<MapStateSummary[]>(
+    () =>
+      states.map((s) => ({
+        slug: s.slug,
+        stateCode: s.stateCode,
+        name: s.stateName[locale],
+        agencyAcronym: s.agencyAcronym,
+        officialQuestionCount: s.officialQuestionCount,
+        bankCount: s.questionIndex.length,
+        passingLabel: s.passingScoreLabel[locale],
+        highlightRule: s.keyRules[0]?.rule[locale] ?? s.summary[locale],
+        dashHref: `${isEs ? '/es/panel/' : '/dashboard/'}?state=${s.slug}`,
+        simHref: `${stateBase}/${s.slug}/`,
+      })),
+    [states, locale, stateBase, isEs]
+  );
+
+  async function ensureStateQuestions(slug: string): Promise<readonly PermitQuestion[]> {
+    const cached = bankCacheRef.current.get(slug);
+    if (cached) return cached;
+    setLoadingBank(true);
+    try {
+      const res = await fetch(`/data/states/${encodeURIComponent(slug)}.json`);
+      if (!res.ok) throw new Error('Failed to fetch state bank');
+      const data = (await res.json()) as PermitQuestion[];
+      bankCacheRef.current.set(slug, data);
+      return data;
+    } finally {
+      setLoadingBank(false);
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    const cached = bankCacheRef.current.get(activeSpec.slug);
+    if (cached) {
+      setLoadedQuestions(cached);
+      return;
+    }
+    setLoadedQuestions(null);
+    ensureStateQuestions(activeSpec.slug)
+      .then((qs) => {
+        if (!cancelled) setLoadedQuestions(qs);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadedQuestions([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSpec.slug]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -117,11 +177,11 @@ export default function StudyDashboard({
 
   const masteredSet = new Set(progress.masteredIds);
   const missedSet = new Set(progress.missedIds);
-  const masteredCount = activeSpec.questions.filter((q) => masteredSet.has(q.id)).length;
-  const masteryPct = Math.round((masteredCount / Math.max(1, activeSpec.questions.length)) * 100);
+  const masteredCount = activeSpec.questionIndex.filter((q) => masteredSet.has(q.id)).length;
+  const masteryPct = Math.round((masteredCount / Math.max(1, activeSpec.questionIndex.length)) * 100);
   const ringCircumference = 2 * Math.PI * 22;
   const ringFilled = (masteryPct / 100) * ringCircumference;
-  const missedQuestions = activeSpec.questions.filter((q) => missedSet.has(q.id));
+  const missedCount = activeSpec.questionIndex.filter((q) => missedSet.has(q.id)).length;
   const examScores = progress.scores.filter((s) => s.mode === 'exam');
   const bestExam = examScores.reduce<(typeof examScores)[number] | null>(
     (best, cur) => (!best || cur.scorePercent > best.scorePercent ? cur : best),
@@ -130,7 +190,7 @@ export default function StudyDashboard({
 
   const topicCards = useMemo(() => {
     const map = new Map<QuestionCategory, { total: number; mastered: number }>();
-    for (const q of activeSpec.questions) {
+    for (const q of activeSpec.questionIndex) {
       const prev = map.get(q.category) ?? { total: 0, mastered: 0 };
       map.set(q.category, {
         total: prev.total + 1,
@@ -146,7 +206,9 @@ export default function StudyDashboard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSpec, progress.masteredIds]);
 
-  function openExamPreset(presetId: string, label: string) {
+  async function openExamPreset(presetId: string, label: string) {
+    const qs = await ensureStateQuestions(activeSpec.slug);
+    setLoadedQuestions(qs);
     setOverlay({
       kind: 'permit',
       key: `${activeSpec.slug}-exam-${presetId}-${Date.now()}`,
@@ -157,7 +219,9 @@ export default function StudyDashboard({
     });
   }
 
-  function openTopicQuiz(category: QuestionCategory) {
+  async function openTopicQuiz(category: QuestionCategory) {
+    const qs = await ensureStateQuestions(activeSpec.slug);
+    setLoadedQuestions(qs);
     setOverlay({
       kind: 'permit',
       key: `${activeSpec.slug}-topic-${category}-${Date.now()}`,
@@ -167,17 +231,21 @@ export default function StudyDashboard({
     });
   }
 
-  function openMistakeBank() {
-    if (missedQuestions.length === 0) return;
+  async function openMistakeBank() {
+    if (missedCount === 0) return;
+    const qs = await ensureStateQuestions(activeSpec.slug);
+    setLoadedQuestions(qs);
+    const missedPool = qs.filter((q) => missedSet.has(q.id));
+    if (missedPool.length === 0) return;
     setOverlay({
       kind: 'permit',
       key: `${activeSpec.slug}-missed-${Date.now()}`,
       title: isEs
-        ? `Banco de errores (${missedQuestions.length} ${missedQuestions.length === 1 ? 'pendiente' : 'pendientes'})`
-        : `Mistake bank (${missedQuestions.length} to clear)`,
+        ? `Banco de errores (${missedPool.length} ${missedPool.length === 1 ? 'pendiente' : 'pendientes'})`
+        : `Mistake bank (${missedPool.length} to clear)`,
       mode: 'study',
       category: 'all',
-      subset: missedQuestions,
+      subset: missedPool,
     });
   }
 
@@ -226,23 +294,39 @@ export default function StudyDashboard({
         {/* LAYER 1: LUMINOUS DAYLIGHT MOBILITY HEADER + DYNAMIC PERMIT CARD + EMBEDDED LIVE U.S. MAP */}
         <section className="dash-hero-light">
           <div className="container">
-            <div className="dash-state-bar-light" role="tablist" aria-label={isEs ? 'Elegir estado' : 'Choose state'}>
-              {states.map((st) => {
-                const active = st.slug === activeSpec.slug;
-                return (
-                  <button
-                    key={st.slug}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    className={`dash-state-pill-light ${active ? 'is-active' : ''}`}
-                    onClick={() => selectState(st.slug)}
-                  >
-                    <span className="dash-pill-code">{st.stateCode}</span>
-                    <span>{st.stateName[locale]}</span>
-                  </button>
-                );
-              })}
+            <div className="dash-state-toolbar">
+              <div className="dash-state-bar-light" role="tablist" aria-label={isEs ? 'Elegir estado' : 'Choose state'}>
+                {states.map((st) => {
+                  const active = st.slug === activeSpec.slug;
+                  return (
+                    <button
+                      key={st.slug}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      className={`dash-state-pill-light ${active ? 'is-active' : ''}`}
+                      onClick={() => selectState(st.slug)}
+                    >
+                      <span className="dash-pill-code">{st.stateCode}</span>
+                      <span>{st.stateName[locale]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <label className="dash-state-select-wrap">
+                <span className="sr-only">{isEs ? 'Cambiar estado' : 'Switch state'}</span>
+                <select
+                  className="field-select dash-state-select"
+                  value={activeSpec.slug}
+                  onChange={(e) => selectState(e.target.value)}
+                >
+                  {states.map((st) => (
+                    <option key={st.slug} value={st.slug}>
+                      {st.stateCode} · {st.stateName[locale]}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
 
             <div className="dash-hero-split">
@@ -338,7 +422,7 @@ export default function StudyDashboard({
                 <div>
                   <span className="dash-kpi-label">{isEs ? 'Dominio del banco' : 'Bank mastery'}</span>
                   <strong className="dash-kpi-val">
-                    {masteredCount} / {activeSpec.questions.length}
+                    {masteredCount} / {activeSpec.questionIndex.length}
                   </strong>
                   <span className="dash-kpi-sub" style={{ display: 'block' }}>
                     {isEs ? 'respondidas bien' : 'answered right'}
@@ -381,7 +465,7 @@ export default function StudyDashboard({
               </span>
             </div>
 
-            <div className={`dash-kpi-card ${missedQuestions.length > 0 ? 'is-alert-tint' : ''}`}>
+            <div className={`dash-kpi-card ${missedCount > 0 ? 'is-alert-tint' : ''}`}>
               <div className="dash-kpi-head-row">
                 <span className="dash-kpi-label">{isEs ? 'Banco de errores' : 'Mistake bank'}</span>
                 <svg className="dash-kpi-icon is-coral" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -390,9 +474,9 @@ export default function StudyDashboard({
                 </svg>
               </div>
               <strong className="dash-kpi-val" style={{ fontSize: '1.22rem' }}>
-                {missedQuestions.length} {isEs ? (missedQuestions.length === 1 ? 'pendiente' : 'pendientes') : 'pending'}
+                {missedCount} {isEs ? (missedCount === 1 ? 'pendiente' : 'pendientes') : 'pending'}
               </strong>
-              {missedQuestions.length > 0 ? (
+              {missedCount > 0 ? (
                 <button
                   type="button"
                   className="inline-lang-toggle"
@@ -562,7 +646,7 @@ export default function StudyDashboard({
                         {isEs ? 'REPASO INTELIGENTE' : 'SMART REVIEW'}
                       </span>
                       <span className="thumb-pass-chip mono">
-                        {missedQuestions.length} {isEs ? 'pend.' : 'left'}
+                        {missedCount} {isEs ? 'pend.' : 'left'}
                       </span>
                     </div>
                     <div className="dash-3d-body">
@@ -571,13 +655,13 @@ export default function StudyDashboard({
                           {isEs ? 'Personalizado' : 'Personalized'}
                         </span>
                         <h3 style={{ marginBottom: '6px', fontSize: '1.14rem' }}>
-                          {isEs ? 'Banco personal de errores' : 'Personal mistake bank'} ({missedQuestions.length})
+                          {isEs ? 'Banco personal de errores' : 'Personal mistake bank'} ({missedCount})
                         </h3>
                         <p style={{ fontSize: '0.88rem', margin: 0 }}>
-                          {missedQuestions.length > 0
+                          {missedCount > 0
                             ? isEs
-                              ? `Tienes ${missedQuestions.length} ${missedQuestions.length === 1 ? 'pregunta pendiente' : 'preguntas pendientes'} en ${activeSpec.stateName.es}. Al acertar se limpia sola.`
-                              : `You have ${missedQuestions.length} ${missedQuestions.length === 1 ? 'missed question' : 'missed questions'} in ${activeSpec.stateName.en}. Answering right clears it automatically.`
+                              ? `Tienes ${missedCount} ${missedCount === 1 ? 'pregunta pendiente' : 'preguntas pendientes'} en ${activeSpec.stateName.es}. Al acertar se limpia sola.`
+                              : `You have ${missedCount} ${missedCount === 1 ? 'missed question' : 'missed questions'} in ${activeSpec.stateName.en}. Answering right clears it automatically.`
                             : isEs
                               ? 'Cada reactivo que falles en estudio o simulacro aparecerá aquí automáticamente para dominarlo.'
                               : 'Any question you miss in study or exam sessions lands here automatically until you master it.'}
@@ -587,12 +671,12 @@ export default function StudyDashboard({
                         <button
                           type="button"
                           className="btn btn-emerald btn-sm"
-                          disabled={missedQuestions.length === 0}
+                          disabled={missedCount === 0}
                           onClick={openMistakeBank}
                         >
                           {isEs ? 'Practicar mis errores' : 'Practice missed questions'}
                         </button>
-                        {missedQuestions.length > 0 && (
+                        {missedCount > 0 && (
                           <a href={`${stateBase}/${activeSpec.slug}/?mode=missed`} className="btn btn-outline btn-sm">
                             {isEs ? 'Abrir página' : 'Open page'} ↗
                           </a>
@@ -903,27 +987,33 @@ export default function StudyDashboard({
         >
           <div className="sim-overlay-sheet">
             {overlay.kind === 'permit' ? (
-              <PermitSimulator
-                key={overlay.key}
-                stateSlug={activeSpec.slug}
-                stateName={activeSpec.stateName[locale]}
-                stateCode={activeSpec.stateCode}
-                agencyAcronym={activeSpec.agencyAcronym}
-                locale={locale}
-                passingScorePercent={activeSpec.passingScorePercent}
-                officialQuestionCount={activeSpec.officialQuestionCount}
-                examPresets={activeSpec.examPresets}
-                contactEmail={contactEmail}
-                donationHref={donationHref}
-                questions={activeSpec.questions}
-                initialMode={overlay.mode}
-                initialCategory={overlay.category}
-                initialPresetId={overlay.presetId}
-                initialSubset={overlay.subset}
-                inOverlay
-                overlayTitle={overlay.title}
-                onCloseOverlay={() => setOverlay(null)}
-              />
+              loadingBank || !loadedQuestions ? (
+                <div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--ink-2)' }}>
+                  {isEs ? 'Cargando banco oficial del estado…' : 'Loading verified state question bank…'}
+                </div>
+              ) : (
+                <PermitSimulator
+                  key={overlay.key}
+                  stateSlug={activeSpec.slug}
+                  stateName={activeSpec.stateName[locale]}
+                  stateCode={activeSpec.stateCode}
+                  agencyAcronym={activeSpec.agencyAcronym}
+                  locale={locale}
+                  passingScorePercent={activeSpec.passingScorePercent}
+                  officialQuestionCount={activeSpec.officialQuestionCount}
+                  examPresets={activeSpec.examPresets}
+                  contactEmail={contactEmail}
+                  donationHref={donationHref}
+                  questions={loadedQuestions}
+                  initialMode={overlay.mode}
+                  initialCategory={overlay.category}
+                  initialPresetId={overlay.presetId}
+                  initialSubset={overlay.subset}
+                  inOverlay
+                  overlayTitle={overlay.title}
+                  onCloseOverlay={() => setOverlay(null)}
+                />
+              )
             ) : (
               <RoadSignsQuiz
                 key={overlay.key}

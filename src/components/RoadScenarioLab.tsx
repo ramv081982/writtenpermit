@@ -1410,10 +1410,10 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
               <span className="field-label">{isEs ? 'Regla estatal del hidrante:' : 'State fire-hydrant law:'}</span>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
                 <button type="button" className={hydrantRule === 15 ? 'btn btn-emerald btn-sm' : 'btn btn-outline btn-sm'} onClick={() => { setHydrantRule(15); setParkChecked(false); }}>
-                  {isEs ? '15 pies (CA, TX, FL, NY, PA, IL, GA, NC)' : '15 ft (CA, TX, FL, NY, PA, IL, GA, NC)'}
+                  {isEs ? '15 pies (17 estados: CA, TX, FL, NY, VA, WA…)' : '15 ft (17 states: CA, TX, FL, NY, VA, WA…)'}
                 </button>
                 <button type="button" className={hydrantRule === 10 ? 'btn btn-emerald btn-sm' : 'btn btn-outline btn-sm'} onClick={() => { setHydrantRule(10); setParkChecked(false); }}>
-                  {isEs ? '10 pies (OH, NJ)' : '10 ft (OH, NJ)'}
+                  {isEs ? '10 pies (OH, NJ, MA)' : '10 ft (OH, NJ, MA)'}
                 </button>
               </div>
             </div>

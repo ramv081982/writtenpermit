@@ -1559,6 +1559,13 @@ code {
   font-size: 0.72rem;
 }
 
+.hero-state-chip.is-more {
+  background: var(--emerald-soft);
+  border-color: rgba(15, 109, 94, 0.24);
+  color: var(--emerald-dark);
+  font-weight: 700;
+}
+
 /* Multi-Plane Overlapping Hero Collage */
 .hero-collage {
   position: relative;
@@ -2240,16 +2247,29 @@ code {
   padding-bottom: 76px;
 }
 
-.dash-state-bar-light {
+.dash-state-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-bottom: 18px;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
   margin-bottom: 24px;
   border-bottom: 1px solid rgba(15, 109, 94, 0.12);
 }
 
+.dash-state-bar-light {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
 .dash-state-pill-light {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2262,7 +2282,23 @@ code {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.dash-state-select-wrap {
+  flex-shrink: 0;
+}
+
+.dash-state-select {
+  width: auto;
+  min-width: 170px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-color: #c5dad4;
+  background-color: #ffffff;
 }
 
 .dash-state-pill-light:hover {

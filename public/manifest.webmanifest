@@ -1,0 +1,15 @@
+{
+  "name": "WrittenPermit — Free U.S. Driving Permit Practice",
+  "short_name": "WrittenPermit",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0F6D5E",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
