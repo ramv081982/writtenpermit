@@ -104,7 +104,7 @@ export const OHIO_SPEC: StateExamSpec = {
   ],
   guideParagraphs: {
     en: [
-      'Ohio’s temporary permit (TIPIC) knowledge test consists of 40 multiple-choice questions divided into two 20-question sections (Motor Vehicle Laws and Traffic Signs)requiring 75% (30 of 40) to pass.',
+      'Ohio’s temporary permit (TIPIC) knowledge test consists of 40 multiple-choice questions divided into two 20-question sections (Motor Vehicle Laws and Traffic Signs) requiring 75% (30 of 40) to pass.',
       'Be careful with numbers where Ohio differs from other states: fire hydrants require 10 feet of clearance (not 15), oncoming traffic on roads with 4 or more lanes does not stop for a school bus (and stops are 10 feet away when required), and 12 points within a 2-year window triggers suspension.',
     ],
     es: [

@@ -109,7 +109,7 @@ export const PENNSYLVANIA_SPEC: StateExamSpec = {
   ],
   guideParagraphs: {
     en: [
-      'Pennsylvania’s non-commercial knowledge test is short (just 18 questions)so you can only miss 3 questions (15 correct = 83.3%) to earn your learner’s permit.',
+      'Pennsylvania’s non-commercial knowledge test is short (just 18 questions) so you can only miss 3 questions (15 correct = 83.3%) to earn your learner’s permit.',
       'Study the distinct numbers in PennDOT’s Driver’s Manual (Pub 95): the 4-second following distance on dry pavement, the 4-foot bicycle passing clearance, the 15 mph active school-zone limit, and the 90-day suspension triggered if a junior driver reaches 6 points or drives 26+ mph over a posted speed limit.',
     ],
     es: [
@@ -286,7 +286,7 @@ export const PENNSYLVANIA_SPEC: StateExamSpec = {
       },
       correctIndex: 2,
       explanation: {
-        en: 'Reaching 6 or more points (or a single conviction for driving 26 mph or more above the speed limit)causes a mandatory 90-day suspension for junior drivers.',
+        en: 'Reaching 6 or more points (or a single conviction for driving 26 mph or more above the speed limit) causes a mandatory 90-day suspension for junior drivers.',
         es: 'Llegar a 6 puntos o una sola infracción por ir 26+ mph sobre el límite impone 90 días de suspensión obligatoria.',
       },
       manualYear: 2026,

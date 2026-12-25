@@ -518,7 +518,7 @@ export const NEW_YORK_SPEC: StateExamSpec = {
       },
       correctIndex: 1,
       explanation: {
-        en: 'New York requires every occupant (front seat and back seat, adult or child)to buckle up (with proper child restraints for young children).',
+        en: 'New York requires every occupant (front seat and back seat, adult or child) to buckle up (with proper child restraints for young children).',
         es: 'Nueva York exige cinturón a todos los pasajeros delanteros y traseros de cualquier edad (y sillas adecuadas para niños).',
       },
       manualYear: 2026,

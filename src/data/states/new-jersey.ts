@@ -213,7 +213,7 @@ export const NEW_JERSEY_SPEC: StateExamSpec = {
       },
       correctIndex: 3,
       explanation: {
-        en: 'Across a raised median/safety island (or when a school bus is stopped directly at a school curbside)New Jersey drivers must slow to 10 mph or less.',
+        en: 'Across a raised median/safety island (or when a school bus is stopped directly at a school curbside) New Jersey drivers must slow to 10 mph or less.',
         es: 'Del lado opuesto de una isla o mediana física (o frente a una escuela), Nueva Jersey exige bajar a un máximo de 10 mph.',
       },
       manualYear: 2026,
@@ -544,7 +544,7 @@ export const NEW_JERSEY_SPEC: StateExamSpec = {
       },
       correctIndex: 3,
       explanation: {
-        en: 'New Jersey’s seat belt law requires every occupant (front and rear seats)to buckle up.',
+        en: 'New Jersey’s seat belt law requires every occupant (front and rear seats) to buckle up.',
         es: 'En Nueva Jersey todos los ocupantes delanteros y traseros deben usar cinturón de seguridad.',
       },
       manualYear: 2026,
@@ -799,7 +799,7 @@ export const NEW_JERSEY_SPEC: StateExamSpec = {
       },
       correctIndex: 3,
       explanation: {
-        en: 'One standard drink (1.5 oz of 80-proof spirits, one 12-oz beer, or one 5-oz glass of table wine)contains about half an ounce of pure alcohol.',
+        en: 'One standard drink (1.5 oz of 80-proof spirits, one 12-oz beer, or one 5-oz glass of table wine) contains about half an ounce of pure alcohol.',
         es: 'Las tres equivalen aproximadamente a media onza de alcohol puro; solo el tiempo elimina el alcohol del cuerpo.',
       },
       manualYear: 2026,

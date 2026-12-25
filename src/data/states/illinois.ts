@@ -476,7 +476,7 @@ export const ILLINOIS_SPEC: StateExamSpec = {
       },
       correctIndex: 3,
       explanation: {
-        en: 'Illinois requires drivers and every passenger (front seat and back seat)to wear properly adjusted seat belts (or age-appropriate child safety seats under age 8).',
+        en: 'Illinois requires drivers and every passenger (front seat and back seat) to wear properly adjusted seat belts (or age-appropriate child safety seats under age 8).',
         es: 'Illinois exige cinturón al conductor y a todos los pasajeros delanteros y traseros (y silla infantil a menores de 8 años).',
       },
       manualYear: 2026,
