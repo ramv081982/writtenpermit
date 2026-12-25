@@ -10,7 +10,17 @@ export type StateSlug =
   | 'ohio'
   | 'georgia'
   | 'north-carolina'
-  | 'new-jersey';
+  | 'new-jersey'
+  | 'michigan'
+  | 'virginia'
+  | 'washington'
+  | 'arizona'
+  | 'tennessee'
+  | 'massachusetts'
+  | 'indiana'
+  | 'missouri'
+  | 'maryland'
+  | 'colorado';
 
 export type QuestionCategory =
   | 'speed-limits'

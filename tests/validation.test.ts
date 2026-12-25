@@ -5,9 +5,9 @@ import { SUPPORTED_SIGN_CODES } from '../src/components/RoadSignSvg';
 import { evaluateSimulation, shuffleItems } from '../src/lib/simulatorEngine';
 import { ROUTE_PAIRS, getAlternatePaths } from '../src/lib/i18n';
 
-describe('Question Bank Integrity & Official .gov Traceability (10 States)', () => {
-  it('enforces complete EN/ES parity, .gov citations, and real exam lengths across all 10 states', () => {
-    expect(STATE_SPECS.length).toBe(10);
+describe('Question Bank Integrity & Official .gov Traceability (20 States)', () => {
+  it('enforces complete EN/ES parity, .gov citations, and real exam lengths across all 20 states', () => {
+    expect(STATE_SPECS.length).toBe(20);
     const seenIds = new Set<string>();
     const validSignCodes = new Set(ROAD_SIGNS.map((s) => s.code));
 
@@ -108,15 +108,49 @@ describe('Question Bank Integrity & Official .gov Traceability (10 States)', () 
     expect(gaEvalFail.correctCount).toBe(33);
     expect(gaEvalFail.passed).toBe(false);
     expect(gaEvalFail.failedSectionRule).toBe('laws');
+
+    // VA: 10/10 signs + 24/30 general
+    const vaSpec = STATE_SPECS.find((s) => s.slug === 'virginia')!;
+    const vaLaws = vaSpec.questions.filter((q) => q.category !== 'signs').slice(0, 30);
+    const vaSigns = vaSpec.questions.filter((q) => q.category === 'signs').slice(0, 10);
+    const vaPool = [...vaLaws, ...vaSigns];
+    const vaMissOneSign: Record<string, number> = {};
+    vaLaws.forEach((q) => { vaMissOneSign[q.id] = q.correctIndex; });
+    vaSigns.forEach((q, i) => { vaMissOneSign[q.id] = i < 9 ? q.correctIndex : (q.correctIndex + 1) % 4; });
+    const vaEvalFail = evaluateSimulation(vaPool, vaMissOneSign, 85, {
+      minCorrectOverride: 34,
+      minLawsCorrect: 24,
+      minSignsCorrect: 10,
+    });
+    expect(vaEvalFail.correctCount).toBe(39);
+    expect(vaEvalFail.passed).toBe(false);
+    expect(vaEvalFail.failedSectionRule).toBe('signs');
+
+    // IN: 14/16 signs + 28/34 rules
+    const inSpec = STATE_SPECS.find((s) => s.slug === 'indiana')!;
+    const inLaws = inSpec.questions.filter((q) => q.category !== 'signs').slice(0, 34);
+    const inSigns = inSpec.questions.filter((q) => q.category === 'signs').slice(0, 16);
+    const inPool = [...inLaws, ...inSigns];
+    const inMissThreeSigns: Record<string, number> = {};
+    inLaws.forEach((q) => { inMissThreeSigns[q.id] = q.correctIndex; });
+    inSigns.forEach((q, i) => { inMissThreeSigns[q.id] = i < 13 ? q.correctIndex : (q.correctIndex + 1) % 4; });
+    const inEvalFail = evaluateSimulation(inPool, inMissThreeSigns, 84, {
+      minCorrectOverride: 42,
+      minLawsCorrect: 28,
+      minSignsCorrect: 14,
+    });
+    expect(inEvalFail.correctCount).toBe(47);
+    expect(inEvalFail.passed).toBe(false);
+    expect(inEvalFail.failedSectionRule).toBe('signs');
   });
 
-  it('balances correct answer indexes across all 10 states so tests are not predictable', () => {
+  it('balances correct answer indexes across all 20 states so tests are not predictable', () => {
     const counts = [0, 0, 0, 0];
     for (const spec of STATE_SPECS) {
       for (const q of spec.questions) counts[q.correctIndex] += 1;
     }
     for (const c of counts) {
-      expect(c).toBeGreaterThanOrEqual(75);
+      expect(c).toBeGreaterThanOrEqual(150);
     }
   });
 });
@@ -173,7 +207,7 @@ describe('Simulator Engine & Bilingual Route Pairs', () => {
   });
 
   it('maps every EN/ES route symmetrically', () => {
-    expect(ROUTE_PAIRS.length).toBe(20);
+    expect(ROUTE_PAIRS.length).toBe(30);
     for (const pair of ROUTE_PAIRS) {
       expect(getAlternatePaths(pair.en)).toEqual(pair);
       expect(getAlternatePaths(pair.es)).toEqual(pair);

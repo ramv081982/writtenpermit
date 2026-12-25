@@ -49,10 +49,10 @@ const quickItems = [
 ];
 
 const title = isEs
-  ? 'WrittenPermit | Exámenes de Manejo Gratis (10 Estados de EE. UU.)'
+  ? 'WrittenPermit | Exámenes de Manejo Gratis (20 Estados de EE. UU.)'
   : 'WrittenPermit | Free Driver Permit Practice (Top 10 U.S. States)';
 const description = isEs
-  ? `Mapa interactivo, laboratorio vial y panel de estudio con superposición para el examen de manejo en los 10 estados principales de EE. UU. (${totalQuestions} preguntas citadas a manuales .gov).`
+  ? `Mapa interactivo, laboratorio vial y panel de estudio con superposición para el examen de manejo en los 20 estados principales de EE. UU. (${totalQuestions} preguntas citadas a manuales .gov).`
   : `Interactive U.S. state map, visual road scenario lab, and layered study dashboard for the top 10 U.S. states (${totalQuestions} bilingual questions cited to .gov manuals).`;
 ---
 
@@ -154,12 +154,12 @@ const description = isEs
           </h2>
           <p style="margin-bottom: 0;">
             {isEs
-              ? 'Cada estado cambia sus reglas, puntajes mínimos y secciones especiales. Pasa el cursor o haz clic sobre cualquiera de los 10 estados activos para ver su tarjeta flotante y tu avance guardado.'
+              ? 'Cada estado cambia sus reglas, puntajes mínimos y secciones especiales. Pasa el cursor o haz clic sobre cualquiera de los 20 estados activos para ver su tarjeta flotante y tu avance guardado.'
               : 'Every state enforces distinct traffic laws, pass marks, and exam sections. Hover or click any of the 10 active states to inspect its live telemetry card and your saved readiness ring.'}
           </p>
         </div>
         <a href={dashBase} class="btn btn-emerald btn-sm">
-          {isEs ? 'Abrir Panel con los 10 estados →' : 'Open 10-state Dashboard →'}
+          {isEs ? 'Abrir Panel con los 20 estados →' : 'Open 20-state Dashboard →'}
         </a>
       </div>
 
@@ -225,13 +225,13 @@ const description = isEs
     </div>
   </section>
 
-  {/* CHAPTER 4: CLEAN 10-STATE COMPARISON TABLE + VERIFIED .GOV NOTES */}
+  {/* CHAPTER 4: CLEAN 20-state COMPARISON TABLE + VERIFIED .GOV NOTES */}
   <section class="section section-tint section-border" id={isEs ? 'estados' : 'states'}>
     <div class="container">
       <div class="section-head-split" style="margin-bottom: 22px;">
         <div style="max-width: 640px;">
           <h2 style="margin-bottom: 6px;">
-            {isEs ? 'Comparativa oficial de los 10 exámenes' : 'Official exam rules across all 10 states'}
+            {isEs ? 'Comparativa oficial de los 10 exámenes' : 'Official exam rules across all 20 states'}
           </h2>
           <p style="margin-bottom: 0;">
             {isEs
@@ -295,8 +295,8 @@ const description = isEs
           <h3>{isEs ? 'Transparencia total sobre las preguntas' : 'Where every answer comes from'}</h3>
           <p style="font-size: 0.93rem; margin-bottom: 12px;">
             {isEs
-              ? 'Los exámenes oficiales en ventanilla son confidenciales. Cada reactivo aquí se redacta con palabras propias sobre los manuales públicos .gov de los 10 estados.'
-              : 'Live exam banks at state offices are confidential. Every question here is written fresh from public .gov handbooks across all 10 states.'}
+              ? 'Los exámenes oficiales en ventanilla son confidenciales. Cada reactivo aquí se redacta con palabras propias sobre los manuales públicos .gov de los 20 estados.'
+              : 'Live exam banks at state offices are confidential. Every question here is written fresh from public .gov handbooks across all 20 states.'}
           </p>
           <div style="display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.88rem; font-weight: 600;">
             <a href={methHref}>{isEs ? 'Fuentes y metodología →' : 'Sources & methodology →'}</a>

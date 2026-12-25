@@ -110,7 +110,7 @@ export default function InteractiveUsMap({
           role="img"
           aria-label={
             isEs
-              ? 'Mapa interactivo de los 10 estados disponibles en EE. UU.'
+              ? 'Mapa interactivo de los 20 estados disponibles en EE. UU.'
               : 'Interactive U.S. map of the 10 available states'
           }
         >
@@ -234,7 +234,7 @@ export default function InteractiveUsMap({
           <div className="us-map-legend">
             <span>
               <i className="legend-dot is-active" />{' '}
-              {isEs ? '10 estados verificados (pasa el cursor o haz clic)' : '10 verified states (hover or click)'}
+              {isEs ? '20 estados verificados (pasa el cursor o haz clic)' : '10 verified states (hover or click)'}
             </span>
             <span>
               <i className="legend-dot is-selected" />{' '}

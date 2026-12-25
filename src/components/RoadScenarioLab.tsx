@@ -400,7 +400,7 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
           </h2>
           <p style={{ margin: 0, fontSize: '0.93rem' }}>
             {isEs
-              ? 'Simuladores visuales creados sobre los estándares FHWA MUTCD, FMCSA y los 10 manuales estatales .gov.'
+              ? 'Simuladores visuales creados sobre los estándares FHWA MUTCD, FMCSA y los 20 manuales estatales .gov.'
               : 'Hands-on visual simulations built directly from FHWA MUTCD, FMCSA, and all 10 verified .gov handbooks.'}
           </p>
         </div>

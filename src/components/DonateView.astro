@@ -20,8 +20,8 @@ const title = isEs
   ? 'Apoyar a WrittenPermit | Mantén el estudio de manejo 100% libre'
   : 'Support WrittenPermit | Keep Driver Permit Prep Free for Everyone';
 const description = isEs
-  ? 'WrittenPermit mantiene abiertos sus 10 estados, 374 preguntas bilingües y simuladores sin muros de pago. Descubre cómo apoyar el proyecto voluntariamente.'
-  : 'WrittenPermit keeps all 10 states, 374 bilingual questions, and interactive simulators free without paywalls. See how voluntary support keeps it alive.';
+  ? `WrittenPermit mantiene abiertos sus ${STATE_SPECS.length} estados, ${totalQuestions} preguntas bilingües y simuladores sin muros de pago. Descubre cómo apoyar el proyecto voluntariamente.`
+  : `WrittenPermit keeps all ${STATE_SPECS.length} states, ${totalQuestions} bilingual questions, and interactive simulators free without paywalls. See how voluntary support keeps it alive.`;
 ---
 
 <BaseLayout title={title} description={description} locale={locale}>
@@ -176,7 +176,7 @@ const description = isEs
             <li>
               <strong>{isEs ? 'Verificación de manuales .gov:' : 'Annual .gov handbook verification:'}</strong>{' '}
               {isEs
-                ? 'revisión continua de los 10 estados actuales y ampliación a bancos más grandes (100+ preguntas por estado).'
+                ? 'revisión continua de los 20 estados actuales y ampliación a bancos más grandes (100+ preguntas por estado).'
                 : 'ongoing review across all 10 covered states and expansion toward deeper 100+ question banks.'}
             </li>
             <li>

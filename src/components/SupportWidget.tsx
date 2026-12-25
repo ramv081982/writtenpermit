@@ -57,8 +57,8 @@ export default function SupportWidget({
 
   async function handleShare() {
     const shareText = isEs
-      ? `Estoy practicando para el examen de manejo gratis y en español/inglés en ${siteName} (10 estados, sin muros de pago): ${siteUrl}`
-      : `Practicing for the written driving test completely free on ${siteName} (10 states, zero paywalls): ${siteUrl}`;
+      ? `Estoy practicando para el examen de manejo gratis y en español/inglés en ${siteName} (20 estados, sin muros de pago): ${siteUrl}`
+      : `Practicing for the written driving test completely free on ${siteName} (20 states, zero paywalls): ${siteUrl}`;
 
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
@@ -173,8 +173,8 @@ export default function SupportWidget({
           {activeTier
             ? activeTier.impact[locale]
             : isEs
-              ? 'Ayuda directamente a cubrir dominio, alojamiento sin anuncios y la revisión anual de los 10 manuales estatales.'
-              : 'Directly helps fund domain costs, ad-free static hosting, and annual verification across all 10 state handbooks.'}
+              ? 'Ayuda directamente a cubrir dominio, alojamiento sin anuncios y la revisión anual de los 20 manuales estatales.'
+              : 'Directly helps fund domain costs, ad-free static hosting, and annual verification across all 20 state handbooks.'}
         </p>
       </div>
 
