@@ -104,7 +104,7 @@ export const OHIO_SPEC: StateExamSpec = {
   ],
   guideParagraphs: {
     en: [
-      'Ohio’s temporary permit (TIPIC) knowledge test consists of 40 multiple-choice questions divided into two 20-question sections—Motor Vehicle Laws and Traffic Signs—requiring 75% (30 of 40) to pass.',
+      'Ohio’s temporary permit (TIPIC) knowledge test consists of 40 multiple-choice questions divided into two 20-question sections (Motor Vehicle Laws and Traffic Signs)requiring 75% (30 of 40) to pass.',
       'Be careful with numbers where Ohio differs from other states: fire hydrants require 10 feet of clearance (not 15), oncoming traffic on roads with 4 or more lanes does not stop for a school bus (and stops are 10 feet away when required), and 12 points within a 2-year window triggers suspension.',
     ],
     es: [
@@ -450,7 +450,7 @@ export const OHIO_SPEC: StateExamSpec = {
         es: '¿Pueden los conductores menores de 18 años en Ohio usar llamadas Bluetooth manos libres o dictado de mensajes al conducir?',
       },
       options: {
-        en: ['Yes, hands-free is allowed for all ages', 'Yes, on local streets under 35 mph', 'Yes, while stopped at red lights', 'No — drivers under 18 are banned from using mobile devices in any way, even hands-free, except emergencies'],
+        en: ['Yes, hands-free is allowed for all ages', 'Yes, on local streets under 35 mph', 'Yes, while stopped at red lights', 'No; drivers under 18 are banned from using mobile devices in any way, even hands-free, except emergencies'],
         es: ['Sí, manos libres aplica a todos', 'Sí, a menos de 35 mph', 'Sí, en semáforo rojo', 'No: menores de 18 tienen prohibido usar dispositivos móviles incluso en manos libres, salvo emergencias'],
       },
       correctIndex: 3,
@@ -594,7 +594,7 @@ export const OHIO_SPEC: StateExamSpec = {
       category: 'signs',
       signCode: 'wrong-way',
       prompt: { en: 'You see this red rectangular sign on a highway ramp. What does it mean?', es: 'Ves esta señal roja rectangular en una rampa. ¿Qué significa?' },
-      options: { en: ['Rest stop closed', 'Toll booth ahead', 'Left lane ends', 'You are driving the wrong way against oncoming traffic — pull over and turn around when safe'], es: ['Descanso cerrado', 'Caseta adelante', 'Termina carril', 'Vas en sentido contrario: oríllate, frena y da vuelta cuando sea seguro'] },
+      options: { en: ['Rest stop closed', 'Toll booth ahead', 'Left lane ends', 'You are driving the wrong way against oncoming traffic; pull over and turn around when safe'], es: ['Descanso cerrado', 'Caseta adelante', 'Termina carril', 'Vas en sentido contrario: oríllate, frena y da vuelta cuando sea seguro'] },
       correctIndex: 3,
       explanation: { en: 'Pull safely off the pavement immediately and turn around only when clear.', es: 'Sal del carril con cuidado y corrige tu dirección cuando no venga tráfico.' },
       manualYear: 2026,
@@ -692,7 +692,7 @@ export const OHIO_SPEC: StateExamSpec = {
       category: 'signs',
       signCode: 'railroad-advance',
       prompt: { en: 'What does this round yellow sign warn of ahead?', es: '¿De qué peligro adelante advierte este círculo amarillo?' },
-      options: { en: ['Traffic signal ahead', 'Roundabout', 'Railroad crossing ahead — slow down, look, and listen', 'No passing'], es: ['Semáforo adelante', 'Glorieta', 'Cruce ferroviario adelante: baja velocidad, mira y escucha', 'No rebasar'] },
+      options: { en: ['Traffic signal ahead', 'Roundabout', 'Railroad crossing ahead; slow down, look, and listen', 'No passing'], es: ['Semáforo adelante', 'Glorieta', 'Cruce ferroviario adelante: baja velocidad, mira y escucha', 'No rebasar'] },
       correctIndex: 2,
       explanation: { en: 'Round yellow RXR signs give advance notice of railroad tracks.', es: 'El círculo amarillo avisa con anticipación de vías de tren.' },
       manualYear: 2026,
@@ -720,7 +720,7 @@ export const OHIO_SPEC: StateExamSpec = {
       category: 'signs',
       signCode: 'slippery-wet',
       prompt: { en: 'What does this yellow diamond car-with-skid-marks sign mean?', es: '¿Qué significa este rombo amarillo con un auto y huellas curvas?' },
-      options: { en: ['Road surface is slippery when wet — reduce speed and avoid abrupt maneuvers', 'Winding mountain road for 10 miles', 'Drunk drivers ahead', 'Rough gravel shoulder'], es: ['Pavimento resbaloso al mojarse: reduce velocidad y evita frenar brusco', 'Curvas por 10 millas', 'Conductores ebrios', 'Acotamiento de grava'] },
+      options: { en: ['Road surface is slippery when wet; reduce speed and avoid abrupt maneuvers', 'Winding mountain road for 10 miles', 'Drunk drivers ahead', 'Rough gravel shoulder'], es: ['Pavimento resbaloso al mojarse: reduce velocidad y evita frenar brusco', 'Curvas por 10 millas', 'Conductores ebrios', 'Acotamiento de grava'] },
       correctIndex: 0,
       explanation: { en: 'Slow down when wet and brake gently to avoid hydroplaning or skidding.', es: 'Baja la velocidad cuando llueva para evitar derrapes.' },
       manualYear: 2026,
@@ -748,7 +748,7 @@ export const OHIO_SPEC: StateExamSpec = {
       category: 'signs',
       signCode: 'curve-right',
       prompt: { en: 'What does this curved black arrow on a yellow diamond indicate?', es: '¿Qué indica esta flecha curva negra sobre rombo amarillo?' },
-      options: { en: ['Mandatory right turn at intersection', 'Detour to the right', 'Highway curves right ahead — slow down before entering the bend', 'One-way right'], es: ['Giro obligatorio en esquina', 'Desvío derecha', 'Curva a la derecha adelante: baja la velocidad antes de entrar', 'Un sentido derecha'] },
+      options: { en: ['Mandatory right turn at intersection', 'Detour to the right', 'Highway curves right ahead; slow down before entering the bend', 'One-way right'], es: ['Giro obligatorio en esquina', 'Desvío derecha', 'Curva a la derecha adelante: baja la velocidad antes de entrar', 'Un sentido derecha'] },
       correctIndex: 2,
       explanation: { en: 'Reduce speed before reaching the curve, not while already turning inside it.', es: 'Disminuye tu velocidad antes de tomar la curva.' },
       manualYear: 2026,

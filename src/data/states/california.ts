@@ -52,7 +52,7 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
     es: 'El DMV de California aplica el examen escrito en español, inglés y decenas de idiomas adicionales.',
   },
   summary: {
-    en: 'Full 46-question California Class C bank grounded in official dmv.ca.gov sections — including AB 413 Daylighting, colored curbs, child safety seats, SR-1 reporting, and provisional teen rules.',
+    en: 'Full 46-question California Class C bank grounded in official dmv.ca.gov sections, including AB 413 Daylighting, colored curbs, child safety seats, SR-1 reporting, and provisional teen rules.',
     es: 'Banco completo de 46 preguntas Clase C de California basado en secciones oficiales de dmv.ca.gov: ley AB 413, banquetas de colores, sillas infantiles, reporte SR-1 y restricciones juveniles.',
   },
   examFacts: [
@@ -366,7 +366,7 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
         es: 'En una pendiente SIN banqueta en California (subida o bajada), ¿hacia dónde giras las llantas delanteras?',
       },
       options: {
-        en: ['Left toward traffic', 'Straight ahead', 'Toward the nearest driveway', 'Away from the center lane — right toward the shoulder'],
+        en: ['Left toward traffic', 'Straight ahead', 'Toward the nearest driveway', 'Away from the center lane; right toward the shoulder'],
         es: ['Izquierda hacia los carriles', 'Rectas', 'Hacia la cochera más cercana', 'Derecha hacia la orilla o acotamiento'],
       },
       correctIndex: 3,
@@ -410,7 +410,7 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
         es: '¿Qué significa una banqueta pintada de VERDE en California?',
       },
       options: {
-        en: ['Park for a limited time only (see sign or painted time)', 'Commercial freight loading only', 'Disabled parking with placard only', 'Fire lane — never park'],
+        en: ['Park for a limited time only (see sign or painted time)', 'Commercial freight loading only', 'Disabled parking with placard only', 'Fire lane; never park'],
         es: ['Estacionamiento por tiempo limitado (según señal o pintura)', 'Solo carga y descarga comercial', 'Solo discapacidad con permiso', 'Carril de bomberos'],
       },
       correctIndex: 0,
@@ -686,7 +686,7 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
       options: { en: ['2 feet', '3 feet', '6 feet', 'One car length'], es: ['2 pies', '3 pies', '6 pies', 'El largo de un auto'] },
       correctIndex: 1,
       explanation: {
-        en: 'Leave at least 3 feet of clearance when passing a bicyclist — otherwise slow down or change lanes.',
+        en: 'Leave at least 3 feet of clearance when passing a bicyclist; otherwise slow down or change lanes.',
         es: 'Deja al menos 3 pies de separación o reduce velocidad/cambia de carril si no hay espacio.',
       },
       manualYear: 2026,
@@ -817,7 +817,7 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
         es: 'Dos juegos de líneas dobles amarillas continuas separados por 2 pies o más equivalen a qué en California?',
       },
       options: {
-        en: ['A passing zone for slow trucks', 'A solid barrier — never drive on, over, or turn left/U-turn across them', 'A temporary bike lane', 'A shoulder for parking'],
+        en: ['A passing zone for slow trucks', 'A solid barrier; never drive on, over, or turn left/U-turn across them', 'A temporary bike lane', 'A shoulder for parking'],
         es: ['Zona para rebasar camiones', 'Una barrera sólida: prohibido pisar, cruzar o girar sobre ellas', 'Carril bici temporal', 'Acotamiento para estacionar'],
       },
       correctIndex: 1,
@@ -880,8 +880,8 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
         es: 'En California, ¿cuándo pueden los adultos sostener el celular en la mano para leer o escribir mensajes?',
       },
       options: {
-        en: ['Never while driving (including stopped at a red light) — hands-free only for adults', 'While stopped at red signals', 'Under 25 mph', 'Only on rural highways'],
-        es: ['Nunca mientras manejan (incluso en luz roja) — solo manos libres', 'En semáforo rojo', 'Debajo de 25 mph', 'En carreteras rurales'],
+        en: ['Never while driving (including stopped at a red light); hands-free only for adults', 'While stopped at red signals', 'Under 25 mph', 'Only on rural highways'],
+        es: ['Nunca mientras manejan (incluso en luz roja); solo manos libres', 'En semáforo rojo', 'Debajo de 25 mph', 'En carreteras rurales'],
       },
       correctIndex: 0,
       explanation: {
@@ -987,8 +987,8 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
         es: '¿Qué regla especial aplica para peatones ciegos con bastón blanco o perro guía en California?',
       },
       options: {
-        en: ['They yield to cars turning right', 'They always have the right-of-way — never stop inside a crosswalk', 'Proceed cautiously around them in your lane', 'Honk gently to let them know you are near'],
-        es: ['Ceden el paso a giros derechos', 'Siempre tienen derecho de paso — nunca pares dentro del cruce', 'Rodéalos con cuidado', 'Toca el claxon suave'],
+        en: ['They yield to cars turning right', 'They always have the right-of-way; never stop inside a crosswalk', 'Proceed cautiously around them in your lane', 'Honk gently to let them know you are near'],
+        es: ['Ceden el paso a giros derechos', 'Siempre tienen derecho de paso; nunca pares dentro del cruce', 'Rodéalos con cuidado', 'Toca el claxon suave'],
       },
       correctIndex: 1,
       explanation: {
@@ -1014,7 +1014,7 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
       },
       correctIndex: 1,
       explanation: {
-        en: 'Pull safely to the right edge of the road and stop completely — never stop inside an intersection.',
+        en: 'Pull safely to the right edge of the road and stop completely; never stop inside an intersection.',
         es: 'Oríllate a la derecha y detente por completo sin bloquear ninguna intersección.',
       },
       manualYear: 2026,
@@ -1031,7 +1031,7 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
         es: '¿Cuándo está permitido girar a la derecha en luz ROJA fija en California?',
       },
       options: {
-        en: ['Without stopping if traffic is light', 'After a complete stop, yielding to traffic, cyclists, and pedestrians — unless a sign prohibits it', 'Only during daylight', 'Never allowed in California'],
+        en: ['Without stopping if traffic is light', 'After a complete stop, yielding to traffic, cyclists, and pedestrians, unless a sign prohibits it', 'Only during daylight', 'Never allowed in California'],
         es: ['Sin detenerte si hay poco tráfico', 'Tras alto total, cediendo el paso a tráfico, ciclistas y peatones (salvo señal que lo prohíba)', 'Solo de día', 'Nunca permitido'],
       },
       correctIndex: 1,
@@ -1069,8 +1069,8 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
       category: 'signs',
       signCode: 'stop',
       prompt: {
-        en: 'What does a flashing RED traffic signal mean — equivalent to the sign shown?',
-        es: '¿Qué significa un semáforo con luz ROJA intermitente — equivalente a esta señal?',
+        en: 'What does a flashing RED traffic signal mean, equivalent to the sign shown?',
+        es: '¿Qué significa un semáforo con luz ROJA intermitente, equivalente a esta señal?',
       },
       options: {
         en: ['Slow down and roll through if clear', 'Make a complete stop, yield, and go only when safe', 'Wait for solid green light', 'No left turn'],
@@ -1101,7 +1101,7 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
       },
       correctIndex: 1,
       explanation: {
-        en: 'Four-sided diamond signs warn drivers of specific road conditions and hazards ahead (here, a right curve — slow down before entering).',
+        en: 'Four-sided diamond signs warn drivers of specific road conditions and hazards ahead (here, a right curve; slow down before entering).',
         es: 'Las señales amarillas en rombo advierten condiciones o peligros en el camino (aquí, curva a la derecha).',
       },
       manualYear: 2026,

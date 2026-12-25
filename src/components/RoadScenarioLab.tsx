@@ -128,7 +128,7 @@ const SIGNAL_CASES = [
     label: { en: 'Solid Green (Turning Left)', es: 'Verde fija (girando izq.)' },
     correct: 'yield' as const,
     explain: {
-      en: 'A solid round green light allows a left turn ONLY after yielding to oncoming vehicles and pedestrians—it is never a protected turn.',
+      en: 'A solid round green light allows a left turn ONLY after yielding to oncoming vehicles and pedestrians; it is never a protected turn.',
       es: 'Una luz verde redonda fija permite girar a la izquierda SOLO tras ceder el paso al tráfico de frente y peatones; nunca es un giro protegido.',
     },
     source: 'CA Sec. 4 · TX Ch. 5 · FL Sec. 4',
@@ -225,7 +225,7 @@ const NO_ZONE_SPOTS = {
     visible: true,
     title: { en: 'Visible Zone: Safe Mirror Contact', es: 'Zona Visible: Contacto Seguro por Espejo' },
     note: {
-      en: 'You can clearly see the truck driver’s face in their left side mirror—meaning they can see you too. Pass decisively on the left.',
+      en: 'You can clearly see the truck driver’s face in their left side mirror; meaning they can see you too. Pass decisively on the left.',
       es: 'Ves con claridad al chofer en su espejo izquierdo: él también te ve. Adelanta con decisión por el lado izquierdo.',
     },
   },
@@ -257,7 +257,7 @@ const CURB_COLORS = [
     hex: '#EAB308',
     name: { en: 'Yellow Curb', es: 'Banqueta Amarilla' },
     rule: {
-      en: 'Loading/unloading passengers or freight only—stay with your vehicle during posted hours.',
+      en: 'Loading/unloading passengers or freight only; stay with your vehicle during posted hours.',
       es: 'Solo carga y descarga de pasajeros o mercancía; permanece junto al vehículo en el horario indicado.',
     },
   },
@@ -1215,7 +1215,7 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
               {noZoneQuiz && (
                 <div className={`sample-feedback ${noZoneQuiz === 'right' ? 'is-correct' : 'is-wrong'}`} style={{ marginTop: '10px' }} role="status">
                   <strong>{noZoneQuiz === 'right' ? (isEs ? '¡Correcto!' : 'Correct!') : (isEs ? 'Es el lado derecho.' : 'It is the right side.')}</strong>{' '}
-                  {isEs ? 'El punto ciego derecho abarca 2 carriles completos y es la zona más peligrosa para rebasar.' : 'The passenger-side No-Zone spans two full lanes—always pass commercial trucks on the left.'}{' '}
+                  {isEs ? 'El punto ciego derecho abarca 2 carriles completos y es la zona más peligrosa para rebasar.' : 'The passenger-side No-Zone spans two full lanes; always pass commercial trucks on the left.'}{' '}
                   <span className="mono">(FMCSA · dot.gov)</span>
                 </div>
               )}
@@ -1449,7 +1449,7 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
                   <strong>
                     {hydrantLegal
                       ? isEs ? `Legal (${carFeet} pies ≥ ${hydrantRule} pies).` : `Legal (${carFeet} ft ≥ ${hydrantRule} ft).`
-                      : isEs ? `Multa: estás a ${carFeet} pies y el mínimo es ${hydrantRule} pies.` : `Ticket: ${carFeet} ft is too close—minimum is ${hydrantRule} ft.`}
+                      : isEs ? `Multa: estás a ${carFeet} pies y el mínimo es ${hydrantRule} pies.` : `Ticket: ${carFeet} ft is too close; minimum is ${hydrantRule} ft.`}
                   </strong>
                 </div>
               )}

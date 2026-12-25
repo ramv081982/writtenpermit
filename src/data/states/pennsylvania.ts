@@ -109,11 +109,11 @@ export const PENNSYLVANIA_SPEC: StateExamSpec = {
   ],
   guideParagraphs: {
     en: [
-      'Pennsylvania’s non-commercial knowledge test is short—just 18 questions—so you can only miss 3 questions (15 correct = 83.3%) to earn your learner’s permit.',
+      'Pennsylvania’s non-commercial knowledge test is short (just 18 questions)so you can only miss 3 questions (15 correct = 83.3%) to earn your learner’s permit.',
       'Study the distinct numbers in PennDOT’s Driver’s Manual (Pub 95): the 4-second following distance on dry pavement, the 4-foot bicycle passing clearance, the 15 mph active school-zone limit, and the 90-day suspension triggered if a junior driver reaches 6 points or drives 26+ mph over a posted speed limit.',
     ],
     es: [
-      'El examen teórico de Pensilvania es corto —solo 18 preguntas—, lo que significa que únicamente puedes fallar 3 reactivos (15 aciertos = 83.3%) para obtener tu permiso.',
+      'El examen teórico de Pensilvania es corto ; solo 18 preguntas; , lo que significa que únicamente puedes fallar 3 reactivos (15 aciertos = 83.3%) para obtener tu permiso.',
       'Repasa las cifras propias del Manual de PennDOT (Pub 95): la regla de seguimiento de 4 segundos en piso seco, los 4 pies mínimos para rebasar ciclistas, las 15 mph en zona escolar activa y la suspensión de 90 días para conductores Junior con 6 puntos o exceso de 26+ mph.',
     ],
   },
@@ -286,7 +286,7 @@ export const PENNSYLVANIA_SPEC: StateExamSpec = {
       },
       correctIndex: 2,
       explanation: {
-        en: 'Reaching 6 or more points—or a single conviction for driving 26 mph or more above the speed limit—causes a mandatory 90-day suspension for junior drivers.',
+        en: 'Reaching 6 or more points (or a single conviction for driving 26 mph or more above the speed limit)causes a mandatory 90-day suspension for junior drivers.',
         es: 'Llegar a 6 puntos o una sola infracción por ir 26+ mph sobre el límite impone 90 días de suspensión obligatoria.',
       },
       manualYear: 2026,
@@ -601,7 +601,7 @@ export const PENNSYLVANIA_SPEC: StateExamSpec = {
       signCode: 'wrong-way',
       prompt: { en: 'If you encounter this red rectangular sign on a ramp, what does it mean?', es: 'Si encuentras este letrero rojo rectangular en una rampa, ¿qué significa?' },
       options: {
-        en: ['Road work ahead', 'Toll lane closed', 'You are traveling opposite to oncoming traffic — pull over safely and turn around when clear', 'Truck detour'],
+        en: ['Road work ahead', 'Toll lane closed', 'You are traveling opposite to oncoming traffic; pull over safely and turn around when clear', 'Truck detour'],
         es: ['Obra adelante', 'Carril de peaje cerrado', 'Vas en sentido contrario al tráfico: oríllate con seguridad y da vuelta cuando esté libre', 'Desvío de camiones'],
       },
       correctIndex: 2,
@@ -618,7 +618,7 @@ export const PENNSYLVANIA_SPEC: StateExamSpec = {
       signCode: 'work-zone',
       prompt: { en: 'In an active Pennsylvania work zone marked by orange signs, what lighting rule applies to your vehicle?', es: 'En una zona de obras activa en Pensilvania marcada con señales naranjas, ¿qué regla adicional de luces aplica?' },
       options: {
-        en: ['Turn all lights off', 'Use high beams at all times', 'Use parking lights only', 'Turn on your headlights (even in daylight) and watch for workers — fines double'],
+        en: ['Turn all lights off', 'Use high beams at all times', 'Use parking lights only', 'Turn on your headlights (even in daylight) and watch for workers; fines double'],
         es: ['Apagar todas las luces', 'Usar luces altas siempre', 'Solo luces de estacionamiento', 'Encender luces delanteras (incluso de día) y vigilar trabajadores'],
       },
       correctIndex: 3,

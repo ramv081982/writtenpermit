@@ -496,8 +496,8 @@ export default function PermitSimulator({
                     )}
                     <p style={{ margin: '0 0 4px', fontSize: '0.86rem', color: ok ? 'var(--correct-text)' : 'var(--wrong-text)' }}>
                       {isEs ? 'Tu respuesta' : 'Your answer'}:{' '}
-                      {typeof chosen === 'number' ? `${LETTERS[chosen]} — ${q.options[locale][chosen]}` : isEs ? 'Sin responder' : 'Unanswered'}{' '}
-                      | {isEs ? 'Correcta' : 'Correct'}: {LETTERS[q.correctIndex]} — {q.options[locale][q.correctIndex]}
+                      {typeof chosen === 'number' ? `${LETTERS[chosen]}: ${q.options[locale][chosen]}` : isEs ? 'Sin responder' : 'Unanswered'}{' '}
+                      | {isEs ? 'Correcta' : 'Correct'}: {LETTERS[q.correctIndex]}; {q.options[locale][q.correctIndex]}
                     </p>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--ink-secondary)' }}>
                       {q.explanation[locale]}{' '}

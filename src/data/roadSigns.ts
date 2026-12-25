@@ -85,7 +85,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
       en: [
         'Authorized vehicles may proceed slowly',
         'Road is closed for weekend repairs only',
-        'Do not enter — traffic is moving toward you',
+        'Do not enter; traffic is moving toward you',
         'No parking past this point',
       ],
       es: [
@@ -110,7 +110,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
       es: 'Rectángulo rojo horizontal: advierte que circulas en sentido contrario.',
     },
     actionRequired: {
-      en: 'You are driving against traffic. Pull safely to the shoulder, stop, and turn around only when clear — never continue forward.',
+      en: 'You are driving against traffic. Pull safely to the shoulder, stop, and turn around only when clear; never continue forward.',
       es: 'Vas en sentido contrario al tráfico. Oríllate de forma segura, detente y da vuelta solo cuando esté despejado.',
     },
     options: {
@@ -182,13 +182,13 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
         'U-turns allowed during daylight only',
         'Sharp curve ahead to the left',
         'Do not make a U-turn here',
-        'Detour ahead — follow arrow',
+        'Detour ahead; follow arrow',
       ],
       es: [
         'Se permiten vueltas en U solo de día',
         'Curva cerrada a la izquierda',
         'Prohibido dar vuelta en U aquí',
-        'Desvío adelante — sigue la flecha',
+        'Desvío adelante; sigue la flecha',
       ],
     },
     correctIndex: 2,
@@ -277,14 +277,14 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
       en: [
         'Public park or picnic area ahead',
         'Hospital emergency entrance ahead',
-        'Pedestrian mall — cars prohibited',
-        'School zone or school crossing ahead — slow down and watch for children',
+        'Pedestrian mall; cars prohibited',
+        'School zone or school crossing ahead; slow down and watch for children',
       ],
       es: [
         'Parque público o área de picnic adelante',
         'Entrada de emergencias de un hospital',
-        'Paseo peatonal — autos prohibidos',
-        'Zona escolar o cruce escolar adelante — baja la velocidad y vigila niños',
+        'Paseo peatonal; autos prohibidos',
+        'Zona escolar o cruce escolar adelante; baja la velocidad y vigila niños',
       ],
     },
     correctIndex: 3,
@@ -308,13 +308,13 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
     options: {
       en: [
         'Four-way road intersection ahead',
-        'Railroad crossing ahead — slow down and watch for trains',
+        'Railroad crossing ahead; slow down and watch for trains',
         'No passing zone ahead',
         'Rest area with fuel ahead',
       ],
       es: [
         'Intersección de cuatro caminos más adelante',
-        'Cruce de tren más adelante — reduce velocidad y mira ambos lados',
+        'Cruce de tren más adelante; reduce velocidad y mira ambos lados',
         'Zona de no rebasar más adelante',
         'Área de descanso con combustible',
       ],
@@ -339,13 +339,13 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
     },
     options: {
       en: [
-        'Treat like a YIELD sign — look both ways and yield to trains at the tracks',
+        'Treat like a YIELD sign; look both ways and yield to trains at the tracks',
         'Cross quickly because the crossing is inactive',
         'Divided highway begins ahead',
         'Two-way street merges ahead',
       ],
       es: [
-        'Trátala como CEDA EL PASO — mira ambos lados y deja pasar al tren',
+        'Trátala como CEDA EL PASO; mira ambos lados y deja pasar al tren',
         'Cruza rápido porque la vía está fuera de uso',
         'Inicia una carretera dividida',
         'Dos carriles se unen más adelante',
@@ -373,13 +373,13 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
       en: [
         'Pedestrians prohibited on this road',
         'Hiking trail parking ahead',
-        'Watch for pedestrians crossing — slow down and be ready to stop',
+        'Watch for pedestrians crossing; slow down and be ready to stop',
         'Jogging track inside park only',
       ],
       es: [
         'Peatones prohibidos en esta carretera',
         'Estacionamiento para senderismo adelante',
-        'Cruce peatonal — baja la velocidad y prepárate para ceder el paso',
+        'Cruce peatonal; baja la velocidad y prepárate para ceder el paso',
         'Pista para correr dentro del parque',
       ],
     },
@@ -406,13 +406,13 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
         'Winding mountain pass ahead',
         'Car wash exit ahead',
         'Rough gravel surface ahead',
-        'Slippery pavement when wet — slow down and avoid hard braking',
+        'Slippery pavement when wet; slow down and avoid hard braking',
       ],
       es: [
         'Camino de montaña con muchas curvas',
         'Salida de autolavado más adelante',
         'Superficie de grava suelta adelante',
-        'Pavimento resbaloso cuando está mojado — baja la velocidad y no frenes brusco',
+        'Pavimento resbaloso cuando está mojado; baja la velocidad y no frenes brusco',
       ],
     },
     correctIndex: 3,
@@ -436,13 +436,13 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
     options: {
       en: [
         'Right lane turns right only',
-        'Traffic is merging from the right — adjust speed and stay alert',
+        'Traffic is merging from the right; adjust speed and stay alert',
         'Road splits into two highways',
         'Two-way traffic begins ahead',
       ],
       es: [
         'El carril derecho solo gira a la derecha',
-        'Tránsito incorporándose por la derecha — ajusta tu velocidad y estate alerta',
+        'Tránsito incorporándose por la derecha; ajusta tu velocidad y estate alerta',
         'La carretera se divide en dos',
         'Inicia tránsito en ambos sentidos',
       ],
@@ -469,13 +469,13 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
       en: [
         'Right turn prohibited',
         'Side road intersects from the right',
-        'Road curves right ahead — slow down before entering',
+        'Road curves right ahead; slow down before entering',
         'Freeway exit ramp on right',
       ],
       es: [
         'Prohibido girar a la derecha',
         'Calle lateral entra por la derecha',
-        'Curva a la derecha adelante — reduce velocidad antes de entrar',
+        'Curva a la derecha adelante; reduce velocidad antes de entrar',
         'Salida de autopista a la derecha',
       ],
     },
@@ -499,13 +499,13 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
     },
     options: {
       en: [
-        'Road work ahead — slow down and watch for workers and lane shifts',
+        'Road work ahead; slow down and watch for workers and lane shifts',
         'Permanent detour for trucks only',
         'Scenic overlook parking ahead',
         'Normal highway speed applies',
       ],
       es: [
-        'Obra en la vía adelante — reduce velocidad y vigila trabajadores',
+        'Obra en la vía adelante; reduce velocidad y vigila trabajadores',
         'Desvío permanente solo para camiones',
         'Mirador panorámico más adelante',
         'Aplica la velocidad normal de autopista',
@@ -534,13 +534,13 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
         'Yield to traffic from the left',
         'Begin passing lane here',
         'Slow-moving vehicle turnout ahead',
-        'Start of a no-passing zone — do not pass',
+        'Start of a no-passing zone; do not pass',
       ],
       es: [
         'Cede el paso al tráfico de la izquierda',
         'Inicia carril para rebasar aquí',
         'Bahía para vehículos lentos adelante',
-        'Inicio de zona de no rebasar — prohibido adelantar',
+        'Inicio de zona de no rebasar; prohibido adelantar',
       ],
     },
     correctIndex: 3,
@@ -601,7 +601,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
       en: [
         'You may turn right on red if no pedestrians are present',
         'Yield on red and proceed slowly',
-        'Wait for a green light — turning on a red signal is prohibited here',
+        'Wait for a green light; turning on a red signal is prohibited here',
         'Only buses may turn while the light is red',
       ],
       es: [
@@ -893,7 +893,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
       en: [
         'Traffic signals ahead are out of service',
         'Flashing yellow school light zone only',
-        'Traffic control signal ahead — be ready to stop',
+        'Traffic control signal ahead; be ready to stop',
         'Three-lane expressway begins ahead',
       ],
       es: [
@@ -924,9 +924,9 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
     options: {
       en: [
         'Divided highway ends and two-way traffic begins',
-        'Bridge narrows ahead — yield to oncoming traffic',
+        'Bridge narrows ahead; yield to oncoming traffic',
         'Exit ramp splits to the left only',
-        'Divided highway begins ahead — keep right of the median',
+        'Divided highway begins ahead; keep right of the median',
       ],
       es: [
         'Termina la carretera dividida y comienza doble sentido',
@@ -955,7 +955,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
     },
     options: {
       en: [
-        'Divided highway ends ahead — prepare for two-way undivided traffic',
+        'Divided highway ends ahead; prepare for two-way undivided traffic',
         'One-way freeway begins ahead',
         'Right lane exits to a rest stop',
         'Divided highway with physical barrier starts ahead',
@@ -988,7 +988,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
     options: {
       en: [
         'Two lanes continue in your same direction',
-        'Road ahead carries two-way traffic — stay right and watch oncoming cars',
+        'Road ahead carries two-way traffic; stay right and watch oncoming cars',
         'Passing lane opens on the left',
         'Reversible toll lanes operate ahead',
       ],
@@ -1021,7 +1021,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
       en: [
         'New right exit lane opens ahead',
         'Traffic enters from a right ramp',
-        'Right lane ends ahead — merge safely to the left',
+        'Right lane ends ahead; merge safely to the left',
         'Narrow bridge for motorcycles only',
       ],
       es: [
@@ -1054,7 +1054,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
         'Road becomes slippery only when raining',
         'Single sharp left turn ahead',
         'Detour around roadwork ahead',
-        'Series of curves (winding road) ahead — slow down and stay in lane',
+        'Series of curves (winding road) ahead; slow down and stay in lane',
       ],
       es: [
         'El pavimento se vuelve resbaladizo solo al llover',
@@ -1083,7 +1083,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
     },
     options: {
       en: [
-        'Roundabout ahead — slow down, yield to traffic inside, and go counter-clockwise',
+        'Roundabout ahead; slow down, yield to traffic inside, and go counter-clockwise',
         'U-turns mandatory at this intersection',
         'Recycling station entrance ahead',
         'Traffic circles clockwise around the island',
@@ -1116,7 +1116,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
     options: {
       en: [
         'Hospital emergency room directly ahead',
-        'Another road crosses yours ahead — watch carefully for cross traffic',
+        'Another road crosses yours ahead; watch carefully for cross traffic',
         'Four-way stop where you always have right-of-way',
         'Railroad tracks cross perpendicular ahead',
       ],
@@ -1149,7 +1149,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
       en: [
         'Toll plaza ahead on the expressway',
         'Truck crossing from both sides',
-        'Your road ends ahead — slow down and prepare to turn left or right',
+        'Your road ends ahead; slow down and prepare to turn left or right',
         'Temporary tunnel entrance ahead',
       ],
       es: [
@@ -1182,7 +1182,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
         'Truck parking lot on the right',
         'Steep uphill climb where you must accelerate',
         'Heavy trucks prohibited beyond this point',
-        'Steep downhill grade ahead — slow down, use lower gear, watch slow trucks',
+        'Steep downhill grade ahead; slow down, use lower gear, watch slow trucks',
       ],
       es: [
         'Estacionamiento de camiones a la derecha',
@@ -1206,12 +1206,12 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
       es: 'Rombo amarillo con silueta de venado: advierte cruces frecuentes de fauna silvestre.',
     },
     actionRequired: {
-      en: 'Stay alert and scan both roadsides—especially at dawn and dusk. If one deer crosses, expect others to follow closely behind.',
+      en: 'Stay alert and scan both roadsides; especially at dawn and dusk. If one deer crosses, expect others to follow closely behind.',
       es: 'Mantente alerta y observa las orillas, sobre todo al amanecer y atardecer. Si cruza un venado, espera que otros lo sigan detrás.',
     },
     options: {
       en: [
-        'Wildlife crossing zone — slow down and scan roadsides, especially at dusk/dawn',
+        'Wildlife crossing zone; slow down and scan roadsides, especially at dusk/dawn',
         'Zoo or wildlife sanctuary exit ahead',
         'Hunting prohibited along the shoulder',
         'Equestrian bridle path only',
@@ -1244,7 +1244,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
     options: {
       en: [
         'Minimum speed is 12 mph in the tunnel',
-        'Bridge or overpass height limit ahead — do not enter if taller than posted',
+        'Bridge or overpass height limit ahead; do not enter if taller than posted',
         'Road width narrows to 12 feet 6 inches',
         'Maximum gross weight of 12.6 tons',
       ],
@@ -1318,7 +1318,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
         'School crossing guard ahead',
         'Parade route closed on weekends',
         'Road workers present only at night',
-        'Work zone flagger ahead — slow down and obey their STOP/SLOW signals',
+        'Work zone flagger ahead; slow down and obey their STOP/SLOW signals',
       ],
       es: [
         'Guardia escolar peatonal adelante',
@@ -1347,7 +1347,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
     },
     options: {
       en: [
-        'Temporary alternate route around a road closure — follow the arrow',
+        'Temporary alternate route around a road closure; follow the arrow',
         'Permanent scenic bypass to a state park',
         'One-way street restricted to delivery trucks',
         'Emergency shoulder lane open for passing',
@@ -1442,7 +1442,7 @@ export const ROAD_SIGNS: readonly RoadSignItem[] = [
       es: 'Fondo marrón con texto o símbolos blancos: reservado para parques públicos, recreación y sitios históricos o culturales.',
     },
     actionRequired: {
-      en: 'Provides directional guidance toward state/national parks, campgrounds, or cultural sites—expect slower turning vehicles, RVs, and pedestrians near entrances.',
+      en: 'Provides directional guidance toward state/national parks, campgrounds, or cultural sites; expect slower turning vehicles, RVs, and pedestrians near entrances.',
       es: 'Orienta hacia parques estatales/nacionales, campamentos o sitios culturales; espera autos más lentos, casas rodantes y peatones cerca de los accesos.',
     },
     options: {

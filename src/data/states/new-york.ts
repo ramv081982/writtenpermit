@@ -518,7 +518,7 @@ export const NEW_YORK_SPEC: StateExamSpec = {
       },
       correctIndex: 1,
       explanation: {
-        en: 'New York requires every occupant—front seat and back seat, adult or child—to buckle up (with proper child restraints for young children).',
+        en: 'New York requires every occupant (front seat and back seat, adult or child)to buckle up (with proper child restraints for young children).',
         es: 'Nueva York exige cinturón a todos los pasajeros delanteros y traseros de cualquier edad (y sillas adecuadas para niños).',
       },
       manualYear: 2026,
@@ -567,7 +567,7 @@ export const NEW_YORK_SPEC: StateExamSpec = {
       signCode: 'do-not-enter',
       prompt: { en: 'Where is this sign posted and what does it mean?', es: '¿Qué te prohíbe esta señal cuadrada con círculo rojo?' },
       options: {
-        en: ['Do not enter — oncoming traffic flows toward you on a one-way street or ramp', 'No parking during snow', 'Trucks prohibited', 'Dead end street'],
+        en: ['Do not enter; oncoming traffic flows toward you on a one-way street or ramp', 'No parking during snow', 'Trucks prohibited', 'Dead end street'],
         es: ['Prohibido entrar: el tránsito circula hacia ti en vía o rampa de un sentido', 'No estacionar con nieve', 'Prohibidos camiones', 'Calle cerrada'],
       },
       correctIndex: 0,

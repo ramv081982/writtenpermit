@@ -114,7 +114,7 @@ export const NORTH_CAROLINA_SPEC: StateExamSpec = {
         es: '¿Con cuánto se aprueba el examen escrito del DMV en Carolina del Norte?',
       },
       a: {
-        en: '80% — at least 20 out of 25 questions correct. If you fail, you must wait 7 calendar days to retest.',
+        en: '80%; at least 20 out of 25 questions correct. If you fail, you must wait 7 calendar days to retest.',
         es: '80%: mínimo 20 de 25 preguntas correctas. Si repruebas, debes esperar 7 días calendario.',
       },
     },
@@ -185,7 +185,7 @@ export const NORTH_CAROLINA_SPEC: StateExamSpec = {
         en: 'Under North Carolina’s Zero Tolerance law, how much alcohol is a driver under age 21 allowed to have in their system?',
         es: 'Bajo la ley de Tolerancia Cero de Carolina del Norte, ¿qué nivel de alcohol se permite en conductores menores de 21 años?',
       },
-      options: { en: ['Up to 0.04%', 'Up to 0.02%', '0.00% — any measurable alcohol revokes driving privileges', '0.05%'], es: ['Hasta 0.04%', 'Hasta 0.02%', '0.00%: cualquier alcohol medible revoca el permiso', '0.05%'] },
+      options: { en: ['Up to 0.04%', 'Up to 0.02%', '0.00%; any measurable alcohol revokes driving privileges', '0.05%'], es: ['Hasta 0.04%', 'Hasta 0.02%', '0.00%: cualquier alcohol medible revoca el permiso', '0.05%'] },
       correctIndex: 2,
       explanation: {
         en: 'North Carolina enforces a strict 0.00% rule under age 21: driving after consuming any alcohol or drugs leads to immediate license revocation.',
@@ -579,7 +579,7 @@ export const NORTH_CAROLINA_SPEC: StateExamSpec = {
       signCode: 'railroad-advance',
       prompt: { en: 'What does this circular yellow sign warn of?', es: '¿De qué advierte esta señal circular amarilla?' },
       options: {
-        en: ['Roundabout ahead', 'Dead end', 'Railroad crossing ahead — slow down, look, and listen', 'No U-turn'],
+        en: ['Roundabout ahead', 'Dead end', 'Railroad crossing ahead; slow down, look, and listen', 'No U-turn'],
         es: ['Glorieta adelante', 'Calle sin salida', 'Cruce ferroviario adelante: baja velocidad, mira y escucha', 'Prohibido retorno'],
       },
       correctIndex: 2,
