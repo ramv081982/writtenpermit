@@ -235,7 +235,7 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
       const privacyBtn = document.getElementById('footer-privacy-btn');
       if (privacyBtn) {
         privacyBtn.addEventListener('click', () => {
-          window.dispatchEvent(new CustomEvent('permitcommons:open-privacy'));
+          window.dispatchEvent(new CustomEvent('writtenpermit:open-privacy'));
         });
       }
     </script>

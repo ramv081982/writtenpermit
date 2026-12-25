@@ -1,5 +1,5 @@
-Contact: mailto:hello@permitcommons.org
+Contact: mailto:hello@writtenpermit.com
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en, es
-Canonical: https://permitcommons.org/.well-known/security.txt
-Policy: https://permitcommons.org/privacy-policy/
+Canonical: https://writtenpermit.com/.well-known/security.txt
+Policy: https://writtenpermit.com/privacy-policy/

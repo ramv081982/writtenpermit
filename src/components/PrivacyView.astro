@@ -13,10 +13,10 @@ const contactHref = isEs ? '/es/contacto/' : '/contact/';
 const methHref = isEs ? '/es/metodologia/' : '/methodology/';
 const effectiveDate = isEs ? '23 de diciembre de 2026' : 'December 23, 2026';
 
-const title = isEs ? 'Política de Privacidad | PermitCommons' : 'Privacy Policy | PermitCommons';
+const title = isEs ? 'Política de Privacidad | WrittenPermit' : 'Privacy Policy | WrittenPermit';
 const description = isEs
-  ? 'Política de privacidad completa de PermitCommons: inventario de almacenamiento local, cero cookies de anuncios, analítica opcional, GPC, CCPA/CPRA, TDPSA, FDBR, NJDPA, GDPR y COPPA.'
-  : 'Comprehensive PermitCommons Privacy Policy: exact localStorage inventory, zero ad cookies, opt-in analytics, GPC, CCPA/CPRA, TDPSA, FDBR, NJDPA, GDPR, and COPPA.';
+  ? 'Política de privacidad completa de WrittenPermit: inventario de almacenamiento local, cero cookies de anuncios, analítica opcional, GPC, CCPA/CPRA, TDPSA, FDBR, NJDPA, GDPR y COPPA.'
+  : 'Comprehensive WrittenPermit Privacy Policy: exact localStorage inventory, zero ad cookies, opt-in analytics, GPC, CCPA/CPRA, TDPSA, FDBR, NJDPA, GDPR, and COPPA.';
 
 const sections = isEs
   ? [
@@ -142,37 +142,37 @@ const sections = isEs
                 </thead>
                 <tbody>
                   <tr>
-                    <td><code>permitcommons_active_state</code></td>
+                    <td><code>writtenpermit_active_state</code></td>
                     <td>Recuerda el último estado seleccionado en el Panel de Estudio.</td>
                     <td>Solo en tu navegador; borrable en cualquier momento.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_mastered_&lt;estado&gt;</code></td>
+                    <td><code>writtenpermit_mastered_&lt;estado&gt;</code></td>
                     <td>Lista de IDs de preguntas respondidas correctamente para calcular tu porcentaje de dominio.</td>
                     <td>Solo en tu navegador; no sale del dispositivo.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_missed_&lt;estado&gt;</code></td>
+                    <td><code>writtenpermit_missed_&lt;estado&gt;</code></td>
                     <td>Lista de IDs de preguntas falladas para alimentar tu Banco personal de errores.</td>
                     <td>Solo en tu navegador; se limpia al acertar o reiniciar.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_scores_&lt;estado&gt;</code></td>
+                    <td><code>writtenpermit_scores_&lt;estado&gt;</code></td>
                     <td>Últimos 8 resultados de sesiones calificadas (modo, fecha y puntaje).</td>
                     <td>Solo en tu navegador; máximo 8 registros por estado.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_signs_mastered</code></td>
+                    <td><code>writtenpermit_signs_mastered</code></td>
                     <td>IDs de señales de tránsito MUTCD respondidas correctamente.</td>
                     <td>Solo en tu navegador.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_lab_mastered</code></td>
+                    <td><code>writtenpermit_lab_mastered</code></td>
                     <td>IDs de los 8 escenarios del Laboratorio Vial completados correctamente.</td>
                     <td>Solo en tu navegador.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_privacy_v1</code></td>
+                    <td><code>writtenpermit_privacy_v1</code></td>
                     <td>Guarda tu elección sobre analítica opcional (<code>essential</code> o <code>accepted</code>).</td>
                     <td>Solo en tu navegador.</td>
                   </tr>
@@ -289,37 +289,37 @@ const sections = isEs
                 </thead>
                 <tbody>
                   <tr>
-                    <td><code>permitcommons_active_state</code></td>
+                    <td><code>writtenpermit_active_state</code></td>
                     <td>Remembers your last selected state in the Study Dashboard.</td>
                     <td>On-device only; clearable anytime.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_mastered_&lt;state&gt;</code></td>
+                    <td><code>writtenpermit_mastered_&lt;state&gt;</code></td>
                     <td>Question IDs answered correctly to display your readiness ring.</td>
                     <td>On-device only; never leaves your browser.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_missed_&lt;state&gt;</code></td>
+                    <td><code>writtenpermit_missed_&lt;state&gt;</code></td>
                     <td>Question IDs missed so you can review them in your Mistake Bank.</td>
                     <td>On-device only; cleared when answered right or reset.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_scores_&lt;state&gt;</code></td>
+                    <td><code>writtenpermit_scores_&lt;state&gt;</code></td>
                     <td>Last 8 graded practice or official mock exam scores per state.</td>
                     <td>On-device only; capped at 8 entries per state.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_signs_mastered</code></td>
+                    <td><code>writtenpermit_signs_mastered</code></td>
                     <td>MUTCD road sign IDs answered correctly in the visual sign drill.</td>
                     <td>On-device only.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_lab_mastered</code></td>
+                    <td><code>writtenpermit_lab_mastered</code></td>
                     <td>Completed interactive Road Scenario Lab module IDs (0–8).</td>
                     <td>On-device only.</td>
                   </tr>
                   <tr>
-                    <td><code>permitcommons_privacy_v1</code></td>
+                    <td><code>writtenpermit_privacy_v1</code></td>
                     <td>Stores your optional analytics preference (<code>essential</code> or <code>accepted</code>).</td>
                     <td>On-device only.</td>
                   </tr>
@@ -413,7 +413,7 @@ const sections = isEs
     const openBtn = document.getElementById('legal-open-privacy');
     if (openBtn) {
       openBtn.addEventListener('click', () => {
-        window.dispatchEvent(new CustomEvent('permitcommons:open-privacy'));
+        window.dispatchEvent(new CustomEvent('writtenpermit:open-privacy'));
       });
     }
 
@@ -425,14 +425,14 @@ const sections = isEs
           const toDelete = [];
           for (let i = 0; i < window.localStorage.length; i++) {
             const k = window.localStorage.key(i);
-            if (k && k.startsWith('permitcommons_')) toDelete.push(k);
+            if (k && k.startsWith('writtenpermit_')) toDelete.push(k);
           }
           for (const k of toDelete) window.localStorage.removeItem(k);
-          window.dispatchEvent(new CustomEvent('permitcommons:progress-updated'));
+          window.dispatchEvent(new CustomEvent('writtenpermit:progress-updated'));
           statusBox.hidden = false;
           statusBox.textContent = isEs
-            ? `Listo: se eliminaron ${toDelete.length} claves locales de PermitCommons en este navegador.`
-            : `Done: removed ${toDelete.length} local PermitCommons storage entries from this browser.`;
+            ? `Listo: se eliminaron ${toDelete.length} claves locales de WrittenPermit en este navegador.`
+            : `Done: removed ${toDelete.length} local WrittenPermit storage entries from this browser.`;
         } catch {
           statusBox.hidden = false;
           statusBox.textContent = isEs

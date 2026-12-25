@@ -9,7 +9,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
-const title = isEs ? 'Reportar un error o cambio legal | PermitCommons' : 'Report an Outdated Rule | PermitCommons';
+const title = isEs ? 'Reportar un error o cambio legal | WrittenPermit' : 'Report an Outdated Rule | WrittenPermit';
 const description = isEs
   ? 'Ayuda a mantener las preguntas actualizadas reportando cambios en el manual oficial .gov de tu estado.'
   : 'Help keep our free practice banks accurate by reporting updated state handbook rules or typos.';
@@ -88,7 +88,7 @@ const description = isEs
     let formatted = '';
 
     if (form && status && copyBtn) {
-      const email = form.dataset.email || 'hello@permitcommons.org';
+      const email = form.dataset.email || 'hello@writtenpermit.com';
       const isEs = form.dataset.locale === 'es';
 
       form.addEventListener('submit', (e) => {
@@ -100,7 +100,7 @@ const description = isEs
         const message = String(fd.get('message') || '').trim();
 
         formatted = `State: ${state}\nQuestion ID: ${qid || 'N/A'}\nSource URL: ${source || 'N/A'}\n\n${message}`;
-        const mailto = `mailto:${email}?subject=${encodeURIComponent(`[PermitCommons] ${state} report`)}&body=${encodeURIComponent(formatted)}`;
+        const mailto = `mailto:${email}?subject=${encodeURIComponent(`[WrittenPermit] ${state} report`)}&body=${encodeURIComponent(formatted)}`;
 
         status.style.display = 'block';
         status.textContent = '';

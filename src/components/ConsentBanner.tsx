@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { Locale } from '../types/permit';
 
-const CONSENT_KEY = 'permitcommons_privacy_v1';
+const CONSENT_KEY = 'writtenpermit_privacy_v1';
 
 interface ConsentBannerProps {
   readonly locale: Locale;
@@ -17,7 +17,7 @@ declare global {
 
 function loadAnalytics(measurementId: string) {
   if (!measurementId || typeof document === 'undefined') return;
-  if (document.querySelector('script[data-permitcommons-ga="true"]')) return;
+  if (document.querySelector('script[data-writtenpermit-ga="true"]')) return;
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag(...args: unknown[]) {
@@ -29,7 +29,7 @@ function loadAnalytics(measurementId: string) {
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-  script.dataset.permitcommonsGa = 'true';
+  script.dataset.writtenpermitGa = 'true';
   document.head.appendChild(script);
 }
 
@@ -41,8 +41,8 @@ export default function ConsentBanner({ locale, gaMeasurementId }: ConsentBanner
   useEffect(() => {
     if (!gaMeasurementId) {
       const handleOpen = () => setVisible(true);
-      window.addEventListener('permitcommons:open-privacy', handleOpen);
-      return () => window.removeEventListener('permitcommons:open-privacy', handleOpen);
+      window.addEventListener('writtenpermit:open-privacy', handleOpen);
+      return () => window.removeEventListener('writtenpermit:open-privacy', handleOpen);
     }
 
     const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
@@ -68,8 +68,8 @@ export default function ConsentBanner({ locale, gaMeasurementId }: ConsentBanner
     }
 
     const handleOpen = () => setVisible(true);
-    window.addEventListener('permitcommons:open-privacy', handleOpen);
-    return () => window.removeEventListener('permitcommons:open-privacy', handleOpen);
+    window.addEventListener('writtenpermit:open-privacy', handleOpen);
+    return () => window.removeEventListener('writtenpermit:open-privacy', handleOpen);
   }, [gaMeasurementId]);
 
   function save(next: 'accepted' | 'essential') {
@@ -96,8 +96,8 @@ export default function ConsentBanner({ locale, gaMeasurementId }: ConsentBanner
         <p>
           <strong>{isEs ? 'Privacidad simple:' : 'Simple privacy:'}</strong>{' '}
           {isEs
-            ? 'PermitCommons no usa cookies de anuncios ni rastreadores. Tu progreso de estudio se guarda solo en tu navegador.'
-            : 'PermitCommons uses zero ad cookies and zero third-party ad trackers. Your study progress stays locally in your browser.'}{' '}
+            ? 'WrittenPermit no usa cookies de anuncios ni rastreadores. Tu progreso de estudio se guarda solo en tu navegador.'
+            : 'WrittenPermit uses zero ad cookies and zero third-party ad trackers. Your study progress stays locally in your browser.'}{' '}
           <a href={policyHref}>{isEs ? 'Política de privacidad' : 'Privacy Policy'}</a>.
         </p>
         <button type="button" className="btn btn-amber btn-sm" onClick={() => setVisible(false)}>

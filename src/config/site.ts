@@ -1,15 +1,15 @@
 export const SITE = {
-  name: 'PermitCommons',
-  domain: 'permitcommons.org',
-  url: (import.meta.env.PUBLIC_SITE_URL || 'https://permitcommons.org').replace(/\/$/, ''),
-  contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL || 'hello@permitcommons.org',
+  name: 'WrittenPermit',
+  domain: 'writtenpermit.com',
+  url: (import.meta.env.PUBLIC_SITE_URL || 'https://writtenpermit.com').replace(/\/$/, ''),
+  contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL || 'hello@writtenpermit.com',
   donationUrl: import.meta.env.PUBLIC_DONATION_URL || '',
   gaMeasurementId: import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '',
   year: 2026,
-  lastVerified: '2026-12-23',
+  lastVerified: '2026-12-25',
   tagline: {
-    en: 'Written driving test practice tied directly to official U.S. state handbooks.',
-    es: 'Práctica para el examen escrito de manejo basada en manuales oficiales de EE. UU.',
+    en: 'Free written driving permit test practice tied directly to official U.S. state handbooks.',
+    es: 'Práctica gratuita para el examen escrito de manejo basada en manuales oficiales de EE. UU.',
   },
 } as const;
 

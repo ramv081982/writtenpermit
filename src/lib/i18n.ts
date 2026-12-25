@@ -58,7 +58,7 @@ export const UI_COPY = {
     footerStudy: '10 State Permit Tests',
     footerResources: 'Study Tools',
     footerProject: 'Project & Legal',
-    footerAbout: 'About PermitCommons',
+    footerAbout: 'About WrittenPermit',
     footerMethodology: 'Verification Methodology',
     footerContact: 'Report an Error',
     footerPrivacy: 'Privacy Policy',

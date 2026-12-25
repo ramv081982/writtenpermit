@@ -1,4 +1,4 @@
-# PermitCommons
+# WrittenPermit
 
 Free, bilingual (EN / ES) U.S. driver permit practice tests with direct `.gov` handbook citations, original MUTCD-style SVG road signs, and optional voluntary donations. Zero paywalls, zero registration, zero ad trackers.
 
@@ -17,10 +17,10 @@ All deployment values are configurable via environment variables (see `.env.exam
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `PUBLIC_SITE_URL` | Final purchased domain URL | `https://permitcommons.org` |
+| `PUBLIC_SITE_URL` | Final purchased domain URL | `https://writtenpermit.com` |
 | `PUBLIC_DONATION_URL` | Ko-fi / Buy Me a Coffee / Stripe Payment Link | Disabled until set |
 | `PUBLIC_GA_MEASUREMENT_ID` | Optional consent-gated GA4 ID (respects GPC) | Disabled until set |
-| `PUBLIC_CONTACT_EMAIL` | Destination email for rule reports & legal notices | `hello@permitcommons.org` |
+| `PUBLIC_CONTACT_EMAIL` | Destination email for rule reports & legal notices | `hello@writtenpermit.com` |
 
 When switching domains, also update the sitemap domain in `public/robots.txt` and `public/.well-known/security.txt`.
 

@@ -338,8 +338,8 @@ export default function RoadScenarioLab({ locale, compactHome = false, fullLabHr
       setMasteredIds(getLabMasteredIds());
     }
     sync();
-    window.addEventListener('permitcommons:progress-updated', sync);
-    return () => window.removeEventListener('permitcommons:progress-updated', sync);
+    window.addEventListener('writtenpermit:progress-updated', sync);
+    return () => window.removeEventListener('writtenpermit:progress-updated', sync);
   }, []);
 
   const masteredSet = new Set(masteredIds);

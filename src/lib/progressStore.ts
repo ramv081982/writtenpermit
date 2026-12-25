@@ -14,9 +14,9 @@ export interface StateProgressSnapshot {
   readonly signsMasteredIds: readonly string[];
 }
 
-const ACTIVE_STATE_KEY = 'permitcommons_active_state';
-const SIGNS_MASTERED_KEY = 'permitcommons_signs_mastered';
-const LAB_MASTERED_KEY = 'permitcommons_lab_mastered';
+const ACTIVE_STATE_KEY = 'writtenpermit_active_state';
+const SIGNS_MASTERED_KEY = 'writtenpermit_signs_mastered';
+const LAB_MASTERED_KEY = 'writtenpermit_lab_mastered';
 
 function readJsonArray<T>(key: string): T[] {
   if (typeof window === 'undefined') return [];
@@ -34,7 +34,7 @@ function writeJson(key: string, value: unknown): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
-    window.dispatchEvent(new CustomEvent('permitcommons:progress-updated'));
+    window.dispatchEvent(new CustomEvent('writtenpermit:progress-updated'));
   } catch {
     // Ignore storage quota or privacy-mode errors
   }
@@ -42,16 +42,16 @@ function writeJson(key: string, value: unknown): void {
 
 export function getStateProgress(stateSlug: string): StateProgressSnapshot {
   return {
-    masteredIds: readJsonArray<string>(`permitcommons_mastered_${stateSlug}`),
-    missedIds: readJsonArray<string>(`permitcommons_missed_${stateSlug}`),
-    scores: readJsonArray<SavedScore>(`permitcommons_scores_${stateSlug}`).slice(0, 8),
+    masteredIds: readJsonArray<string>(`writtenpermit_mastered_${stateSlug}`),
+    missedIds: readJsonArray<string>(`writtenpermit_missed_${stateSlug}`),
+    scores: readJsonArray<SavedScore>(`writtenpermit_scores_${stateSlug}`).slice(0, 8),
     signsMasteredIds: readJsonArray<string>(SIGNS_MASTERED_KEY),
   };
 }
 
 export function recordQuestionOutcome(stateSlug: string, questionId: string, isCorrect: boolean): void {
-  const masteredKey = `permitcommons_mastered_${stateSlug}`;
-  const missedKey = `permitcommons_missed_${stateSlug}`;
+  const masteredKey = `writtenpermit_mastered_${stateSlug}`;
+  const missedKey = `writtenpermit_missed_${stateSlug}`;
   const mastered = new Set(readJsonArray<string>(masteredKey));
   const missed = new Set(readJsonArray<string>(missedKey));
 
@@ -66,7 +66,7 @@ export function recordQuestionOutcome(stateSlug: string, questionId: string, isC
     try {
       window.localStorage.setItem(masteredKey, JSON.stringify(Array.from(mastered)));
       window.localStorage.setItem(missedKey, JSON.stringify(Array.from(missed)));
-      window.dispatchEvent(new CustomEvent('permitcommons:progress-updated'));
+      window.dispatchEvent(new CustomEvent('writtenpermit:progress-updated'));
     } catch {
       // Ignore storage errors
     }
@@ -78,9 +78,9 @@ export function recordBatchOutcomes(
   outcomes: readonly { readonly id: string; readonly isCorrect: boolean }[],
   scoreEntry?: SavedScore
 ): SavedScore[] {
-  const masteredKey = `permitcommons_mastered_${stateSlug}`;
-  const missedKey = `permitcommons_missed_${stateSlug}`;
-  const scoresKey = `permitcommons_scores_${stateSlug}`;
+  const masteredKey = `writtenpermit_mastered_${stateSlug}`;
+  const missedKey = `writtenpermit_missed_${stateSlug}`;
+  const scoresKey = `writtenpermit_scores_${stateSlug}`;
 
   const mastered = new Set(readJsonArray<string>(masteredKey));
   const missed = new Set(readJsonArray<string>(missedKey));
@@ -104,7 +104,7 @@ export function recordBatchOutcomes(
       if (scoreEntry) {
         window.localStorage.setItem(scoresKey, JSON.stringify(nextScores));
       }
-      window.dispatchEvent(new CustomEvent('permitcommons:progress-updated'));
+      window.dispatchEvent(new CustomEvent('writtenpermit:progress-updated'));
     } catch {
       // Ignore storage errors
     }
@@ -123,10 +123,10 @@ export function recordSignOutcome(signId: string, isCorrect: boolean): void {
 export function resetStateProgress(stateSlug: string): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.removeItem(`permitcommons_mastered_${stateSlug}`);
-    window.localStorage.removeItem(`permitcommons_missed_${stateSlug}`);
-    window.localStorage.removeItem(`permitcommons_scores_${stateSlug}`);
-    window.dispatchEvent(new CustomEvent('permitcommons:progress-updated'));
+    window.localStorage.removeItem(`writtenpermit_mastered_${stateSlug}`);
+    window.localStorage.removeItem(`writtenpermit_missed_${stateSlug}`);
+    window.localStorage.removeItem(`writtenpermit_scores_${stateSlug}`);
+    window.dispatchEvent(new CustomEvent('writtenpermit:progress-updated'));
   } catch {
     // Ignore storage errors
   }
@@ -165,7 +165,7 @@ export function resetLabProgress(): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.removeItem(LAB_MASTERED_KEY);
-    window.dispatchEvent(new CustomEvent('permitcommons:progress-updated'));
+    window.dispatchEvent(new CustomEvent('writtenpermit:progress-updated'));
   } catch {
     // Ignore storage errors
   }

@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 
-const siteUrl = process.env.PUBLIC_SITE_URL || 'https://permitcommons.org';
+const siteUrl = process.env.PUBLIC_SITE_URL || 'https://writtenpermit.com';
 
 export default defineConfig({
   site: siteUrl,

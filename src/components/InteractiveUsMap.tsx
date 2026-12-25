@@ -75,8 +75,8 @@ export default function InteractiveUsMap({
       setMasteryBySlug(next);
     }
     syncMastery();
-    window.addEventListener('permitcommons:progress-updated', syncMastery);
-    return () => window.removeEventListener('permitcommons:progress-updated', syncMastery);
+    window.addEventListener('writtenpermit:progress-updated', syncMastery);
+    return () => window.removeEventListener('writtenpermit:progress-updated', syncMastery);
   }, [states]);
 
   function handlePick(slug: string) {

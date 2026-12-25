@@ -251,8 +251,8 @@ export default function PermitSimulator({
 
   function buildReportUrl(q: PermitQuestion): string {
     const subject = isEs
-      ? `[PermitCommons] Reporte de regla (${stateName} / ${q.id})`
-      : `[PermitCommons] Rule report (${stateName} / ${q.id})`;
+      ? `[WrittenPermit] Reporte de regla (${stateName} / ${q.id})`
+      : `[WrittenPermit] Rule report (${stateName} / ${q.id})`;
     const body = isEs
       ? `Estado: ${stateName}\nID pregunta: ${q.id}\nSección citada: ${q.manualSection.es} (${q.manualYear})\nQué debería corregirse:\n`
       : `State: ${stateName}\nQuestion ID: ${q.id}\nCited section: ${q.manualSection.en} (${q.manualYear})\nWhat should be updated:\n`;
@@ -467,7 +467,7 @@ export default function PermitSimulator({
           <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(20, 20, 19, 0.1)', fontSize: '0.88rem', color: 'var(--ink-primary)' }}>
             {isEs ? '¿Te sirvió practicar gratis?' : 'Did this free practice test help?'}{' '}
             <a href={donationHref} style={{ fontWeight: 600 }}>
-              {isEs ? 'Apoyar el proyecto (opcional)' : 'Support PermitCommons (optional)'}
+              {isEs ? 'Apoyar el proyecto (opcional)' : 'Support WrittenPermit (optional)'}
             </a>
           </div>
 

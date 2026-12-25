@@ -209,7 +209,7 @@ export default function SupportWidget({
           </div>
           <div className="support-cta-stack">
             <button type="button" className="btn btn-coral support-main-cta" onClick={handleShare}>
-              {isEs ? 'Compartir PermitCommons ahora →' : 'Share PermitCommons now →'}
+              {isEs ? 'Compartir WrittenPermit ahora →' : 'Share WrittenPermit now →'}
             </button>
             <a href={contactHref} className="btn btn-emerald-soft">
               {isEs ? 'Avisar interés en apoyar / reportar regla' : 'Offer support or flag a rule'}

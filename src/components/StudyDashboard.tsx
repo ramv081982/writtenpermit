@@ -84,8 +84,8 @@ export default function StudyDashboard({
       setLabDoneCount(getLabMasteredIds().length);
     }
     refresh();
-    window.addEventListener('permitcommons:progress-updated', refresh);
-    return () => window.removeEventListener('permitcommons:progress-updated', refresh);
+    window.addEventListener('writtenpermit:progress-updated', refresh);
+    return () => window.removeEventListener('writtenpermit:progress-updated', refresh);
   }, [activeSpec]);
 
   useEffect(() => {
