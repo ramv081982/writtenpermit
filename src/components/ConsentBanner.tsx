@@ -15,8 +15,10 @@ declare global {
   }
 }
 
+const GA_ID_PATTERN = /^G-[A-Z0-9]{6,16}$/;
+
 function loadAnalytics(measurementId: string) {
-  if (!measurementId || typeof document === 'undefined') return;
+  if (!GA_ID_PATTERN.test(measurementId) || typeof document === 'undefined') return;
   if (document.querySelector('script[data-writtenpermit-ga="true"]')) return;
 
   window.dataLayer = window.dataLayer || [];
@@ -28,6 +30,7 @@ function loadAnalytics(measurementId: string) {
 
   const script = document.createElement('script');
   script.async = true;
+  script.referrerPolicy = 'strict-origin-when-cross-origin';
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
   script.dataset.writtenpermitGa = 'true';
   document.head.appendChild(script);

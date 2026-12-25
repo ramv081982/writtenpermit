@@ -53,15 +53,15 @@ const description = isEs
         </div>
         <div>
           <label for="rep-qid" class="field-label">{isEs ? 'ID de pregunta (opcional, ej. ca-01)' : 'Question ID (optional, e.g. ca-01)'}</label>
-          <input id="rep-qid" name="qid" type="text" class="field-input" />
+          <input id="rep-qid" name="qid" type="text" maxlength="24" class="field-input" />
         </div>
         <div>
           <label for="rep-url" class="field-label">{isEs ? 'Enlace oficial .gov (opcional)' : 'Official .gov source link (optional)'}</label>
-          <input id="rep-url" name="source" type="url" class="field-input" placeholder="https://..." />
+          <input id="rep-url" name="source" type="url" maxlength="200" pattern="https://.*" class="field-input" placeholder="https://..." />
         </div>
         <div>
           <label for="rep-msg" class="field-label">{isEs ? 'Detalles de la corrección' : 'Correction details'}</label>
-          <textarea id="rep-msg" name="message" rows="5" required class="field-textarea"></textarea>
+          <textarea id="rep-msg" name="message" rows="5" maxlength="2000" required class="field-textarea"></textarea>
         </div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
           <button type="submit" class="btn btn-primary">
@@ -94,10 +94,12 @@ const description = isEs
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(form);
-        const state = String(fd.get('state') || '').trim();
-        const qid = String(fd.get('qid') || '').trim();
-        const source = String(fd.get('source') || '').trim();
-        const message = String(fd.get('message') || '').trim();
+        const stripLineBreaks = (v: string) => v.replace(/[\r\n]+/g, ' ').trim();
+        const state = stripLineBreaks(String(fd.get('state') || '')).slice(0, 80);
+        const qid = stripLineBreaks(String(fd.get('qid') || '')).slice(0, 24);
+        const rawSource = stripLineBreaks(String(fd.get('source') || '')).slice(0, 200);
+        const source = rawSource && /^https:\/\//i.test(rawSource) ? rawSource : '';
+        const message = String(fd.get('message') || '').trim().slice(0, 2000);
 
         formatted = `State: ${state}\nQuestion ID: ${qid || 'N/A'}\nSource URL: ${source || 'N/A'}\n\n${message}`;
         const mailto = `mailto:${email}?subject=${encodeURIComponent(`[WrittenPermit] ${state} report`)}&body=${encodeURIComponent(formatted)}`;
