@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PermitSimulator from './PermitSimulator';
+import { STATE_SPECS } from '../data/states';
 import type { StateExamSpec } from '../types/permit';
 import { SITE, type Locale } from '../config/site';
 
@@ -13,15 +14,45 @@ const { spec, locale } = Astro.props;
 const isEs = locale === 'es';
 const homeHref = isEs ? '/es/' : '/';
 const dashHref = isEs ? `/es/panel/?state=${spec.slug}` : `/dashboard/?state=${spec.slug}`;
+const labHref = isEs ? '/es/laboratorio/' : '/road-lab/';
 const signsHref = isEs ? '/es/senales/' : '/road-signs/';
 const donateHref = isEs ? '/es/apoyar/' : '/donate/';
+const stateBase = isEs ? '/es/estados' : '/states';
+
+const currentIdx = STATE_SPECS.findIndex((s) => s.slug === spec.slug);
+const relatedStates = Array.from({ length: 6 }, (_, i) => STATE_SPECS[(currentIdx + i + 1) % STATE_SPECS.length]);
 
 const title = isEs
   ? `Examen de Manejo ${spec.stateName.es} (${spec.manualYear}) | Gratis`
   : `${spec.stateName.en} Permit Practice Test (${spec.manualYear}) | Free`;
 const description = isEs
-  ? `Simulador gratis del examen escrito de ${spec.stateName.es} (${spec.agencyAcronym}): ${spec.questions.length} preguntas bilingües citadas al manual oficial .gov.`
-  : `Free ${spec.stateName.en} (${spec.agencyAcronym}) permit practice test: ${spec.questions.length} bilingual questions with direct .gov handbook citations and missed-question review.`;
+  ? `Simulador gratis del examen escrito de ${spec.stateName.es} (${spec.agencyAcronym}): ${spec.questions.length} preguntas bilingües citadas al manual .gov.`
+  : `Free ${spec.stateName.en} (${spec.agencyAcronym}) written permit test: ${spec.questions.length} bilingual .gov-cited questions and mistake review.`;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: isEs ? 'Inicio' : 'Home',
+      item: `${SITE.url}${homeHref}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: isEs ? 'Panel de estudio' : 'Study Dashboard',
+      item: `${SITE.url}${isEs ? '/es/panel/' : '/dashboard/'}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: spec.stateName[locale],
+      item: `${SITE.url}${stateBase}/${spec.slug}/`,
+    },
+  ],
+};
 
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -37,12 +68,16 @@ const quizSchema = {
   '@context': 'https://schema.org',
   '@type': 'Quiz',
   name: title,
+  description,
   inLanguage: locale === 'es' ? 'es-US' : 'en-US',
+  educationalUse: 'practice',
+  isAccessibleForFree: true,
+  dateModified: spec.lastVerified,
   educationalAlignment: {
     '@type': 'AlignmentObject',
     targetName: spec.agencyName[locale],
   },
-  hasPart: spec.questions.slice(0, 5).map((q) => ({
+  hasPart: spec.questions.slice(0, 6).map((q) => ({
     '@type': 'Question',
     eduQuestionType: 'Multiple choice',
     text: q.prompt[locale],
@@ -51,7 +86,7 @@ const quizSchema = {
 };
 ---
 
-<BaseLayout title={title} description={description} locale={locale} jsonLd={[faqSchema, quizSchema]}>
+<BaseLayout title={title} description={description} locale={locale} jsonLd={[breadcrumbSchema, faqSchema, quizSchema]}>
   <section class="page-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label={isEs ? 'Ruta de navegación' : 'Breadcrumb'}>
@@ -106,6 +141,8 @@ const quizSchema = {
         client:load
         stateSlug={spec.slug}
         stateName={spec.stateName[locale]}
+        stateCode={spec.stateCode}
+        agencyAcronym={spec.agencyAcronym}
         locale={locale}
         passingScorePercent={spec.passingScorePercent}
         officialQuestionCount={spec.officialQuestionCount}
@@ -176,11 +213,32 @@ const quizSchema = {
         </ul>
 
         <p style="margin-top: 24px;">
-          {isEs ? '¿Necesitas practicar señales visuales?' : 'Want dedicated road-sign practice?'}{' '}
+          {isEs ? 'Complementa tu estudio:' : 'Boost your readiness:'}{' '}
           <a href={signsHref} style="font-weight: 700;">
-            {isEs ? 'Abre el Quiz Visual de Señales (MUTCD)' : 'Open the Visual Road Signs Quiz (MUTCD)'}
+            {isEs ? 'Quiz Visual de 45 Señales (MUTCD)' : '45-Sign Visual Quiz (MUTCD)'}
+          </a>
+          {' · '}
+          <a href={labHref} style="font-weight: 700;">
+            {isEs ? 'Laboratorio Vial (8 simuladores)' : 'Interactive Road Lab (8 simulators)'}
           </a>
         </p>
+      </div>
+
+      <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--rule);">
+        <h3 style="font-size: 1rem; margin-bottom: 12px;">
+          {isEs ? 'Otros exámenes estatales disponibles' : 'More U.S. state permit practice tests'}
+        </h3>
+        <div class="hero-state-chips">
+          {relatedStates.map((st) => (
+            <a href={`${stateBase}/${st.slug}/`} class="hero-state-chip">
+              <span class="mono">{st.stateCode}</span>
+              <span>{st.stateName[locale]} ({st.questions.length})</span>
+            </a>
+          ))}
+          <a href={dashHref} class="hero-state-chip is-more">
+            <span>{isEs ? 'Ver los 20 estados →' : 'All 20 states →'}</span>
+          </a>
+        </div>
       </div>
     </div>
   </section>

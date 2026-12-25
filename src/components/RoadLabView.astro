@@ -19,8 +19,17 @@ const title = isEs
   ? 'Laboratorio Vial (8 Simuladores) | WrittenPermit'
   : 'Interactive Road Lab (8 Simulators) | WrittenPermit';
 const description = isEs
-  ? 'Practica visualmente las 8 maniobras donde más reprueban en el examen del DMV: llantas en cuesta, autobús escolar por estado, glorieta, flecha amarilla intermitente, marcas viales, puntos ciegos de camión, frenado e hidrantes.'
-  : 'Visually master the 8 maneuvers most missed on U.S. DMV written tests: hill parking wheels, school bus medians, roundabouts, flashing yellow arrows, lane markings, truck No-Zones, stopping physics, and hydrant distances.';
+  ? 'Domina visualmente 8 maniobras clave del examen de manejo: llantas en cuesta, autobús escolar, glorieta, flecha amarilla, puntos ciegos, frenado e hidrantes.'
+  : 'Master 8 key DMV driving maneuvers visually: hill parking, school buses, roundabouts, flashing yellow arrows, truck No-Zones, braking physics, and hydrants.';
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: isEs ? 'Inicio' : 'Home', item: `${SITE.url}${homeHref}` },
+    { '@type': 'ListItem', position: 2, name: isEs ? 'Laboratorio vial' : 'Road Lab', item: `${SITE.url}${isEs ? '/es/laboratorio/' : '/road-lab/'}` },
+  ],
+};
 
 const labSchema = {
   '@context': 'https://schema.org',
@@ -29,7 +38,7 @@ const labSchema = {
   description,
   educationalUse: 'practice',
   isAccessibleForFree: true,
-  inLanguage: locale,
+  inLanguage: locale === 'es' ? 'es-US' : 'en-US',
   provider: {
     '@type': 'EducationalOrganization',
     name: SITE.name,
@@ -38,7 +47,7 @@ const labSchema = {
 };
 ---
 
-<BaseLayout title={title} description={description} locale={locale} jsonLd={labSchema}>
+<BaseLayout title={title} description={description} locale={locale} jsonLd={[breadcrumbSchema, labSchema]}>
   <section class="legal-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label={isEs ? 'Ruta de navegación' : 'Breadcrumb'}>

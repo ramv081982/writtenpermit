@@ -68,14 +68,33 @@ const groups = [
 ];
 
 const title = isEs
-  ? `Guía y Quiz de ${ROAD_SIGNS.length} Señales de Tránsito (MUTCD) | WrittenPermit`
+  ? `${ROAD_SIGNS.length} Señales de Tránsito EE. UU. (MUTCD) | WrittenPermit`
   : `${ROAD_SIGNS.length} U.S. Road Signs Chart & Quiz (MUTCD) | WrittenPermit`;
 const description = isEs
-  ? `Domina las ${ROAD_SIGNS.length} señales de tránsito más evaluadas en EE. UU. según el manual federal MUTCD 11.ª edición, con quiz visual interactivo y botón Ver en inglés.`
-  : `Master all ${ROAD_SIGNS.length} essential U.S. road signs from the federal MUTCD 11th Edition grouped by color and shape, with a free interactive visual quiz.`;
+  ? `Estudia las ${ROAD_SIGNS.length} señales oficiales de tránsito en EE. UU. (MUTCD 11.ª ed.) por color y forma, con quiz visual bilingüe gratis.`
+  : `Master all ${ROAD_SIGNS.length} essential U.S. road signs from the federal MUTCD 11th Edition grouped by color and shape, with a free bilingual visual quiz.`;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: isEs ? 'Inicio' : 'Home', item: `https://writtenpermit.com${homeHref}` },
+    { '@type': 'ListItem', position: 2, name: isEs ? 'Señales de tránsito' : 'Road Signs', item: `https://writtenpermit.com${isEs ? '/es/senales/' : '/road-signs/'}` },
+  ],
+};
+
+const signsSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: title,
+  description,
+  educationalUse: 'practice',
+  isAccessibleForFree: true,
+  inLanguage: locale === 'es' ? 'es-US' : 'en-US',
+};
 ---
 
-<BaseLayout title={title} description={description} locale={locale}>
+<BaseLayout title={title} description={description} locale={locale} jsonLd={[breadcrumbSchema, signsSchema]}>
   <section class="legal-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label={isEs ? 'Ruta de navegación' : 'Breadcrumb'}>

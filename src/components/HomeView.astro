@@ -49,14 +49,23 @@ const quickItems = [
 ];
 
 const title = isEs
-  ? 'WrittenPermit | Exámenes de Manejo Gratis (20 Estados de EE. UU.)'
-  : 'WrittenPermit | Free Driver Permit Practice (Top 10 U.S. States)';
+  ? 'WrittenPermit | Examen de Manejo Gratis (20 Estados)'
+  : 'WrittenPermit | Free U.S. Permit Practice Tests (20 States)';
 const description = isEs
-  ? `Mapa interactivo, laboratorio vial y panel de estudio con superposición para el examen de manejo en los 20 estados principales de EE. UU. (${totalQuestions} preguntas citadas a manuales .gov).`
-  : `Interactive U.S. state map, visual road scenario lab, and layered study dashboard for the top 10 U.S. states (${totalQuestions} bilingual questions cited to .gov manuals).`;
+  ? `Practica gratis el examen escrito de manejo en 20 estados de EE. UU.: ${totalQuestions} preguntas .gov, 45 señales MUTCD y Laboratorio Vial.`
+  : `Free U.S. written driving permit practice across 20 states: ${totalQuestions} .gov-cited bilingual questions, 45 MUTCD signs, and interactive Road Lab.`;
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'WrittenPermit',
+  url: isEs ? 'https://writtenpermit.com/es/' : 'https://writtenpermit.com/',
+  inLanguage: locale === 'es' ? 'es-US' : 'en-US',
+  description,
+};
 ---
 
-<BaseLayout title={title} description={description} locale={locale}>
+<BaseLayout title={title} description={description} locale={locale} jsonLd={websiteSchema}>
   {/* CHAPTER 1: DAYLIGHT LAYERED EDITORIAL HERO COLLAGE */}
   <section class="home-hero-layered">
     <div class="container home-hero-grid">
