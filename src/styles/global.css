@@ -3731,9 +3731,14 @@ code {
   font-family: inherit;
   font-size: 0.84rem;
   font-weight: 600;
-  padding: 7px 12px;
+  padding: 6px 10px;
+  height: 36px;
+  line-height: 1.2;
   border-radius: 9px;
   max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .wp-lang-pill {
@@ -4278,13 +4283,31 @@ code {
 
 @media (max-width: 640px) {
   .wp-topbar {
-    padding: 0 14px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .wp-topbar-left {
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+  .wp-topbar-title {
+    font-size: 0.98rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .wp-topbar-chip {
     display: none;
   }
+  .wp-topbar-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
   .wp-state-select {
-    max-width: 150px;
+    max-width: 112px;
+    font-size: 0.78rem;
+    padding: 4px 8px;
+    height: 34px;
   }
   .wp-canvas {
     padding: 16px 14px 32px;

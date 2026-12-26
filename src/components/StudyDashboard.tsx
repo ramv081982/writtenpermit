@@ -320,7 +320,7 @@ export default function StudyDashboard({
                 <strong>Written</strong><em>Permit</em>
               </span>
             </a>
-            <button type="button" className="wp-side-close" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar">
+            <button type="button" className="wp-side-close" onClick={() => setSidebarOpen(false)} aria-label={isEs ? 'Cerrar menú' : 'Close sidebar'}>
               ✕
             </button>
           </div>
