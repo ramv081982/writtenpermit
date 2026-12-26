@@ -4,6 +4,7 @@ import type { Locale } from '../types/permit';
 interface SupportWidgetProps {
   readonly locale: Locale;
   readonly donationUrl: string;
+  readonly binanceId: string;
   readonly siteName: string;
   readonly siteUrl: string;
   readonly contactHref: string;
@@ -42,6 +43,7 @@ const TIERS = [
 export default function SupportWidget({
   locale,
   donationUrl,
+  binanceId,
   siteName,
   siteUrl,
   contactHref,
@@ -51,9 +53,22 @@ export default function SupportWidget({
   const [customRaw, setCustomRaw] = useState<string>('');
   const [isCustom, setIsCustom] = useState<boolean>(false);
   const [shareFeedback, setShareFeedback] = useState<string>('');
+  const [copied, setCopied] = useState<boolean>(false);
 
   const effectiveAmount = isCustom ? Math.max(1, Math.min(500, Number(customRaw) || 7)) : selectedAmount;
   const activeTier = TIERS.find((t) => !isCustom && t.amount === selectedAmount);
+
+  async function handleCopyBinanceId() {
+    const clean = binanceId.trim();
+    if (!clean) return;
+    try {
+      await navigator.clipboard.writeText(clean);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2400);
+    } catch {
+      setShareFeedback(clean);
+    }
+  }
 
   async function handleShare() {
     const shareText = isEs
@@ -178,7 +193,56 @@ export default function SupportWidget({
         </p>
       </div>
 
-      {/* Primary Action: Active Checkout OR Pre-Launch Graceful Support Actions */}
+      {/* Binance Pay (Binance ID / UID) */}
+      {binanceId.trim() && (
+        <div className="binance-pay-box">
+          <div className="binance-pay-head">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span className="binance-badge">BINANCE PAY</span>
+              <strong>
+                {isEs
+                  ? `Enviar $${effectiveAmount} USDT / USDC (0% comisión dentro de Binance)`
+                  : `Send $${effectiveAmount} USDT / USDC (0% fees inside Binance)`}
+              </strong>
+            </div>
+            <span className="binance-amount-pill">${effectiveAmount}.00 USD</span>
+          </div>
+
+          <div className="binance-row">
+            <div>
+              <span className="binance-label">Binance ID (UID)</span>
+              <code className="binance-code">{binanceId.trim()}</code>
+            </div>
+            <button type="button" className="btn btn-binance" onClick={handleCopyBinanceId}>
+              {copied
+                ? isEs
+                  ? 'Copiado ✓'
+                  : 'Copied ✓'
+                : isEs
+                  ? 'Copiar Binance ID'
+                  : 'Copy Binance ID'}
+            </button>
+          </div>
+
+          <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+            {isEs ? (
+              <>
+                En la app de Binance: toca <strong>Pay → Enviar → Binance ID</strong>, pega{' '}
+                <strong>{binanceId.trim()}</strong> e ingresa <strong>${effectiveAmount} USDT</strong> (o USDC).
+                Instantáneo y sin comisiones internas.
+              </>
+            ) : (
+              <>
+                In the Binance app: tap <strong>Pay → Send → Binance ID</strong>, paste{' '}
+                <strong>{binanceId.trim()}</strong>, and enter <strong>${effectiveAmount} USDT</strong> (or USDC).
+                Instant with 0% internal fees.
+              </>
+            )}
+          </p>
+        </div>
+      )}
+
+      {/* Primary Action: Active Checkout OR Share Actions */}
       {donationUrl ? (
         <div className="support-cta-stack">
           <a
@@ -194,27 +258,13 @@ export default function SupportWidget({
           </button>
         </div>
       ) : (
-        <div className="support-prelaunch-box">
-          <div className="support-prelaunch-note">
-            <strong>
-              {isEs
-                ? `Pasarela de aportes en activación (selección: $${effectiveAmount} USD)`
-                : `Contribution checkout activating on permanent domain (selected: $${effectiveAmount} USD)`}
-            </strong>
-            <p style={{ margin: '4px 0 0', fontSize: '0.86rem' }}>
-              {isEs
-                ? 'Estamos ultimando el dominio definitivo para activar aportes seguros con tarjeta/PayPal sin intermediarios invasivos. Hoy mismo puedes ayudarnos enormemente compartiendo el sitio o avisándonos si quieres apoyar desde el día 1:'
-                : 'We are finalizing the permanent domain to enable secure external card/PayPal contributions. Right now, two quick actions make a huge difference:'}
-            </p>
-          </div>
-          <div className="support-cta-stack">
-            <button type="button" className="btn btn-coral support-main-cta" onClick={handleShare}>
-              {isEs ? 'Compartir WrittenPermit ahora →' : 'Share WrittenPermit now →'}
-            </button>
-            <a href={contactHref} className="btn btn-emerald-soft">
-              {isEs ? 'Avisar interés en apoyar / reportar regla' : 'Offer support or flag a rule'}
-            </a>
-          </div>
+        <div className="support-cta-stack">
+          <button type="button" className="btn btn-coral support-main-cta" onClick={handleShare}>
+            {isEs ? 'Compartir WrittenPermit ahora →' : 'Share WrittenPermit now →'}
+          </button>
+          <a href={contactHref} className="btn btn-emerald-soft">
+            {isEs ? 'Reportar regla o sugerir estado' : 'Report a rule or suggest a state'}
+          </a>
         </div>
       )}
 

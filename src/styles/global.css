@@ -3437,3 +3437,85 @@ code {
     padding: 16px;
   }
 }
+
+/* --- Binance Pay (Binance ID / UID) Support Box --- */
+.binance-pay-box {
+  background: #FFFDF5;
+  border: 1.5px solid #FDE68A;
+  border-radius: 14px;
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.binance-pay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+}
+
+.binance-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: #F3BA2F;
+  color: #181A20;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.binance-amount-pill {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #92400E;
+  background: #FEF3C7;
+  border: 1px solid #FDE68A;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.binance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.binance-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+.binance-code {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.btn-binance {
+  background: #F3BA2F;
+  color: #181A20 !important;
+  border: 1px solid #D9A11E;
+  font-weight: 800;
+  padding: 8px 14px;
+  font-size: 0.84rem;
+}
+
+.btn-binance:hover {
+  background: #E5AC22;
+}
