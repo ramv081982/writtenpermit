@@ -13,8 +13,7 @@ import InteractiveUsMap, { type MapStateSummary } from './InteractiveUsMap';
 import PermitSimulator from './PermitSimulator';
 import RoadScenarioLab from './RoadScenarioLab';
 import RoadSignsQuiz from './RoadSignsQuiz';
-import RoadSignSvg from './RoadSignSvg';
-import TopicIconSvg, { getTopicTierLabel, TOPIC_VISUAL_META } from './TopicIconSvg';
+import TopicIconSvg, { TOPIC_VISUAL_META } from './TopicIconSvg';
 
 export interface DashboardStateSpec extends Omit<StateExamSpec, 'questions'> {
   readonly questionIndex: readonly {
@@ -30,6 +29,8 @@ interface StudyDashboardProps {
   readonly contactEmail: string;
   readonly donationHref: string;
 }
+
+type NavSection = 'overview' | 'map' | 'lab' | 'signs' | 'rules' | 'history';
 
 type OverlaySession =
   | {
@@ -55,10 +56,14 @@ export default function StudyDashboard({
 }: StudyDashboardProps) {
   const isEs = locale === 'es';
   const stateBase = isEs ? '/es/estados' : '/states';
+  const homeHref = isEs ? '/es/' : '/';
+  const altDashHref = isEs ? '/dashboard/' : '/es/panel/';
   const signsPageHref = isEs ? '/es/senales/' : '/road-signs/';
+  const labPageHref = isEs ? '/es/laboratorio/' : '/road-lab/';
 
   const [activeSlug, setActiveSlug] = useState<string>('california');
-  const [tab, setTab] = useState<'modules' | 'lab' | 'rules' | 'history'>('modules');
+  const [navSection, setNavSection] = useState<NavSection>('overview');
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [progress, setProgress] = useState<StateProgressSnapshot>({
     masteredIds: [],
     missedIds: [],
@@ -73,7 +78,7 @@ export default function StudyDashboard({
 
   const activeSpec = useMemo(
     () => states.find((s) => s.slug === activeSlug) ?? states[0],
-    [states, activeSlug]
+    [states, activeSlug],
   );
 
   const mapSummaries = useMemo<MapStateSummary[]>(
@@ -90,7 +95,7 @@ export default function StudyDashboard({
         dashHref: `${isEs ? '/es/panel/' : '/dashboard/'}?state=${s.slug}`,
         simHref: `${stateBase}/${s.slug}/`,
       })),
-    [states, locale, stateBase, isEs]
+    [states, locale, stateBase, isEs],
   );
 
   async function ensureStateQuestions(slug: string): Promise<readonly PermitQuestion[]> {
@@ -149,832 +154,797 @@ export default function StudyDashboard({
   }, [activeSpec]);
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.body.style.overflow = overlay ? 'hidden' : '';
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape' && overlay) setOverlay(null);
+    if (!overlay) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOverlay(null);
     }
-    window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, [overlay]);
 
-  if (!activeSpec) return null;
-
-  function selectState(slug: string) {
+  function handleSelectState(slug: string, returnToOverview = false) {
     setActiveSlug(slug);
     setSavedActiveState(slug);
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('state', slug);
-      window.history.replaceState({}, '', url.toString());
-    } catch {
-      // Ignore history API errors
-    }
+    setOverlay(null);
+    if (returnToOverview) setNavSection('overview');
+    setSidebarOpen(false);
+    const url = new URL(window.location.href);
+    url.searchParams.set('state', slug);
+    window.history.replaceState({}, '', url.toString());
   }
 
-  const masteredSet = new Set(progress.masteredIds);
-  const missedSet = new Set(progress.missedIds);
-  const masteredCount = activeSpec.questionIndex.filter((q) => masteredSet.has(q.id)).length;
-  const masteryPct = Math.round((masteredCount / Math.max(1, activeSpec.questionIndex.length)) * 100);
-  const ringCircumference = 2 * Math.PI * 22;
-  const ringFilled = (masteryPct / 100) * ringCircumference;
-  const missedCount = activeSpec.questionIndex.filter((q) => missedSet.has(q.id)).length;
-  const examScores = progress.scores.filter((s) => s.mode === 'exam');
-  const bestExam = examScores.reduce<(typeof examScores)[number] | null>(
-    (best, cur) => (!best || cur.scorePercent > best.scorePercent ? cur : best),
-    null
-  );
-
-  const topicCards = useMemo(() => {
-    const map = new Map<QuestionCategory, { total: number; mastered: number }>();
-    for (const q of activeSpec.questionIndex) {
-      const prev = map.get(q.category) ?? { total: 0, mastered: 0 };
-      map.set(q.category, {
-        total: prev.total + 1,
-        mastered: prev.mastered + (masteredSet.has(q.id) ? 1 : 0),
-      });
+  async function launchPermitOverlay(
+    mode: 'study' | 'exam',
+    category = 'all',
+    title?: string,
+    presetId?: string,
+    onlyMissed = false,
+  ) {
+    let subset: readonly PermitQuestion[] | undefined;
+    if (onlyMissed) {
+      const fullBank = await ensureStateQuestions(activeSpec.slug);
+      const missedSet = new Set(progress.missedIds);
+      const filtered = fullBank.filter((q) => missedSet.has(q.id));
+      subset = filtered.length > 0 ? filtered : undefined;
+    } else {
+      void ensureStateQuestions(activeSpec.slug);
     }
-    return Array.from(map.entries()).map(([category, stats]) => ({
-      category,
-      total: stats.total,
-      mastered: stats.mastered,
-      pct: Math.round((stats.mastered / Math.max(1, stats.total)) * 100),
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeSpec, progress.masteredIds]);
 
-  async function openExamPreset(presetId: string, label: string) {
-    const qs = await ensureStateQuestions(activeSpec.slug);
-    setLoadedQuestions(qs);
     setOverlay({
       kind: 'permit',
-      key: `${activeSpec.slug}-exam-${presetId}-${Date.now()}`,
-      title: label,
-      mode: 'exam',
-      category: 'all',
-      presetId,
-    });
-  }
-
-  async function openTopicQuiz(category: QuestionCategory) {
-    const qs = await ensureStateQuestions(activeSpec.slug);
-    setLoadedQuestions(qs);
-    setOverlay({
-      kind: 'permit',
-      key: `${activeSpec.slug}-topic-${category}-${Date.now()}`,
-      title: `${CATEGORY_LABELS[category][locale]} (${activeSpec.stateName[locale]})`,
-      mode: 'study',
-      category,
-    });
-  }
-
-  async function openMistakeBank() {
-    if (missedCount === 0) return;
-    const qs = await ensureStateQuestions(activeSpec.slug);
-    setLoadedQuestions(qs);
-    const missedPool = qs.filter((q) => missedSet.has(q.id));
-    if (missedPool.length === 0) return;
-    setOverlay({
-      kind: 'permit',
-      key: `${activeSpec.slug}-missed-${Date.now()}`,
-      title: isEs
-        ? `Banco de errores (${missedPool.length} ${missedPool.length === 1 ? 'pendiente' : 'pendientes'})`
-        : `Mistake bank (${missedPool.length} to clear)`,
-      mode: 'study',
-      category: 'all',
-      subset: missedPool,
-    });
-  }
-
-  const spotlightTip = useMemo(() => {
-    if (activeSpec.slug === 'florida') {
-      return {
-        kicker: isEs ? 'Política vigente · FLHSMV (feb. 2026)' : 'Active rule · FLHSMV (Feb 2026)',
-        title: isEs
-          ? 'Prepárate para el examen oficial en inglés sin perder contexto'
-          : 'Rehearse official English Class E terms side by side',
-        body: isEs
-          ? 'Florida administra las pruebas Clase E únicamente en inglés desde el 6 de febrero de 2026. Usa el botón "Ver en inglés" dentro de cada pregunta superpuesta para dominar el vocabulario exacto del manual.'
-          : 'Florida administers Class E exams exclusively in English as of February 6, 2026. Practice with the inline bilingual switch to lock down every official handbook term.',
-      };
-    }
-    if (activeSpec.slug === 'new-york' || activeSpec.slug === 'georgia') {
-      return {
-        kicker: isEs ? `Doble requisito · ${activeSpec.agencyAcronym}` : `Dual-section rule · ${activeSpec.agencyAcronym}`,
-        title: isEs
-          ? 'No descuides la sección de señales de tránsito'
-          : 'Pass both road laws and road signs independently',
-        body: activeSpec.slug === 'new-york'
+      key: `${activeSpec.slug}-${mode}-${category}-${presetId ?? 'full'}-${Date.now()}`,
+      title:
+        title ??
+        (mode === 'exam'
           ? isEs
-            ? 'En Nueva York necesitas 14/20 en total Y al menos 2 de 4 señales correctas. Nuestro simulador en superposición valida ambos requisitos automáticamente.'
-            : 'New York requires 14/20 overall AND at least 2 of 4 road signs right. Our focus-overlay simulator enforces both rules automatically.'
+            ? `Examen oficial · ${activeSpec.stateName.es}`
+            : `Official Exam · ${activeSpec.stateName.en}`
           : isEs
-            ? `En Georgia debes aprobar con 15/20 en Reglas Y 15/20 en Señales por separado. Practica primero las ${signs.length} señales MUTCD y luego corre el examen de 40 reactivos.`
-            : `Georgia grades Road Rules (15/20) and Road Signs (15/20) separately. Drill our ${signs.length} MUTCD visual signs first, then launch the 40-question simulator.`,
-      };
+            ? `Práctica guiada · ${activeSpec.stateName.es}`
+            : `Guided Study · ${activeSpec.stateName.en}`),
+      mode,
+      category,
+      presetId,
+      subset,
+    });
+  }
+
+  function launchSignsOverlay() {
+    setOverlay({ kind: 'signs', key: `signs-${Date.now()}` });
+  }
+
+  const totalQs = activeSpec.questionIndex.length;
+  const masteredSet = useMemo(() => new Set(progress.masteredIds), [progress.masteredIds]);
+  const masteredCount = activeSpec.questionIndex.filter((q) => masteredSet.has(q.id)).length;
+  const masteryPct = totalQs > 0 ? Math.round((masteredCount / totalQs) * 100) : 0;
+  const missedCount = progress.missedIds.length;
+  const signsMasteredCount = progress.signsMasteredIds.length;
+
+  const bestExam = useMemo(() => {
+    const exams = progress.scores.filter((s) => s.mode === 'exam');
+    if (exams.length === 0) return null;
+    return exams.reduce((best, cur) => (cur.scorePercent > best.scorePercent ? cur : best), exams[0]);
+  }, [progress.scores]);
+
+  const categoryBreakdown = useMemo(() => {
+    const counts = new Map<QuestionCategory, { total: number; mastered: number }>();
+    for (const q of activeSpec.questionIndex) {
+      const cur = counts.get(q.category) ?? { total: 0, mastered: 0 };
+      cur.total += 1;
+      if (masteredSet.has(q.id)) cur.mastered += 1;
+      counts.set(q.category, cur);
     }
-    return {
-      kicker: `${activeSpec.agencyAcronym} · ${activeSpec.passingScoreLabel[locale]}`,
-      title: isEs
-        ? 'Practica maniobras reales antes de pasar al simulacro oficial'
-        : 'Visualize real maneuvers before launching your mock exam',
-      body: isEs
-        ? 'Combina los quizzes superpuestos con el Laboratorio Vial interactivo (llantas en pendiente, autobús escolar con mediana y cruces de 4 altos) para dominar la lógica del manual.'
-        : 'Pair focus-overlay quizzes with the interactive Road Scenario Lab (hill parking wheels, school bus medians, and 4-way stops) so you understand the logic behind every rule.',
-    };
-  }, [activeSpec, isEs, locale]);
+    return Array.from(counts.entries())
+      .map(([cat, stats]) => ({
+        category: cat,
+        label: CATEGORY_LABELS[cat][locale],
+        total: stats.total,
+        mastered: stats.mastered,
+        pct: stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0,
+      }))
+      .sort((a, b) => b.total - a.total);
+  }, [activeSpec, masteredSet, locale]);
+
+  // Real score trend points for hero chart (honest baseline at 0% until graded attempts exist)
+  const hasAttempts = progress.scores.length > 0;
+  const trendValues = useMemo(() => {
+    if (!hasAttempts) return [0, 0, 0, 0, 0, 0];
+    const recent = [...progress.scores].slice(0, 6).reverse().map((s) => s.scorePercent);
+    while (recent.length < 6) recent.unshift(0);
+    return recent;
+  }, [progress.scores, hasAttempts]);
+
+  const trendPolyline = useMemo(() => {
+    const w = 248;
+    const h = 92;
+    const x0 = 42;
+    const y0 = 14;
+    return trendValues
+      .map((val, idx) => {
+        const x = x0 + (idx / (trendValues.length - 1)) * w;
+        const y = y0 + h - (Math.min(100, Math.max(0, val)) / 100) * h;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(' ');
+  }, [trendValues]);
+
+  const trendAreaPath = useMemo(() => {
+    const pts = trendPolyline.split(' ');
+    if (pts.length === 0) return '';
+    const firstX = pts[0].split(',')[0];
+    const lastX = pts[pts.length - 1].split(',')[0];
+    return `M ${pts[0]} ${pts.slice(1).map((p) => `L ${p}`).join(' ')} L ${lastX},106 L ${firstX},106 Z`;
+  }, [trendPolyline]);
+
+  const passLineY = 14 + 92 - (activeSpec.passingScorePercent / 100) * 92;
+  const barCategories = categoryBreakdown.slice(0, 6);
+  const maxBarTotal = Math.max(1, ...barCategories.map((b) => b.total));
+
+  const sectionTitle =
+    navSection === 'map'
+      ? isEs ? 'Mapa de 20 Estados' : '20-State Coverage Map'
+      : navSection === 'lab'
+        ? isEs ? 'Laboratorio Vial (8 Simuladores)' : 'Road Scenario Lab (8 Sims)'
+        : navSection === 'signs'
+          ? isEs ? '45 Señales MUTCD' : '45 MUTCD Road Signs'
+          : navSection === 'rules'
+            ? isEs ? `Reglas Clave · ${activeSpec.stateName.es}` : `Key Manual Rules · ${activeSpec.stateName.en}`
+            : navSection === 'history'
+              ? isEs ? 'Historial de Puntajes' : 'Score History'
+              : isEs ? 'Panel de Estudio' : 'Dashboard';
 
   return (
-    <div className="dash-shell">
-      {/* Depth-scaled background wrapper: gently recedes & blurs when Focus Overlay is active */}
-      <div className={`dash-bg-wrap ${overlay ? 'is-overlay-open' : ''}`} aria-hidden={Boolean(overlay)}>
-        {/* LAYER 1: LUMINOUS DAYLIGHT MOBILITY HEADER + DYNAMIC PERMIT CARD + EMBEDDED LIVE U.S. MAP */}
-        <section className="dash-hero-light">
-          <div className="container">
-            <div className="dash-state-toolbar">
-              <div className="dash-state-bar-light" role="tablist" aria-label={isEs ? 'Elegir estado' : 'Choose state'}>
-                {states.map((st) => {
-                  const active = st.slug === activeSpec.slug;
-                  return (
-                    <button
-                      key={st.slug}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      className={`dash-state-pill-light ${active ? 'is-active' : ''}`}
-                      onClick={() => selectState(st.slug)}
-                    >
-                      <span className="dash-pill-code">{st.stateCode}</span>
-                      <span>{st.stateName[locale]}</span>
-                    </button>
+    <div className="wp-app-root">
+      <div className={`wp-app-shell ${overlay ? 'is-overlay-open' : ''}`} aria-hidden={Boolean(overlay)}>
+        {sidebarOpen && (
+          <div className="wp-drawer-backdrop" onClick={() => setSidebarOpen(false)} aria-hidden="true" />
+        )}
+
+        {/* LEFT DARK SIDEBAR */}
+        <aside className={`wp-sidebar ${sidebarOpen ? 'is-open' : ''}`} aria-label={isEs ? 'Navegación del panel' : 'Simulator navigation'}>
+          <div className="wp-side-brand">
+            <a href={homeHref} className="wp-side-logo">
+              <span className="wp-side-mark" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+                  <rect x="2" y="2" width="32" height="32" rx="9" fill="#0F6D5E" stroke="#34D399" strokeWidth="1.25" />
+                  <path d="M9.5 11.5L13.4 24.5L18 14.5L22.6 24.5L26.5 11.5" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="27.5" cy="9.5" r="2.2" fill="#E05A2B" />
+                </svg>
+              </span>
+              <span>
+                <strong>Written</strong><em>Permit</em>
+              </span>
+            </a>
+            <button type="button" className="wp-side-close" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar">
+              ✕
+            </button>
+          </div>
+
+          <nav className="wp-side-nav">
+            <span className="wp-side-group">{isEs ? 'SIMULADORES' : 'SIMULATORS'}</span>
+            <button
+              type="button"
+              className={`wp-side-item ${navSection === 'overview' ? 'is-active' : ''}`}
+              onClick={() => { setNavSection('overview'); setSidebarOpen(false); }}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+              <span>{isEs ? 'Panel principal' : 'Dashboard'}</span>
+            </button>
+            <button
+              type="button"
+              className={`wp-side-item ${navSection === 'map' ? 'is-active' : ''}`}
+              onClick={() => { setNavSection('map'); setSidebarOpen(false); }}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+              <span>{isEs ? 'Mapa 20 Estados' : '20-State Map'}</span>
+              <span className="wp-side-badge">{states.length}</span>
+            </button>
+            <button
+              type="button"
+              className={`wp-side-item ${navSection === 'lab' ? 'is-active' : ''}`}
+              onClick={() => { setNavSection('lab'); setSidebarOpen(false); }}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              <span>{isEs ? 'Laboratorio Vial' : 'Road Lab'}</span>
+              <span className="wp-side-badge">{labDoneCount}/8</span>
+            </button>
+            <button
+              type="button"
+              className={`wp-side-item ${navSection === 'signs' ? 'is-active' : ''}`}
+              onClick={() => { setNavSection('signs'); setSidebarOpen(false); }}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 22 12 12 22 2 12 12 2"/></svg>
+              <span>{isEs ? 'Señales MUTCD' : 'MUTCD Signs'}</span>
+              <span className="wp-side-badge">{signs.length}</span>
+            </button>
+
+            <span className="wp-side-group">{isEs ? 'PROGRESO Y MANUAL' : 'PROGRESS & MANUAL'}</span>
+            <button
+              type="button"
+              className={`wp-side-item ${navSection === 'rules' ? 'is-active' : ''}`}
+              onClick={() => { setNavSection('rules'); setSidebarOpen(false); }}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>{isEs ? 'Cifras del manual' : 'Key Manual Rules'}</span>
+            </button>
+            <button
+              type="button"
+              className={`wp-side-item ${navSection === 'history' ? 'is-active' : ''}`}
+              onClick={() => { setNavSection('history'); setSidebarOpen(false); }}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+              <span>{isEs ? 'Historial' : 'Score History'}</span>
+              {progress.scores.length > 0 && <span className="wp-side-badge">{progress.scores.length}</span>}
+            </button>
+
+            <span className="wp-side-group">{isEs ? 'ACCIONES RÁPIDAS' : 'QUICK LAUNCH'}</span>
+            <button
+              type="button"
+              className="wp-side-item"
+              onClick={() => {
+                setSidebarOpen(false);
+                void launchPermitOverlay('exam', 'all');
+              }}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>{isEs ? `Simulacro ${activeSpec.stateCode}` : `${activeSpec.stateCode} Official Exam`}</span>
+            </button>
+            {missedCount > 0 && (
+              <button
+                type="button"
+                className="wp-side-item"
+                onClick={() => {
+                  setSidebarOpen(false);
+                  void launchPermitOverlay(
+                    'study',
+                    'all',
+                    isEs ? `Banco de errores · ${activeSpec.stateName.es}` : `Mistake Bank · ${activeSpec.stateName.en}`,
+                    undefined,
+                    true,
                   );
-                })}
-              </div>
-              <label className="dash-state-select-wrap">
-                <span className="sr-only">{isEs ? 'Cambiar estado' : 'Switch state'}</span>
-                <select
-                  className="field-select dash-state-select"
-                  value={activeSpec.slug}
-                  onChange={(e) => selectState(e.target.value)}
-                >
-                  {states.map((st) => (
-                    <option key={st.slug} value={st.slug}>
-                      {st.stateCode} · {st.stateName[locale]}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                }}
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span>{isEs ? 'Repasar errores' : 'Drill Mistakes'}</span>
+                <span className="wp-side-badge">{missedCount}</span>
+              </button>
+            )}
+          </nav>
+
+          <div className="wp-side-foot">
+            <a href={donationHref} className="wp-side-item" style={{ marginBottom: '4px' }}>
+              <span>♥ {isEs ? 'Apoyar el proyecto' : 'Support free access'}</span>
+            </a>
+            <a href={homeHref} className="wp-side-item">
+              <span>← {isEs ? 'Volver al inicio' : 'Back to main site'}</span>
+            </a>
+          </div>
+        </aside>
+
+        {/* MAIN APP WORKSPACE */}
+        <div className="wp-main-col">
+          {/* TOP WHITE APP BAR */}
+          <header className="wp-topbar">
+            <div className="wp-topbar-left">
+              <button
+                type="button"
+                className="wp-menu-btn"
+                onClick={() => setSidebarOpen(true)}
+                aria-label={isEs ? 'Abrir menú' : 'Open simulator menu'}
+              >
+                ☰
+              </button>
+              <h1 className="wp-topbar-title">{sectionTitle}</h1>
+              <span className="wp-topbar-chip mono">
+                {activeSpec.stateCode} · {activeSpec.agencyAcronym}
+              </span>
             </div>
 
-            <div className="dash-hero-split">
-              <div className="dash-hero-text">
-                {/* Verified state practice target card */}
-                <div className="permit-pass-card">
-                  <div className="permit-pass-stripe" aria-hidden="true" />
-                  <div className="permit-pass-inner">
-                    <div className="permit-pass-meta">
-                      <span className="permit-pass-code">{activeSpec.stateCode}</span>
-                      <div>
-                        <span className="permit-pass-kicker">
-                          {isEs ? 'META OFICIAL DEL ESTADO' : 'OFFICIAL STATE TARGET'} · {activeSpec.agencyAcronym}
-                        </span>
-                        <strong className="permit-pass-rule">{activeSpec.passingScoreLabel[locale]}</strong>
-                      </div>
-                    </div>
-                    <span className="permit-pass-readiness">
-                      {masteryPct}% {isEs ? 'listo' : 'ready'}
+            <div className="wp-topbar-right">
+              <select
+                className="wp-state-select"
+                aria-label={isEs ? 'Seleccionar estado' : 'Select state'}
+                value={activeSpec.slug}
+                onChange={(e) => handleSelectState(e.target.value)}
+              >
+                {states.map((st) => (
+                  <option key={st.slug} value={st.slug}>
+                    {st.stateCode} · {st.stateName[locale]} ({st.agencyAcronym})
+                  </option>
+                ))}
+              </select>
+
+              <a
+                href={`${altDashHref}?state=${activeSpec.slug}`}
+                className="wp-lang-pill"
+                aria-label={isEs ? 'Switch to English' : 'Cambiar a Español'}
+              >
+                <span className={!isEs ? 'is-on' : ''}>EN</span>
+                <span className={isEs ? 'is-on' : ''}>ES</span>
+              </a>
+            </div>
+          </header>
+
+          {/* WORKSPACE CANVAS */}
+          <main className="wp-canvas">
+            {navSection === 'overview' && (
+              <>
+                {/* 1. DARK HERO BANNER + HONEST SVG SCORE TREND CHART */}
+                <section className="wp-hero-card">
+                  <div className="wp-hero-copy">
+                    <span className="wp-hero-kicker mono">
+                      {activeSpec.stateCode} · {activeSpec.agencyAcronym} · {isEs ? 'MANUAL OFICIAL 2026' : 'OFFICIAL 2026 HANDBOOK'}
                     </span>
+                    <h2 className="wp-hero-title">
+                      {activeSpec.stateName[locale]} {isEs ? 'Examen de Manejo' : 'Written Permit Exam'}
+                    </h2>
+                    <p className="wp-hero-sub">
+                      {isEs
+                        ? `Meta oficial: ${activeSpec.passingScoreLabel.es} · ${totalQs} preguntas verificadas .gov en banco.`
+                        : `Pass mark: ${activeSpec.passingScoreLabel.en} · ${totalQs} verified .gov questions ready.`}
+                    </p>
+                    <div className="wp-hero-actions">
+                      <button
+                        type="button"
+                        className="wp-hero-cta"
+                        onClick={() => void launchPermitOverlay('exam', 'all')}
+                      >
+                        {isEs ? 'Iniciar simulacro oficial →' : 'Launch Official Exam →'}
+                      </button>
+                      <button
+                        type="button"
+                        className="wp-hero-cta-ghost"
+                        onClick={() => void launchPermitOverlay('study', 'all')}
+                      >
+                        {isEs ? 'Práctica guiada' : 'Guided Study'}
+                      </button>
+                      {missedCount > 0 && (
+                        <button
+                          type="button"
+                          className="wp-hero-cta-ghost"
+                          onClick={() =>
+                            void launchPermitOverlay(
+                              'study',
+                              'all',
+                              isEs ? `Repaso de errores · ${activeSpec.stateName.es}` : `Mistake Review · ${activeSpec.stateName.en}`,
+                              undefined,
+                              true,
+                            )
+                          }
+                        >
+                          {isEs ? `Errores (${missedCount})` : `Mistakes (${missedCount})`}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right: Honest Score Readiness Line Chart */}
+                  <div className="wp-hero-chart" aria-label={isEs ? 'Tendencia de puntaje' : 'Exam score trend'}>
+                    <div className="wp-chart-head">
+                      <span>{isEs ? 'Tendencia de puntaje' : 'Score Readiness Trend'}</span>
+                      <span className="mono">
+                        {hasAttempts
+                          ? `${isEs ? 'Meta' : 'Pass'} ${activeSpec.passingScorePercent}%`
+                          : isEs
+                            ? `Meta ${activeSpec.passingScorePercent}% · Sin intentos`
+                            : `Pass ${activeSpec.passingScorePercent}% · No runs yet`}
+                      </span>
+                    </div>
+                    <svg viewBox="0 0 304 132" className="wp-trend-svg" role="img" aria-label="Score progression chart">
+                      <defs>
+                        <linearGradient id="wpAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#10B981" stopOpacity="0.48" />
+                          <stop offset="100%" stopColor="#10B981" stopOpacity="0.02" />
+                        </linearGradient>
+                        <linearGradient id="wpLineGrad" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0%" stopColor="#34D399" />
+                          <stop offset="60%" stopColor="#2DD4BF" />
+                          <stop offset="100%" stopColor="#FB923C" />
+                        </linearGradient>
+                      </defs>
+                      {[0, 25, 50, 75, 100].map((tick) => {
+                        const y = 14 + 92 - (tick / 100) * 92;
+                        return (
+                          <g key={tick}>
+                            <line x1="42" y1={y} x2="292" y2={y} stroke="rgba(148,163,184,0.16)" strokeWidth="1" />
+                            <text x="35" y={y + 3} textAnchor="end" fill="#94A3B8" fontSize="8.5" fontFamily="monospace">
+                              {tick}%
+                            </text>
+                          </g>
+                        );
+                      })}
+                      {/* Official passing target dashed line */}
+                      <line
+                        x1="42"
+                        y1={passLineY}
+                        x2="292"
+                        y2={passLineY}
+                        stroke="#FB923C"
+                        strokeWidth="1.2"
+                        strokeDasharray="4 4"
+                        opacity="0.8"
+                      />
+                      {hasAttempts ? (
+                        <>
+                          <path d={trendAreaPath} fill="url(#wpAreaGrad)" />
+                          <polyline
+                            points={trendPolyline}
+                            fill="none"
+                            stroke="url(#wpLineGrad)"
+                            strokeWidth="2.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          {trendValues.map((v, idx) => {
+                            const x = 42 + (idx / 5) * 248;
+                            const y = 14 + 92 - (Math.min(100, Math.max(0, v)) / 100) * 92;
+                            return <circle key={idx} cx={x} cy={y} r="3.4" fill="#FFFFFF" stroke="#10B981" strokeWidth="2" />;
+                          })}
+                        </>
+                      ) : (
+                        <line x1="42" y1="106" x2="292" y2="106" stroke="#34D399" strokeWidth="2" strokeDasharray="3 3" opacity="0.65" />
+                      )}
+                      {['R1', 'R2', 'R3', 'R4', 'R5', 'R6'].map((lbl, idx) => {
+                        const x = 42 + (idx / 5) * 248;
+                        return (
+                          <text key={lbl} x={x} y="124" textAnchor="middle" fill="#94A3B8" fontSize="8.5" fontFamily="monospace">
+                            {lbl}
+                          </text>
+                        );
+                      })}
+                    </svg>
+                  </div>
+                </section>
+
+                {/* 2. MIDDLE 3-CARD BENTO ROW */}
+                <section className="wp-bento-3" aria-label={isEs ? 'Métricas clave' : 'Key metrics'}>
+                  {/* Card 1: Bank Mastery */}
+                  <article className="wp-card wp-kpi-card">
+                    <div className="wp-kpi-top">
+                      <span className="wp-kpi-icon is-emerald" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                      </span>
+                      <span className="wp-kpi-tag mono">{masteryPct}%</span>
+                    </div>
+                    <h3 className="wp-kpi-label">{isEs ? 'Dominio del banco' : 'Bank Mastery'}</h3>
+                    <p className="wp-kpi-desc">
+                      {isEs
+                        ? `Preguntas únicas dominadas en ${activeSpec.stateName.es}.`
+                        : `Unique verified questions mastered for ${activeSpec.stateName.en}.`}
+                    </p>
+                    <div className="wp-mini-bars" aria-hidden="true">
+                      <span style={{ width: `${masteryPct}%` }} />
+                    </div>
+                    <div className="wp-kpi-foot">
+                      <strong className="wp-kpi-num">{masteredCount} / {totalQs}</strong>
+                      <span className="wp-kpi-unit">{isEs ? 'preguntas' : 'questions'}</span>
+                    </div>
+                  </article>
+
+                  {/* Card 2: Best Official Run + Mistake Bank */}
+                  <article className="wp-card wp-kpi-card">
+                    <div className="wp-kpi-top">
+                      <span className="wp-kpi-icon is-coral" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                      </span>
+                      <span className="wp-kpi-tag mono">
+                        {missedCount > 0
+                          ? isEs ? `${missedCount} errores` : `${missedCount} missed`
+                          : isEs ? 'Limpio' : 'Clean'}
+                      </span>
+                    </div>
+                    <h3 className="wp-kpi-label">{isEs ? 'Mejor simulacro oficial' : 'Best Official Run'}</h3>
+                    <p className="wp-kpi-desc">
+                      {isEs
+                        ? `Puntaje requerido en ${activeSpec.agencyAcronym}: ${activeSpec.passingScorePercent}%.`
+                        : `${activeSpec.agencyAcronym} pass threshold: ${activeSpec.passingScorePercent}%.`}
+                    </p>
+                    <div className="wp-mini-bars is-coral" aria-hidden="true">
+                      <span style={{ width: `${bestExam ? bestExam.scorePercent : 0}%` }} />
+                    </div>
+                    <div className="wp-kpi-foot">
+                      <strong className="wp-kpi-num">{bestExam ? `${bestExam.scorePercent}%` : '—'}</strong>
+                      <span className="wp-kpi-unit">
+                        {bestExam
+                          ? `${bestExam.correctCount}/${bestExam.totalQuestions}`
+                          : isEs ? 'sin intentos' : 'no runs yet'}
+                      </span>
+                    </div>
+                  </article>
+
+                  {/* Card 3: Questions per Topic Vertical Bar Chart */}
+                  <article className="wp-card wp-kpi-card">
+                    <div className="wp-kpi-top">
+                      <h3 className="wp-kpi-label" style={{ margin: 0 }}>
+                        {isEs ? 'Preguntas por tema' : 'Questions per Topic'}
+                      </h3>
+                      <span className="wp-kpi-tag mono">{categoryBreakdown.length} {isEs ? 'temas' : 'topics'}</span>
+                    </div>
+                    <div className="wp-vbars">
+                      {barCategories.map((b) => {
+                        const pctH = Math.max(18, Math.round((b.total / maxBarTotal) * 100));
+                        return (
+                          <button
+                            key={b.category}
+                            type="button"
+                            className="wp-vbar-col"
+                            title={`${b.label}: ${b.total} Qs`}
+                            onClick={() => void launchPermitOverlay('study', b.category, b.label)}
+                          >
+                            <span className="wp-vbar-count mono">{b.total}</span>
+                            <span className="wp-vbar-track">
+                              <span className="wp-vbar-fill" style={{ height: `${pctH}%` }} />
+                            </span>
+                            <span className="wp-vbar-lbl">{b.label.slice(0, 4)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </article>
+                </section>
+
+                {/* 3. BOTTOM 2-COLUMN ROW: TOPIC SIMULATORS + 20 STATES & TOOLS */}
+                <section className="wp-bottom-2">
+                  {/* Left: Topic Simulators List */}
+                  <article className="wp-card wp-list-card">
+                    <div className="wp-list-head">
+                      <strong>{isEs ? 'Simuladores por tema del manual' : 'Topic Simulators'}</strong>
+                      <span className="wp-list-cols">{isEs ? 'Banco · Dominio' : 'Bank · Mastery'}</span>
+                    </div>
+                    <div className="wp-topic-rows">
+                      {categoryBreakdown.map((item) => {
+                        const meta = TOPIC_VISUAL_META[item.category];
+                        return (
+                          <button
+                            key={item.category}
+                            type="button"
+                            className="wp-topic-row"
+                            onClick={() => void launchPermitOverlay('study', item.category, item.label)}
+                          >
+                            <div className="wp-topic-row-left">
+                              <span
+                                className="wp-topic-sq"
+                                style={{ background: meta?.bg ?? '#ECFDF5', color: meta?.fg ?? '#0F6D5E' }}
+                              >
+                                <TopicIconSvg category={item.category} />
+                              </span>
+                              <div className="wp-topic-meta">
+                                <strong>{item.label}</strong>
+                                <span>{item.total} {isEs ? 'preguntas verificadas' : 'verified questions'}</span>
+                              </div>
+                            </div>
+                            <div className="wp-topic-row-right">
+                              <div className="wp-row-bar">
+                                <span style={{ width: `${item.pct}%` }} />
+                              </div>
+                              <span className="wp-row-pct mono">{item.pct}%</span>
+                              <span className="wp-row-go">{isEs ? 'Abrir →' : 'Start →'}</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </article>
+
+                  {/* Right: 20 Active States + Quick Interactive Tools */}
+                  <div style={{ display: 'grid', gap: '18px', alignContent: 'start' }}>
+                    <article className="wp-card wp-list-card">
+                      <div className="wp-list-head">
+                        <strong>{isEs ? '20 Estados Activos' : '20 Active States'}</strong>
+                        <button type="button" className="wp-link-btn" onClick={() => setNavSection('map')}>
+                          {isEs ? 'Ver mapa →' : 'Map →'}
+                        </button>
+                      </div>
+                      <div className="wp-state-rows">
+                        {states.map((st) => {
+                          const isCur = st.slug === activeSpec.slug;
+                          return (
+                            <button
+                              key={st.slug}
+                              type="button"
+                              className={`wp-state-row ${isCur ? 'is-active' : ''}`}
+                              onClick={() => handleSelectState(st.slug)}
+                            >
+                              <span className="wp-state-dot mono">{st.stateCode}</span>
+                              <span className="wp-state-info">
+                                <strong>{st.stateName[locale]}</strong>
+                                <span>{st.agencyAcronym} · {st.passingScorePercent}%</span>
+                              </span>
+                              <span className="wp-state-q mono">{st.questionIndex.length} Qs</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </article>
+
+                    <article className="wp-card wp-list-card">
+                      <div className="wp-list-head">
+                        <strong>{isEs ? 'Herramientas prácticas' : 'Hands-On Simulators'}</strong>
+                        <span className="wp-list-cols">{activeSpec.agencyAcronym}</span>
+                      </div>
+                      <div style={{ display: 'grid', gap: '8px' }}>
+                        <button type="button" className="wp-state-row" onClick={launchSignsOverlay}>
+                          <span className="wp-state-dot">🛑</span>
+                          <span className="wp-state-info">
+                            <strong>{isEs ? 'Quiz de 45 Señales MUTCD' : '45 MUTCD Road Signs Quiz'}</strong>
+                            <span>{signsMasteredCount}/{signs.length} {isEs ? 'dominadas' : 'mastered'}</span>
+                          </span>
+                          <span className="wp-state-q">→</span>
+                        </button>
+                        <button type="button" className="wp-state-row" onClick={() => setNavSection('lab')}>
+                          <span className="wp-state-dot">🚦</span>
+                          <span className="wp-state-info">
+                            <strong>{isEs ? 'Laboratorio Vial (8 Escenarios)' : 'Road Scenario Lab (8 Sims)'}</strong>
+                            <span>{labDoneCount}/8 {isEs ? 'completados' : 'completed'}</span>
+                          </span>
+                          <span className="wp-state-q">→</span>
+                        </button>
+                        <a href={`${stateBase}/${activeSpec.slug}/`} className="wp-state-row" style={{ textDecoration: 'none' }}>
+                          <span className="wp-state-dot">📘</span>
+                          <span className="wp-state-info">
+                            <strong>{isEs ? `Guía completa de ${activeSpec.stateName.es}` : `Full ${activeSpec.stateName.en} Guide`}</strong>
+                            <span>{isEs ? 'Manual .gov, reglas y FAQs' : 'Official .gov handbook & FAQs'}</span>
+                          </span>
+                          <span className="wp-state-q">↗</span>
+                        </a>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+              </>
+            )}
+
+            {navSection === 'map' && (
+              <section className="wp-card" style={{ padding: '22px' }}>
+                <div className="wp-list-head" style={{ marginBottom: '16px' }}>
+                  <div>
+                    <strong style={{ fontSize: '1.1rem' }}>
+                      {isEs ? 'Selecciona tu estado en el mapa oficial (20 estados)' : 'Pick your state on the U.S. map (20 states)'}
+                    </strong>
+                    <p style={{ margin: '4px 0 0', fontSize: '0.86rem', color: 'var(--ink-2)' }}>
+                      {isEs
+                        ? 'Haz clic en cualquier estado resaltado para cargar su banco oficial y reglas en el panel.'
+                        : 'Click any active state to load its verified .gov question bank and rules into your dashboard.'}
+                    </p>
                   </div>
                 </div>
-
-                <h1 className="dash-title-light">
-                  {isEs ? (
-                    <>
-                      Panel de estudio: <span className="text-emerald-accent">{activeSpec.stateName.es}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-emerald-accent">{activeSpec.stateName.en}</span> Study Dashboard
-                    </>
-                  )}
-                </h1>
-                <p className="dash-subtitle-light">{activeSpec.summary[locale]}</p>
-
-                <div className="dash-band-actions-row">
-                  <button
-                    type="button"
-                    className="btn btn-coral hero-btn-lg"
-                    onClick={() =>
-                      openExamPreset(
-                        activeSpec.examPresets[0].id,
-                        activeSpec.examPresets[0].label[locale]
-                      )
-                    }
-                  >
-                    {isEs ? 'Iniciar examen en superposición' : 'Launch overlay exam'} →
-                  </button>
-                  <a href={`${stateBase}/${activeSpec.slug}/`} className="btn btn-outline hero-btn-lg">
-                    {isEs ? 'Guía completa del estado' : 'Full state guide'} ↗
-                  </a>
-                </div>
-              </div>
-
-              {/* Elevated Porcelain White Card housing the Live Interactive U.S. Map */}
-              <div className="dash-map-card-light">
                 <InteractiveUsMap
                   locale={locale}
                   states={mapSummaries}
                   selectedSlug={activeSpec.slug}
-                  onSelectState={selectState}
+                  onSelectState={(slug) => handleSelectState(slug, true)}
                   variant="dashboard"
                 />
-              </div>
-            </div>
-          </div>
-        </section>
+              </section>
+            )}
 
-        {/* LAYER 2: OVERLAPPING FLOATING KPI BENTO DECK */}
-        <div className="container dash-kpi-overlap">
-          <div className="dash-kpi-grid">
-            <div className="dash-kpi-card dash-kpi-ring-card">
-              <div className="dash-ring-row">
-                <div className="dash-radial" aria-hidden="true">
-                  <svg viewBox="0 0 56 56" width="58" height="58">
-                    <circle cx="28" cy="28" r="22" fill="none" stroke="#E2ECE9" strokeWidth="5.2" />
-                    <circle
-                      cx="28"
-                      cy="28"
-                      r="22"
-                      fill="none"
-                      stroke="#0F6D5E"
-                      strokeWidth="5.2"
-                      strokeDasharray={`${ringFilled.toFixed(1)} ${ringCircumference.toFixed(1)}`}
-                      strokeLinecap="round"
-                      transform="rotate(-90 28 28)"
-                      style={{ transition: 'stroke-dasharray 0.35s ease' }}
-                    />
-                  </svg>
-                  <span>{masteryPct}%</span>
+            {navSection === 'lab' && (
+              <section className="wp-card" style={{ padding: '22px' }}>
+                <div className="wp-list-head" style={{ marginBottom: '16px' }}>
+                  <strong>{isEs ? 'Laboratorio Vial Interactivo (8 escenarios)' : 'Interactive Road Scenario Lab (8 scenarios)'}</strong>
+                  <a href={labPageHref} className="wp-link-btn">
+                    {isEs ? 'Abrir página completa ↗' : 'Open full page ↗'}
+                  </a>
                 </div>
-                <div>
-                  <span className="dash-kpi-label">{isEs ? 'Dominio del banco' : 'Bank mastery'}</span>
-                  <strong className="dash-kpi-val">
-                    {masteredCount} / {activeSpec.questionIndex.length}
-                  </strong>
-                  <span className="dash-kpi-sub" style={{ display: 'block' }}>
-                    {isEs ? 'respondidas bien' : 'answered right'}
-                  </span>
+                <RoadScenarioLab locale={locale} />
+              </section>
+            )}
+
+            {navSection === 'signs' && (
+              <section className="wp-card" style={{ padding: '22px' }}>
+                <div className="wp-list-head" style={{ marginBottom: '16px' }}>
+                  <strong>{isEs ? 'Quiz de 45 Señales Oficiales FHWA MUTCD' : '45 Official FHWA MUTCD Road Signs Quiz'}</strong>
+                  <a href={signsPageHref} className="wp-link-btn">
+                    {isEs ? 'Ver catálogo completo ↗' : 'View full catalog ↗'}
+                  </a>
                 </div>
-              </div>
-            </div>
+                <RoadSignsQuiz locale={locale} signs={signs} />
+              </section>
+            )}
 
-            <div className="dash-kpi-card">
-              <div className="dash-kpi-head-row">
-                <span className="dash-kpi-label">{isEs ? 'Mejor simulacro oficial' : 'Best official exam'}</span>
-                <svg className="dash-kpi-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="12" cy="9" r="5" stroke="currentColor" strokeWidth="1.8" />
-                  <path d="M9.5 13.5 8 21l4-2.2L16 21l-1.5-7.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </div>
-              <strong className="dash-kpi-val" style={!bestExam ? { fontSize: '1.22rem' } : undefined}>
-                {bestExam ? `${bestExam.scorePercent}%` : isEs ? 'Sin intentos' : 'No attempts'}
-              </strong>
-              <span
-                className="dash-kpi-sub mono"
-                style={{
-                  color: bestExam
-                    ? bestExam.passed
-                      ? 'var(--correct-text)'
-                      : 'var(--wrong-text)'
-                    : 'var(--ink-muted)',
-                  fontWeight: bestExam ? 600 : 500,
-                }}
-              >
-                {bestExam
-                  ? `${bestExam.correctCount}/${bestExam.totalQuestions} · ${
-                      bestExam.passed
-                        ? isEs ? 'Aprobado' : 'Passed'
-                        : isEs ? 'Aún bajo el mínimo' : 'Below pass mark'
-                    }`
-                  : isEs
-                    ? `Meta: ${activeSpec.passingScoreLabel.es}`
-                    : `Target: ${activeSpec.passingScoreLabel.en}`}
-              </span>
-            </div>
-
-            <div className={`dash-kpi-card ${missedCount > 0 ? 'is-alert-tint' : ''}`}>
-              <div className="dash-kpi-head-row">
-                <span className="dash-kpi-label">{isEs ? 'Banco de errores' : 'Mistake bank'}</span>
-                <svg className="dash-kpi-icon is-coral" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" />
-                  <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
-                </svg>
-              </div>
-              <strong className="dash-kpi-val" style={{ fontSize: '1.22rem' }}>
-                {missedCount} {isEs ? (missedCount === 1 ? 'pendiente' : 'pendientes') : 'pending'}
-              </strong>
-              {missedCount > 0 ? (
-                <button
-                  type="button"
-                  className="inline-lang-toggle"
-                  style={{ marginTop: '4px', alignSelf: 'flex-start', color: 'var(--coral-dark)' }}
-                  onClick={openMistakeBank}
-                >
-                  {isEs ? 'Repasar errores →' : 'Clear mistakes →'}
-                </button>
-              ) : (
-                <span className="dash-kpi-sub">{isEs ? 'Repaso inteligente listo' : 'Smart review ready'}</span>
-              )}
-            </div>
-
-            <div className="dash-kpi-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-                <div>
-                  <span className="dash-kpi-label">{isEs ? 'Señales MUTCD' : 'MUTCD road signs'}</span>
-                  <strong className="dash-kpi-val">
-                    {progress.signsMasteredIds.length} / {signs.length}
-                  </strong>
-                </div>
-                <div style={{ display: 'flex', gap: '4px' }} aria-hidden="true">
-                  <RoadSignSvg code="stop" size={24} />
-                  <RoadSignSvg code="yield" size={24} />
-                </div>
-              </div>
-              <button
-                type="button"
-                className="inline-lang-toggle"
-                style={{ marginTop: '6px', alignSelf: 'flex-start', color: 'var(--emerald)' }}
-                onClick={() => setOverlay({ kind: 'signs', key: `signs-${Date.now()}` })}
-              >
-                {isEs ? 'Practicar señales →' : 'Practice signs →'}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* LAYER 3: GUIDED WORKSPACE WITH SEGMENTED NAVIGATION */}
-        <section className="container dash-workspace">
-          <div className="dash-tabs-pills" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'modules'}
-              className={`dash-tab-pill ${tab === 'modules' ? 'is-active' : ''}`}
-              onClick={() => setTab('modules')}
-            >
-              {isEs ? 'Ruta de estudio' : 'Study path'}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'lab'}
-              className={`dash-tab-pill ${tab === 'lab' ? 'is-active' : ''}`}
-              onClick={() => setTab('lab')}
-            >
-              {isEs ? `Laboratorio vial (${labDoneCount}/8)` : `Road lab (${labDoneCount}/8)`}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'rules'}
-              className={`dash-tab-pill ${tab === 'rules' ? 'is-active' : ''}`}
-              onClick={() => setTab('rules')}
-            >
-              {isEs ? 'Cifras clave del manual' : 'Key manual rules'}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'history'}
-              className={`dash-tab-pill ${tab === 'history' ? 'is-active' : ''}`}
-              onClick={() => setTab('history')}
-            >
-              {isEs ? `Historial (${progress.scores.length})` : `History (${progress.scores.length})`}
-            </button>
-          </div>
-
-          {tab === 'modules' && (
-            <div className="dash-route-stage">
-              {/* STAGE 1: OFFICIAL 3D-ILLUSTRATED EXAM SIMULATORS */}
-              <div className="route-step-block">
-                <div className="route-step-head route-step-head-split">
-                  <span className="route-step-num">1</span>
+            {navSection === 'rules' && (
+              <section className="wp-card" style={{ padding: '22px' }}>
+                <div className="wp-list-head" style={{ marginBottom: '16px' }}>
                   <div>
-                    <h2 className="dash-sec-heading" style={{ margin: 0 }}>
-                      {isEs ? 'Simuladores de examen oficial' : 'Official exam simulators'}
-                    </h2>
-                    <p style={{ margin: '2px 0 0', fontSize: '0.88rem' }}>
+                    <strong style={{ fontSize: '1.1rem' }}>
                       {isEs
-                        ? 'Formato idéntico al examen de ventanilla. Se abre en superposición enfocada sin salir de tu panel.'
-                        : 'Matches your state agency exam rules. Opens in a clean focus overlay without leaving your dashboard.'}
+                        ? `Cifras y reglas clave del manual de ${activeSpec.stateName.es}`
+                        : `Key handbook rules for ${activeSpec.stateName.en}`}
+                    </strong>
+                    <p style={{ margin: '4px 0 0', fontSize: '0.86rem', color: 'var(--ink-2)' }}>
+                      {activeSpec.agencyName[locale]} ({activeSpec.agencyAcronym}) · {activeSpec.passingScoreLabel[locale]}
                     </p>
                   </div>
-                  <span className="route-step-meta mono">
-                    {activeSpec.agencyAcronym} · {activeSpec.officialQuestionCount} {isEs ? 'PREGUNTAS' : 'QUESTIONS'}
-                  </span>
+                  <a
+                    href={activeSpec.officialHandbookUrl[locale]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="wp-link-btn"
+                  >
+                    {isEs ? 'Manual .gov oficial ↗' : 'Official .gov handbook ↗'}
+                  </a>
                 </div>
-
-                <div className="grid-2">
-                  {activeSpec.examPresets.map((preset, idx) => (
-                    <article key={preset.id} className="dash-3d-module-card">
-                      <div className="dash-3d-thumb">
-                        <img
-                          src={idx === 0 ? '/images/sim-highway-3d.jpg' : '/images/sim-intersection-3d.jpg'}
-                          alt=""
-                          aria-hidden="true"
-                          width="960"
-                          height="540"
-                          loading="lazy"
-                        />
-                        <span className="ribbon-pill is-coral">
-                          {isEs ? 'EXAMEN OFICIAL' : 'OFFICIAL EXAM'}
-                        </span>
-                        <span className="thumb-pass-chip mono">
-                          {preset.minCorrect}/{preset.totalQuestions}
-                        </span>
-                      </div>
-                      <div className="dash-3d-body">
-                        <div>
-                          <span className="badge badge-emerald" style={{ marginBottom: '6px' }}>
-                            {activeSpec.agencyAcronym}
-                          </span>
-                          <h3 style={{ marginBottom: '6px', fontSize: '1.14rem' }}>{preset.label[locale]}</h3>
-                          <p style={{ fontSize: '0.88rem', margin: 0 }}>
-                            {isEs
-                              ? `Aprueba con ${preset.minCorrect} de ${preset.totalQuestions} aciertos. Incluye botón "Ver en inglés" y cita .gov al calificar.`
-                              : `Pass with ${preset.minCorrect} of ${preset.totalQuestions} right. Includes inline language toggle and .gov citations after grading.`}
-                          </p>
-                        </div>
-                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-                          <button
-                            type="button"
-                            className="btn btn-coral btn-sm"
-                            onClick={() => openExamPreset(preset.id, preset.label[locale])}
-                          >
-                            {isEs ? 'Abrir en superposición' : 'Open in overlay'} →
-                          </button>
-                          <a
-                            href={`${stateBase}/${activeSpec.slug}/?mode=exam&preset=${preset.id}`}
-                            className="btn btn-outline btn-sm"
-                          >
-                            {isEs ? 'Abrir URL' : 'Open URL'} ↗
-                          </a>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-
-                  {/* Mistake Bank Visual 3D Card */}
-                  <article className="dash-3d-module-card">
-                    <div className="dash-3d-thumb">
-                      <img
-                        src={
-                          activeSpec.examPresets.length > 1
-                            ? '/images/driver-cockpit.jpg'
-                            : '/images/sim-intersection-3d.jpg'
-                        }
-                        alt=""
-                        aria-hidden="true"
-                        width="960"
-                        height="540"
-                        loading="lazy"
-                      />
-                      <span className="ribbon-pill is-amber">
-                        {isEs ? 'REPASO INTELIGENTE' : 'SMART REVIEW'}
-                      </span>
-                      <span className="thumb-pass-chip mono">
-                        {missedCount} {isEs ? 'pend.' : 'left'}
-                      </span>
-                    </div>
-                    <div className="dash-3d-body">
+                <div style={{ display: 'grid', gap: '12px' }}>
+                  {activeSpec.keyRules.map((rule, idx) => (
+                    <div key={idx} className="wp-rule-row">
+                      <span className="wp-rule-num mono">{String(idx + 1).padStart(2, '0')}</span>
                       <div>
-                        <span className="badge badge-amber" style={{ marginBottom: '6px' }}>
-                          {isEs ? 'Personalizado' : 'Personalized'}
-                        </span>
-                        <h3 style={{ marginBottom: '6px', fontSize: '1.14rem' }}>
-                          {isEs ? 'Banco personal de errores' : 'Personal mistake bank'} ({missedCount})
-                        </h3>
-                        <p style={{ fontSize: '0.88rem', margin: 0 }}>
-                          {missedCount > 0
-                            ? isEs
-                              ? `Tienes ${missedCount} ${missedCount === 1 ? 'pregunta pendiente' : 'preguntas pendientes'} en ${activeSpec.stateName.es}. Al acertar se limpia sola.`
-                              : `You have ${missedCount} ${missedCount === 1 ? 'missed question' : 'missed questions'} in ${activeSpec.stateName.en}. Answering right clears it automatically.`
-                            : isEs
-                              ? 'Cada reactivo que falles en estudio o simulacro aparecerá aquí automáticamente para dominarlo.'
-                              : 'Any question you miss in study or exam sessions lands here automatically until you master it.'}
-                        </p>
-                      </div>
-                      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                        <button
-                          type="button"
-                          className="btn btn-emerald btn-sm"
-                          disabled={missedCount === 0}
-                          onClick={openMistakeBank}
-                        >
-                          {isEs ? 'Practicar mis errores' : 'Practice missed questions'}
-                        </button>
-                        {missedCount > 0 && (
-                          <a href={`${stateBase}/${activeSpec.slug}/?mode=missed`} className="btn btn-outline btn-sm">
-                            {isEs ? 'Abrir página' : 'Open page'} ↗
-                          </a>
-                        )}
+                        <strong style={{ display: 'block', marginBottom: '2px', fontSize: '0.94rem' }}>
+                          {rule.topic[locale]}
+                        </strong>
+                        <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--ink-2)' }}>{rule.rule[locale]}</p>
                       </div>
                     </div>
-                  </article>
+                  ))}
                 </div>
-              </div>
+              </section>
+            )}
 
-              {/* STAGE 2: ILLUSTRATED TOPIC QUIZZES BY DIFFICULTY LEVEL */}
-              <div className="route-step-block">
-                <div className="route-step-head route-step-head-split">
-                  <span className="route-step-num">2</span>
-                  <div>
-                    <h2 className="dash-sec-heading" style={{ margin: 0 }}>
-                      {isEs ? 'Dominio por temas del manual' : 'Guided topic quizzes from the manual'}
-                    </h2>
-                    <p style={{ margin: '2px 0 0', fontSize: '0.88rem' }}>
-                      {isEs
-                        ? 'Retroalimentación instantánea con la sección oficial .gov después de cada respuesta.'
-                        : 'Instant rationale and verified .gov handbook section after every single answer.'}
-                    </p>
-                  </div>
-                  <span className="route-step-meta mono">
-                    {topicCards.length + 1} {isEs ? 'MÓDULOS · 100% VERIFICADOS' : 'MODULES · 100% VERIFIED'}
-                  </span>
-                </div>
-
-                <div className="grid-3">
-                  {topicCards.map((item) => {
-                    const meta = TOPIC_VISUAL_META[item.category];
-                    return (
-                      <article key={item.category} className="dash-topic-card">
-                        <div>
-                          <div className="dash-topic-top">
-                            <TopicIconSvg category={item.category} />
-                            <span className={`tier-pill is-${meta.tierTone}`}>
-                              {getTopicTierLabel(item.category, locale)}
-                            </span>
-                          </div>
-                          <h3 style={{ fontSize: '1.04rem', margin: '12px 0 4px' }}>
-                            {CATEGORY_LABELS[item.category][locale]}
-                          </h3>
-                          <p className="dash-topic-desc">{meta.subtitle[locale]}</p>
-                          <div className="dash-topic-meta">
-                            <span>
-                              {item.total} {isEs ? 'preguntas' : 'questions'}
-                            </span>
-                            <span className="mono">
-                              {item.mastered}/{item.total}
-                            </span>
-                          </div>
-                          <div className="progress-track" style={{ margin: '8px 0 0' }}>
-                            <div className="progress-fill" style={{ width: `${item.pct}%` }} />
-                          </div>
-                        </div>
-
-                        <div className="dash-topic-foot">
-                          <button
-                            type="button"
-                            className="dash-topic-link"
-                            onClick={() => openTopicQuiz(item.category)}
-                          >
-                            {isEs ? 'Practicar tema' : 'Practice topic'} →
-                          </button>
-                          <a
-                            href={`${stateBase}/${activeSpec.slug}/?mode=study&topic=${item.category}`}
-                            className="dash-topic-url"
-                          >
-                            URL ↗
-                          </a>
-                        </div>
-                      </article>
-                    );
-                  })}
-
-                  {/* Dedicated Visual MUTCD Signs Card */}
-                  <article className="dash-topic-card is-signs-card">
-                    <div>
-                      <div className="dash-topic-top">
-                        <div style={{ display: 'flex', gap: '5px' }} aria-hidden="true">
-                          <RoadSignSvg code="stop" size={32} />
-                          <RoadSignSvg code="yield" size={32} />
-                          <RoadSignSvg code="school-zone" size={32} />
-                        </div>
-                        <span className="tier-pill is-base">MUTCD</span>
-                      </div>
-                      <h3 style={{ fontSize: '1.04rem', margin: '12px 0 4px' }}>
-                        {isEs ? `Quiz visual de ${signs.length} señales` : `Visual ${signs.length}-sign drill`}
-                      </h3>
-                      <p className="dash-topic-desc">
-                        {isEs ? 'Formas, colores y significado federal FHWA.' : 'Shapes, colors, and official FHWA meanings.'}
-                      </p>
-                    </div>
-                    <div className="dash-topic-foot">
-                      <button
-                        type="button"
-                        className="dash-topic-link"
-                        onClick={() => setOverlay({ kind: 'signs', key: `signs-${Date.now()}` })}
-                      >
-                        {isEs ? 'Abrir quiz visual' : 'Open signs quiz'} →
-                      </button>
-                      <a href={signsPageHref} className="dash-topic-url">
-                        {isEs ? 'Tabla ↗' : 'Chart ↗'}
-                      </a>
-                    </div>
-                  </article>
-                </div>
-              </div>
-
-              {/* STAGE 3: LAYERED HUMAN STRATEGY & ROAD LAB SPOTLIGHT */}
-              <div className="route-step-block is-last">
-                <div className="route-step-head">
-                  <span className="route-step-num">3</span>
-                  <div>
-                    <h2 className="dash-sec-heading" style={{ margin: 0 }}>
-                      {isEs ? 'Práctica visual y clave de tu estado' : 'Visual practice & state exam tip'}
-                    </h2>
-                  </div>
+            {navSection === 'history' && (
+              <section className="wp-card" style={{ padding: '22px' }}>
+                <div className="wp-list-head" style={{ marginBottom: '16px' }}>
+                  <strong style={{ fontSize: '1.08rem' }}>
+                    {isEs
+                      ? `Intentos guardados en ${activeSpec.stateName.es}`
+                      : `Saved sessions for ${activeSpec.stateName.en}`}
+                  </strong>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => resetStateProgress(activeSpec.slug)}
+                  >
+                    {isEs ? 'Reiniciar progreso' : 'Reset state progress'}
+                  </button>
                 </div>
 
-                <div className="dash-editorial-overlap">
-                  <figure className="dash-editorial-photo">
-                    <img
-                      src="/images/learner-focus.jpg"
-                      alt={
-                        isEs
-                          ? 'Persona practicando su examen de manejo desde una tableta'
-                          : 'Student practicing driver knowledge questions on a tablet'
-                      }
-                      width="960"
-                      height="720"
-                      loading="lazy"
-                    />
-                  </figure>
-                  <div className="dash-editorial-card">
-                    <span className="badge badge-emerald" style={{ marginBottom: '8px' }}>
-                      {spotlightTip.kicker}
-                    </span>
-                    <h3 style={{ fontSize: '1.22rem', marginBottom: '8px' }}>{spotlightTip.title}</h3>
-                    <p style={{ fontSize: '0.92rem', marginBottom: '16px' }}>{spotlightTip.body}</p>
-                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                      <button type="button" className="btn btn-coral btn-sm" onClick={() => setTab('lab')}>
-                        {isEs ? 'Probar Laboratorio vial interactivo →' : 'Try interactive road lab →'}
-                      </button>
-                      <a
-                        href={activeSpec.officialHandbookUrl[locale]}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-outline btn-sm"
-                      >
-                        {isEs ? 'Manual oficial .gov ↗' : 'Official .gov manual ↗'}
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {tab === 'lab' && <RoadScenarioLab locale={locale} />}
-
-          {tab === 'rules' && (
-            <div style={{ display: 'grid', gap: '20px' }}>
-              <div className="meta-strip" style={{ marginTop: 0 }}>
-                {activeSpec.examFacts.map((fact, idx) => (
-                  <div key={idx} className="meta-chip">
-                    <span className="meta-chip-label">{fact.label[locale]}</span>
-                    <span className="meta-chip-value">{fact.value[locale]}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div
-                className="panel"
-                style={{ padding: '16px 20px', background: 'var(--marker-soft)', borderColor: 'var(--warn-border)' }}
-              >
-                <strong style={{ color: 'var(--ink)' }}>
-                  {isEs ? 'Idioma oficial:' : 'Official language policy:'}
-                </strong>{' '}
-                <span style={{ color: 'var(--ink-2)', fontSize: '0.92rem' }}>{activeSpec.languagesNote[locale]}</span>
-              </div>
-
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>{isEs ? 'Tema' : 'Topic'}</th>
-                      <th>{isEs ? 'Regla oficial verificada' : 'Verified handbook rule'}</th>
-                      <th>{isEs ? 'Sección' : 'Section'}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {activeSpec.keyRules.map((item, idx) => (
-                      <tr key={idx}>
-                        <td>
-                          <strong>{item.topic[locale]}</strong>
-                        </td>
-                        <td>{item.rule[locale]}</td>
-                        <td>
-                          <code>{item.section}</code>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <p style={{ fontSize: '0.9rem', margin: 0 }}>
-                {isEs ? 'Manual oficial:' : 'Official handbook:'}{' '}
-                <a
-                  href={activeSpec.officialHandbookUrl[locale]}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ fontWeight: 600 }}
-                >
-                  {activeSpec.officialHandbookLabel[locale]}
-                </a>
-              </p>
-            </div>
-          )}
-
-          {tab === 'history' && (
-            <div className="panel">
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '12px',
-                  marginBottom: '16px',
-                }}
-              >
-                <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
-                  {isEs
-                    ? `Intentos guardados en ${activeSpec.stateName.es}`
-                    : `Saved sessions for ${activeSpec.stateName.en}`}
-                </h2>
-                <button
-                  type="button"
-                  className="btn btn-outline btn-sm"
-                  onClick={() => resetStateProgress(activeSpec.slug)}
-                >
-                  {isEs ? 'Reiniciar progreso de este estado' : 'Reset progress for this state'}
-                </button>
-              </div>
-
-              {progress.scores.length === 0 ? (
-                <p style={{ margin: 0 }}>
-                  {isEs
-                    ? 'Todavía no has calificado ningún examen en este estado. Todo tu avance se guarda localmente en este navegador.'
-                    : 'No graded sessions recorded for this state yet. Progress is stored locally in your browser.'}
-                </p>
-              ) : (
-                <div className="table-wrap">
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>{isEs ? 'Modo' : 'Mode'}</th>
-                        <th>{isEs ? 'Aciertos' : 'Correct'}</th>
-                        <th>{isEs ? 'Puntaje' : 'Score'}</th>
-                        <th>{isEs ? 'Resultado' : 'Outcome'}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {progress.scores.map((s, idx) => (
-                        <tr key={`${s.dateIso}-${idx}`}>
-                          <td>
-                            {s.mode === 'exam'
-                              ? isEs ? 'Examen oficial' : 'Official exam'
-                              : isEs ? 'Estudio' : 'Study'}
-                          </td>
-                          <td className="mono">
-                            {s.correctCount}/{s.totalQuestions}
-                          </td>
-                          <td className="mono">{s.scorePercent}%</td>
-                          <td
-                            style={{
-                              fontWeight: 600,
-                              color: s.passed ? 'var(--correct-text)' : 'var(--wrong-text)',
-                            }}
-                          >
-                            {s.passed ? (isEs ? 'Aprobado' : 'Passed') : isEs ? 'No aprobado' : 'Below pass'}
-                          </td>
+                {progress.scores.length === 0 ? (
+                  <p style={{ margin: 0, color: 'var(--ink-2)' }}>
+                    {isEs
+                      ? 'Todavía no has calificado ningún examen en este estado. Todo tu avance se guarda localmente en este navegador.'
+                      : 'No graded sessions recorded for this state yet. Progress is stored locally in your browser.'}
+                  </p>
+                ) : (
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>{isEs ? 'Modo' : 'Mode'}</th>
+                          <th>{isEs ? 'Aciertos' : 'Correct'}</th>
+                          <th>{isEs ? 'Puntaje' : 'Score'}</th>
+                          <th>{isEs ? 'Resultado' : 'Outcome'}</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          )}
-        </section>
+                      </thead>
+                      <tbody>
+                        {progress.scores.map((s, idx) => (
+                          <tr key={`${s.dateIso}-${idx}`}>
+                            <td>
+                              {s.mode === 'exam'
+                                ? isEs ? 'Examen oficial' : 'Official exam'
+                                : isEs ? 'Estudio' : 'Study'}
+                            </td>
+                            <td className="mono">{s.correctCount}/{s.totalQuestions}</td>
+                            <td className="mono">{s.scorePercent}%</td>
+                            <td style={{ fontWeight: 700, color: s.passed ? 'var(--correct-text)' : 'var(--wrong-text)' }}>
+                              {s.passed ? (isEs ? 'Aprobado' : 'Passed') : isEs ? 'No aprobado' : 'Below pass'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            )}
+          </main>
+        </div>
       </div>
 
-      {/* LAYER 4: SPATIAL DEPTH-SCALED FOCUS OVERLAY MODAL */}
+      {/* FOCUS OVERLAY SIMULATOR MODAL */}
       {overlay && (
         <div
           className="sim-overlay-backdrop"

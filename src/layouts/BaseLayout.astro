@@ -11,10 +11,11 @@ interface Props {
   description: string;
   locale?: Locale;
   noindex?: boolean;
+  hideChrome?: boolean;
   jsonLd?: Record<string, unknown> | readonly Record<string, unknown>[];
 }
 
-const { title, description, locale = 'en', noindex = false, jsonLd } = Astro.props;
+const { title, description, locale = 'en', noindex = false, hideChrome = false, jsonLd } = Astro.props;
 const t = UI_COPY[locale];
 const homeUrl = getHomeUrl(locale);
 const alt = getAlternatePaths(Astro.url.pathname);
@@ -92,6 +93,7 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
   <body>
     <a class="skip-link" href="#main-content">{t.skipToContent}</a>
 
+    {!hideChrome && (
     <header class="site-header">
       <div class="container header-inner">
         <a href={homeUrl} class="brand-link" aria-label={`${SITE.name} ${locale === 'es' ? 'inicio' : 'home'}`}>
@@ -162,11 +164,13 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
         </div>
       </div>
     </header>
+    )}
 
     <main id="main-content">
       <slot />
     </main>
 
+    {!hideChrome && (
     <footer class="site-footer">
       <div class="container">
         <div class="footer-grid">
@@ -226,6 +230,7 @@ const stateBase = locale === 'es' ? '/es/estados' : '/states';
         </div>
       </div>
     </footer>
+    )}
 
     <ConsentBanner client:load locale={locale} gaMeasurementId={SITE.gaMeasurementId} />
 
