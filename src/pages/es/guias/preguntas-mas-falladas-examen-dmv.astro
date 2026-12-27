@@ -1,0 +1,406 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE } from '../../../config/site';
+import { STATE_SPECS } from '../../../data/states';
+
+const pageUrl = `${SITE.url}/es/guias/preguntas-mas-falladas-examen-dmv/`;
+const title = 'Examen de Manejo DMV 2026: Las 15 Preguntas Más Falladas en Español | WrittenPermit';
+const description =
+  'Repasa las 15 preguntas más falladas del examen escrito DMV 2026 basadas en manuales oficiales .gov: límite BAC, regla de 3 segundos, ley Move Over, autobús escolar, glorietas y cuestas.';
+
+const factsTable = [
+  {
+    topic: 'Límite BAC para adultos (21+)',
+    rule: '0.08% BAC (0.04% choferes comerciales; 0.05% en Utah)',
+    trap: 'Confundir el límite de adultos con el comercial o el de menores de 21',
+  },
+  {
+    topic: 'Tolerancia Cero menores de 21 años',
+    rule: '0.01% a 0.02% BAC según el estado',
+    trap: 'Creer que una bebida está permitida antes de cumplir 21 años',
+  },
+  {
+    topic: 'Distancia de seguimiento (asfalto seco)',
+    rule: 'Mínimo regla de 3 segundos (4+ segundos con lluvia, niebla o tráfico pesado)',
+    trap: 'Elegir 1 o 2 largos de auto en lugar de la regla basada en tiempo',
+  },
+  {
+    topic: 'Ley Move Over (vehículos detenidos)',
+    rule: 'Cambia de carril para alejarte de vehículos de emergencia o servicio, o reduce mucho la velocidad',
+    trap: 'Mantener la velocidad de autopista cuando no puedes cambiar de carril',
+  },
+  {
+    topic: 'Luz roja intermitente vs. amarilla intermitente',
+    rule: 'Roja intermitente = alto total (como señal STOP); amarilla intermitente = reduce velocidad y avanza con precaución',
+    trap: 'Detenerse por completo ante una luz amarilla intermitente',
+  },
+  {
+    topic: 'Doble línea amarilla continua',
+    rule: 'Prohibido rebasar en ambos sentidos; se permite cruzar solo para girar a la izquierda hacia una entrada privada o callejón',
+    trap: 'Pensar que nunca se puede cruzar bajo ninguna circunstancia',
+  },
+  {
+    topic: 'Autobús escolar con luces rojas intermitentes',
+    rule: 'Alto total en ambos sentidos en vías sin división física; en autopistas con camellón físico el tráfico contrario suele continuar (varía por estado)',
+    trap: 'Detenerse solo detrás del autobús en calles de dos carriles',
+  },
+  {
+    topic: 'Derecho de paso en alto de 4 vías',
+    rule: 'Avanza primero quien llegó primero; en empate, cede el paso al vehículo de tu derecha',
+    trap: 'Ceder el paso a la izquierda o al vehículo más grande',
+  },
+  {
+    topic: 'Dirección de llantas al estacionar en cuesta',
+    rule: 'Subida con banqueta: llantas hacia afuera de la banqueta (izquierda). Bajada o sin banqueta: hacia la banqueta u orilla (derecha)',
+    trap: 'Girar las llantas hacia la banqueta al estacionar cuesta arriba con banqueta',
+  },
+  {
+    topic: 'Cómo controlar el hidroplaneo (aquaplaning)',
+    rule: 'Suelta el acelerador con suavidad, mantén el volante firme en línea recta y evita frenar bruscamente',
+    trap: 'Pisar el freno a fondo o girar el volante hacia el acotamiento',
+  },
+  {
+    topic: 'Regla de paso en glorietas (rotondas)',
+    rule: 'Cede el paso a quienes ya circulan dentro, entra en sentido antihorario y pon direccional derecha al salir',
+    trap: 'Detenerse dentro de la glorieta para dejar entrar a otros autos',
+  },
+  {
+    topic: 'Cruces peatonales sin pintar',
+    rule: 'Los peatones tienen prioridad tanto en cruces marcados como en esquinas sin líneas pintadas',
+    trap: 'Suponer que el peatón solo tiene prioridad cuando hay franjas blancas',
+  },
+  {
+    topic: 'Carril de aceleración al entrar a autopista',
+    rule: 'Acelera para igualar la velocidad del tráfico antes de incorporarte; no te detengas al final salvo bloqueo total',
+    trap: 'Frenar al final de la rampa para esperar un espacio',
+  },
+  {
+    topic: 'Distancia para bajar luces altas',
+    rule: 'Baja las luces altas a 500 pies de autos de frente y a 300 pies cuando sigues a otro vehículo',
+    trap: 'Invertir las cifras de 500 pies de frente y 300 pies detrás',
+  },
+  {
+    topic: 'Puntos ciegos de tráiler (No-Zones)',
+    rule: 'No permanezcas justo enfrente, a menos de 30 pies detrás ni a los costados de la cabina (especialmente el lado derecho)',
+    trap: 'Creer que el operador te ve solo porque tú ves el remolque',
+  },
+];
+
+const questions = [
+  {
+    num: 1,
+    heading: 'Límites BAC: 0.08% para adultos y 0.01% a 0.02% menores de 21',
+    answer:
+      'En casi todo Estados Unidos es ilegal conducir con una Concentración de Alcohol en Sangre (BAC) de 0.08% o más para mayores de 21 años (0.04% para conductores comerciales; 0.05% en Utah). Bajo leyes de Tolerancia Cero, menores de 21 pierden la licencia desde 0.01% (California, Nueva Jersey) o 0.02% (Texas, Florida, Nueva York, Pensilvania y la mayoría de los estados).',
+    whyMissed:
+      'Quienes presentan el examen suelen mezclar el 0.08% de adultos con el 0.04% comercial o los límites estatales de Tolerancia Cero.',
+  },
+  {
+    num: 2,
+    heading: 'Regla de los 3 segundos de distancia de seguimiento',
+    answer:
+      'Elige un punto fijo adelante, como un letrero o poste. Cuando la defensa trasera del auto de enfrente pase por ahí, cuenta "mil uno, mil dos, mil tres". Si tu defensa delantera llega antes de terminar, vas demasiado cerca. Amplía a 4 segundos o más con lluvia, niebla, nieve o detrás de motos y camiones.',
+    whyMissed:
+      'Muchos eligen respuestas antiguas de "un largo de auto por cada 10 mph" en vez del método por tiempo que usan los manuales 2026.',
+  },
+  {
+    num: 3,
+    heading: 'Ley Move Over ante vehículos de emergencia y grúas',
+    answer:
+      'Al acercarte a una patrulla, ambulancia, camión de bomberos, grúa o vehículo de mantenimiento detenido con luces encendidas, debes cambiar de carril para alejarte si es seguro. Si el tráfico o la vía no permiten cambiar de carril, reduce la velocidad muy por debajo del límite (en muchos estados 20 mph menos) y pasa con cuidado.',
+    whyMissed:
+      'Los aspirantes olvidan que la ley Move Over en la mayoría de los estados también protege grúas, cuadrillas viales y autos averiados con intermitentes.',
+  },
+  {
+    num: 4,
+    heading: 'Semáforo rojo intermitente frente a amarillo intermitente',
+    answer:
+      'Una luz roja intermitente funciona exactamente igual que una señal de ALTO (STOP): detente por completo, cede el paso a tráfico transversal y peatones, y avanza solo cuando esté despejado. Una luz amarilla intermitente indica reducir velocidad, revisar peligros y cruzar con precaución sin alto obligatorio.',
+    whyMissed:
+      'Bajo presión, muchos confunden la luz amarilla intermitente con la luz amarilla fija o creen que ambas exigen alto total.',
+  },
+  {
+    num: 5,
+    heading: '¿Cuándo se permite cruzar una doble línea amarilla continua?',
+    answer:
+      'Nunca puedes cruzar una doble línea amarilla continua para rebasar a otro vehículo. Sin embargo, los manuales estatales permiten cruzarla para dar vuelta a la izquierda hacia o desde una cochera, entrada privada o callejón, o cuando un oficial de tránsito o señal de obra así lo indique.',
+    whyMissed:
+      'Las opciones trampa usan la palabra "nunca". Rebasar está prohibido, pero girar a una entrada privada sí está permitido salvo señal en contra.',
+  },
+  {
+    num: 6,
+    heading: 'Autobús escolar con luces rojas intermitentes y brazo de alto',
+    answer:
+      'Cuando un autobús escolar enciende luces rojas intermitentes y saca el brazo de ALTO, todos los vehículos detrás y en sentido contrario en vías sin división física deben detenerse hasta que las luces se apaguen y el brazo se guarde. En carreteras divididas por un camellón o barrera física, el sentido contrario suele continuar (en Nueva York debes detenerte incluso con camellón).',
+    whyMissed:
+      'Es común confundir un carril central pintado con un camellón físico, o desconocer excepciones estatales como Nueva York.',
+  },
+  {
+    num: 7,
+    heading: 'Derecho de paso en una intersección de alto de 4 vías',
+    answer:
+      'Cruza primero el vehículo que hizo alto total primero. Si dos vehículos llegan al mismo tiempo, el conductor de la izquierda cede el paso al vehículo de su derecha. Si dos autos llegan frente a frente al mismo tiempo, quien gira a la izquierda cede el paso a quien sigue de frente.',
+    whyMissed:
+      'Varios aspirantes marcan "ceder a la izquierda" u olvidan la regla de vuelta a la izquierda cuando dos autos llegan de frente.',
+  },
+  {
+    num: 8,
+    heading: 'Hacia dónde girar las llantas al estacionar en cuesta',
+    answer:
+      'Memoriza una sola excepción: al estacionar cuesta arriba con banqueta (acera), gira las llantas delanteras hacia afuera de la banqueta (izquierda) para que la llanta trabe contra el borde si fallan los frenos. En todos los demás casos (bajada con banqueta, bajada sin banqueta o subida sin banqueta), gira las llantas hacia la banqueta o el borde derecho.',
+    whyMissed:
+      'Es muy fácil invertir subida con banqueta y subida sin banqueta porque en ambos casos el auto apunta hacia arriba.',
+  },
+  {
+    num: 9,
+    heading: 'Qué hacer primero si el auto entra en hidroplaneo',
+    answer:
+      'El hidroplaneo ocurre cuando las llantas patinan sobre una capa de agua en vez de tocar el pavimento, a menudo desde 30 a 35 mph bajo lluvia fuerte. Quita el pie del acelerador suavemente, mantén el volante derecho hacia donde quieres ir y no pises el freno de golpe ni gires bruscamente hasta recuperar agarre.',
+    whyMissed:
+      'El instinto lleva a frenar fuerte o girar hacia el acotamiento, maniobras que hacen perder el control del vehículo.',
+  },
+  {
+    num: 10,
+    heading: 'Reglas de paso y salida en glorietas (rotondas)',
+    answer:
+      'Reduce la velocidad antes de la línea de ceda el paso, mira a tu izquierda y cede el paso a los vehículos y peatones que ya circulan dentro de la glorieta. Circula en sentido contrario a las agujas del reloj, nunca te detengas dentro del círculo y activa tu direccional derecha antes de salir.',
+    whyMissed:
+      'Algunos conductores novatos frenan dentro de la glorieta para dar paso a autos que esperan entrar, provocando choques por alcance.',
+  },
+  {
+    num: 11,
+    heading: 'Peatones en cruces peatonales no marcados',
+    answer:
+      'Toda intersección donde se cruzan dos calles cuenta con un cruce peatonal legal, aunque no tenga líneas blancas pintadas en el asfalto. Debes ceder el paso a peatones en cruces marcados y no marcados, y nunca rebasar a un auto detenido por un peatón.',
+    whyMissed:
+      'Muchas preguntas omiten las líneas pintadas a propósito para evaluar si conoces la prioridad peatonal en cualquier esquina.',
+  },
+  {
+    num: 12,
+    heading: 'Incorporación a autopistas y carril de aceleración',
+    answer:
+      'Usa todo el carril de aceleración para igualar la velocidad del tráfico de la autopista, pon tu direccional con anticipación, revisa espejos y punto ciego, e incorpórate a un espacio libre. Los vehículos que ya van por la autopista tienen el derecho de paso.',
+    whyMissed:
+      'Algunos eligen respuestas que proponen frenar al final de la rampa o suponen que el tráfico de la autopista debe ceder el paso.',
+  },
+  {
+    num: 13,
+    heading: 'Distancia para cambiar de luces altas a luces bajas',
+    answer:
+      'Cambia a luces bajas a 500 pies cuando se acerque un vehículo en sentido contrario, y a 300 pies (200 a 300 pies según el estado) cuando sigas a otro auto por detrás. Con niebla, lluvia intensa o nieve usa siempre luces bajas porque las altas reflejan deslumbramiento.',
+    whyMissed:
+      'Con frecuencia se confunden los 500 pies de frente con los 300 pies detrás, o se eligen luces altas para manejar en niebla.',
+  },
+  {
+    num: 14,
+    heading: 'Cruces de ferrocarril y prohibición de detenerse sobre las vías',
+    answer:
+      'Nunca cruces vías de tren si no tienes espacio completo del otro lado para pasar sin detenerte. Detente al menos a 15 pies (y no más de 50 pies) del riel más cercano cuando parpadeen luces, bajen barreras o se acerque un tren, y evita cambiar velocidades sobre las vías.',
+    whyMissed:
+      'Varios aspirantes olvidan la franja de 15 a 50 pies o quedan varados sobre las vías cuando el tráfico se detiene adelante.',
+  },
+  {
+    num: 15,
+    heading: 'Puntos ciegos de camiones pesados (No-Zones)',
+    answer:
+      'Los tráileres tienen amplios puntos ciegos justo al frente de la cabina (unos 20 pies), detrás del remolque (unos 30 pies) y en ambos costados, sobre todo del lado derecho abarcando varios carriles. Si no ves el rostro del operador en su espejo lateral, él no puede verte.',
+    whyMissed:
+      'Muchos subestiman el punto ciego del lado derecho y regresan demasiado pronto al carril frente a un camión cargado.',
+  },
+];
+
+const faqs = [
+  {
+    q: '¿Cuáles son las preguntas más falladas en el examen de manejo DMV 2026?',
+    a: 'Las preguntas con mayor porcentaje de error combinan cifras exactas (0.08% BAC adultos, 0.01% a 0.02% menores de 21, regla de 3 segundos, luces bajas a 500 y 300 pies) y prioridad de paso (autobús escolar, alto de 4 vías, llantas en cuesta, hidroplaneo y glorietas).',
+  },
+  {
+    q: '¿Cómo recordar hacia dónde girar las llantas al estacionar en pendiente?',
+    a: 'Recuerda una sola excepción: cuesta arriba con banqueta se giran hacia afuera de la banqueta (izquierda). En cualquier otra pendiente (bajada con banqueta, bajada sin banqueta o subida sin banqueta), se giran hacia la banqueta o el borde derecho.',
+  },
+  {
+    q: '¿Qué debes hacer si tu vehículo comienza a hidroplanear bajo la lluvia?',
+    a: 'Levanta el pie del acelerador suavemente, mantén el volante recto y evita frenar bruscamente. Deja que el auto pierda velocidad hasta que las llantas vuelvan a hacer contacto firme con el pavimento.',
+  },
+  {
+    q: '¿Cambian estas reglas del examen escrito según el estado?',
+    a: 'Reglas base como 0.08% BAC para adultos, la regla de 3 segundos y las señales federales MUTCD aplican en todo el país, pero el puntaje mínimo, número de preguntas, límite de Tolerancia Cero y excepciones de autobús escolar cambian por estado. Practica siempre con el simulador de tu estado.',
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/es/` },
+    { '@type': 'ListItem', position: 2, name: '15 Preguntas Más Falladas DMV', item: pageUrl },
+  ],
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Examen de Manejo DMV 2026: Las 15 Preguntas Más Falladas en Español',
+  description,
+  url: pageUrl,
+  inLanguage: 'es-US',
+  datePublished: '2026-04-01',
+  dateModified: SITE.lastVerified,
+  author: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+  mainEntityOfPage: pageUrl,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  locale="es"
+  jsonLd={[breadcrumbSchema, articleSchema, faqSchema]}
+>
+  <section class="legal-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Ruta de navegación">
+        <a href="/es/">Inicio</a>
+        <span>/</span>
+        <span>Guías</span>
+        <span>/</span>
+        <span>15 Preguntas Más Falladas DMV</span>
+      </nav>
+      <div class="legal-hero-top">
+        <span class="badge badge-emerald">Guía Oficial de Manuales 2026 · 100% Gratis</span>
+        <span class="legal-date-chip">Verificado {SITE.lastVerified} · 20 Manuales Estatales .gov</span>
+      </div>
+      <h1>Examen de Manejo DMV 2026: Las 15 Preguntas Más Falladas en Español</h1>
+
+      <div
+        class="panel"
+        style="margin-top: 20px; border-left: 4px solid var(--emerald); background: var(--emerald-soft);"
+      >
+        <p style="margin: 0; color: var(--ink); font-weight: 500;">
+          <strong>Respuesta directa:</strong> Las preguntas más falladas del examen DMV 2026 evalúan cifras exactas y derecho de paso: límite BAC de 0.08% (0.01% a 0.02% menores de 21), regla de 3 segundos, ley Move Over, autobús escolar, alto de 4 vías, llantas en cuesta, hidroplaneo y glorietas.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container">
+      <div class="section-head-split" style="margin-bottom: 18px;">
+        <div style="max-width: 680px;">
+          <h2>Tabla Rápida de Reglas Oficiales DMV 2026</h2>
+          <p style="margin-bottom: 0;">
+            Repasa la regla exacta y la trampa más común de los 15 temas con más errores antes de iniciar un simulador completo.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="/es/panel/" class="btn btn-coral btn-sm">Abrir Panel de Estudio →</a>
+          <a href="/es/laboratorio/" class="btn btn-outline btn-sm">Practicar en Laboratorio →</a>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tema del Examen DMV</th>
+              <th>Regla del Manual Oficial</th>
+              <th>Trampa Frecuente</th>
+            </tr>
+          </thead>
+          <tbody>
+            {factsTable.map((row, idx) => (
+              <tr>
+                <td class="mono">{idx + 1}</td>
+                <td><strong>{row.topic}</strong></td>
+                <td>{row.rule}</td>
+                <td style="color: var(--ink-muted);">{row.trap}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint section-border">
+    <div class="container">
+      <h2 style="margin-bottom: 20px;">Explicación de las 15 Preguntas Más Falladas</h2>
+      <div class="grid-2" style="gap: 20px;">
+        {questions.map((item) => (
+          <article class="panel">
+            <span class="badge badge-emerald" style="margin-bottom: 8px;">Pregunta {item.num}</span>
+            <h3 style="margin-bottom: 8px;">{item.heading}</h3>
+            <p style="font-size: 0.94rem; margin-bottom: 10px;">{item.answer}</p>
+            <p style="font-size: 0.86rem; color: var(--ink-muted); margin-bottom: 0;">
+              <strong>Por qué se falla:</strong> {item.whyMissed}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-surface section-border">
+    <div class="container">
+      <div class="prose" style="max-width: 820px;">
+        <h2>Preguntas Frecuentes</h2>
+        {faqs.map((item) => (
+          <div style="margin-bottom: 20px;">
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-mint section-border">
+    <div class="container">
+      <div class="section-head-split" style="margin-bottom: 20px;">
+        <div style="max-width: 660px;">
+          <h2 style="margin-bottom: 6px;">Pon a Prueba Estas Reglas en tu Estado</h2>
+          <p style="margin: 0;">
+            Refuerza estas 15 reglas en nuestro Panel de Estudio de 20 estados, el Laboratorio Vial con 8 simuladores interactivos y la guía de 45 señales federales MUTCD.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="/es/panel/" class="btn btn-coral btn-sm">Abrir Panel de Estudio →</a>
+          <a href="/es/laboratorio/" class="btn btn-emerald btn-sm">Laboratorio Vial →</a>
+          <a href="/es/senales/" class="btn btn-outline btn-sm">45 Señales MUTCD →</a>
+        </div>
+      </div>
+
+      <div class="hero-state-chips">
+        {STATE_SPECS.map((st) => (
+          <a href={`/es/estados/${st.slug}/`} class="hero-state-chip">
+            <span class="mono">{st.stateCode}</span>
+            <span>{st.stateName.es}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

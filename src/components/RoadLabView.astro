@@ -22,12 +22,13 @@ const description = isEs
   ? 'Domina visualmente 8 maniobras clave del examen de manejo: llantas en cuesta, autobús escolar, glorieta, flecha amarilla, puntos ciegos, frenado e hidrantes.'
   : 'Master 8 key DMV driving maneuvers visually: hill parking, school buses, roundabouts, flashing yellow arrows, truck No-Zones, braking physics, and hydrants.';
 
+const labUrl = `${SITE.url}${isEs ? '/es/laboratorio/' : '/road-lab/'}`;
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: isEs ? 'Inicio' : 'Home', item: `${SITE.url}${homeHref}` },
-    { '@type': 'ListItem', position: 2, name: isEs ? 'Laboratorio vial' : 'Road Lab', item: `${SITE.url}${isEs ? '/es/laboratorio/' : '/road-lab/'}` },
+    { '@type': 'ListItem', position: 2, name: isEs ? 'Laboratorio vial' : 'Road Lab', item: labUrl },
   ],
 };
 
@@ -45,9 +46,33 @@ const labSchema = {
     url: SITE.url,
   },
 };
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: isEs
+    ? 'Laboratorio Vial Interactivo WrittenPermit'
+    : 'WrittenPermit Interactive Road Scenario Lab',
+  url: labUrl,
+  description,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Any',
+  inLanguage: locale === 'es' ? 'es-US' : 'en-US',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  provider: {
+    '@type': 'EducationalOrganization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+};
 ---
 
-<BaseLayout title={title} description={description} locale={locale} jsonLd={[breadcrumbSchema, labSchema]}>
+<BaseLayout title={title} description={description} locale={locale} jsonLd={[breadcrumbSchema, labSchema, webAppSchema]}>
   <section class="legal-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label={isEs ? 'Ruta de navegación' : 'Breadcrumb'}>

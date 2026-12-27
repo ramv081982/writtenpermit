@@ -24,9 +24,34 @@ const dashboardStates: DashboardStateSpec[] = STATE_SPECS.map(({ questions, ...r
   ...rest,
   questionIndex: questions.map((q) => ({ id: q.id, category: q.category })),
 }));
+
+const pageUrl = `${SITE.url}${isEs ? '/es/panel/' : '/dashboard/'}`;
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: isEs
+    ? 'Panel de Estudio WrittenPermit (20 Estados)'
+    : 'WrittenPermit Study Dashboard (20 States)',
+  url: pageUrl,
+  description,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Any',
+  inLanguage: isEs ? 'es-US' : 'en-US',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  provider: {
+    '@type': 'EducationalOrganization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+};
 ---
 
-<BaseLayout title={title} description={description} locale={locale} hideChrome>
+<BaseLayout title={title} description={description} locale={locale} hideChrome jsonLd={webAppSchema}>
   <StudyDashboard
     client:load
     locale={locale}

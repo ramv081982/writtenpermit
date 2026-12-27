@@ -25,6 +25,7 @@ export const ROUTE_PAIRS: readonly { readonly en: string; readonly es: string }[
   { en: '/states/maryland/', es: '/es/estados/maryland/' },
   { en: '/states/colorado/', es: '/es/estados/colorado/' },
   { en: '/road-signs/', es: '/es/senales/' },
+  { en: '/guides/most-missed-dmv-permit-questions/', es: '/es/guias/preguntas-mas-falladas-examen-dmv/' },
   { en: '/methodology/', es: '/es/metodologia/' },
   { en: '/donate/', es: '/es/apoyar/' },
   { en: '/about/', es: '/es/acerca/' },

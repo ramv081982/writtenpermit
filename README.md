@@ -1,6 +1,15 @@
 # WrittenPermit
 
-Free, bilingual (EN / ES) U.S. driver permit practice tests with direct `.gov` handbook citations, original MUTCD-style SVG road signs, and optional voluntary donations. Zero paywalls, zero registration, zero ad trackers.
+Free, bilingual (EN / ES) U.S. driver permit practice tests across 20 states with direct `.gov` handbook citations, original MUTCD-style SVG road signs, an interactive Road Scenario Lab, and optional voluntary donations. Zero paywalls and zero registration.
+
+## Live Site & Study Resources
+
+- **Home (EN):** https://writtenpermit.com/
+- **Study Dashboard (EN, 20 States):** https://writtenpermit.com/dashboard/
+- **Panel de Estudio (ES, 20 Estados):** https://writtenpermit.com/es/panel/
+- **Interactive Road Scenario Lab (8 Simulators):** https://writtenpermit.com/road-lab/
+- **2026 DMV Permit Test: 15 Most Missed Official Handbook Questions (EN):** https://writtenpermit.com/guides/most-missed-dmv-permit-questions/
+- **Examen de Manejo DMV 2026: Las 15 Preguntas Más Falladas (ES):** https://writtenpermit.com/es/guias/preguntas-mas-falladas-examen-dmv/
 
 ## Local Development
 
@@ -28,7 +37,7 @@ When switching domains, also update the sitemap domain in `public/robots.txt` an
 
 Every question in `src/data/states/*.ts` must pass `npm test`, verifying:
 - Unique ID, 4 distinct options in both English and Spanish
-- Valid `correctIndex` (0–3), `explanation`, `manualSection`, `manualYear`, and `lastVerified`
+- Valid `correctIndex` (0-3), `explanation`, `manualSection`, `manualYear`, and `lastVerified`
 - Official `https://*.gov` source URL in both languages
 
 ## Deployment (Cloudflare Pages)

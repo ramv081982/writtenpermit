@@ -1,0 +1,406 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { STATE_SPECS } from '../../data/states';
+
+const pageUrl = `${SITE.url}/guides/most-missed-dmv-permit-questions/`;
+const title = '2026 DMV Permit Test: 15 Most Missed Official Handbook Questions | WrittenPermit';
+const description =
+  'Review the 15 most missed 2026 DMV permit test questions from official .gov driver handbooks: BAC limits, 3-second rule, Move Over law, school buses, roundabouts, and hill parking.';
+
+const factsTable = [
+  {
+    topic: 'Adult BAC Limit (21+)',
+    rule: '0.08% BAC (0.04% for commercial drivers; 0.05% in Utah)',
+    trap: 'Confusing the adult limit with the commercial or under-21 limit',
+  },
+  {
+    topic: 'Under-21 Zero Tolerance BAC',
+    rule: '0.01% to 0.02% BAC depending on state law',
+    trap: 'Assuming a single drink is legal under age 21',
+  },
+  {
+    topic: 'Following Distance (Dry Roads)',
+    rule: 'Minimum 3-second rule (4+ seconds in rain, fog, or heavy traffic)',
+    trap: 'Choosing 1 or 2 car lengths instead of a time-based gap',
+  },
+  {
+    topic: 'Move Over Law',
+    rule: 'Change lanes away from stopped emergency/service vehicles, or slow down significantly',
+    trap: 'Keeping highway speed when unable to change lanes',
+  },
+  {
+    topic: 'Flashing Red vs. Flashing Yellow',
+    rule: 'Flashing red = full stop (like a STOP sign); flashing yellow = slow down and proceed with caution',
+    trap: 'Treating flashing yellow as a mandatory full stop',
+  },
+  {
+    topic: 'Solid Double Yellow Line',
+    rule: 'No passing in either direction; crossing allowed only to turn left into a driveway, alley, or private road',
+    trap: 'Believing you can never cross a double yellow line under any condition',
+  },
+  {
+    topic: 'School Bus Red Flashing Lights',
+    rule: 'Stop in both directions on undivided roads; oncoming traffic may proceed only if separated by a physical median (varies by state)',
+    trap: 'Stopping only behind the bus on a two-lane road',
+  },
+  {
+    topic: '4-Way Stop Right-of-Way',
+    rule: 'First vehicle to stop goes first; on a tie, yield to the vehicle on your right',
+    trap: 'Yielding to the left or assuming the larger vehicle goes first',
+  },
+  {
+    topic: 'Hill Parking Wheel Direction',
+    rule: 'Uphill with curb: turn wheels away from curb (left). Downhill or no curb: turn wheels toward curb/edge (right)',
+    trap: 'Turning wheels toward the curb when parked uphill with a curb',
+  },
+  {
+    topic: 'Hydroplaning Recovery',
+    rule: 'Ease off the gas pedal, keep the steering wheel straight, and avoid slamming the brakes',
+    trap: 'Braking hard or jerking the wheel toward the shoulder',
+  },
+  {
+    topic: 'Roundabout Yield Rule',
+    rule: 'Yield to vehicles already circulating inside the roundabout, enter counterclockwise, and signal right before exiting',
+    trap: 'Stopping inside the circle to let entering cars merge',
+  },
+  {
+    topic: 'Unmarked Crosswalks',
+    rule: 'Pedestrians have the right-of-way at both marked and unmarked intersections',
+    trap: 'Thinking pedestrians only have priority inside painted stripes',
+  },
+  {
+    topic: 'Highway Acceleration Lane',
+    rule: 'Accelerate to match freeway traffic speed before merging; never stop at the end unless traffic is blocked',
+    trap: 'Stopping at the top of the on-ramp to wait for a gap',
+  },
+  {
+    topic: 'High-Beam Dimming Distance',
+    rule: 'Dim high beams within 500 feet of oncoming traffic and within 300 feet when following another vehicle',
+    trap: 'Mixing up the 500-foot oncoming and 300-foot following distances',
+  },
+  {
+    topic: 'Semi-Truck Blind Spots (No-Zones)',
+    rule: 'Avoid lingering directly in front, within 30 feet behind, or beside the cab (especially the right side)',
+    trap: 'Assuming the truck driver can see you if you see their trailer',
+  },
+];
+
+const questions = [
+  {
+    num: 1,
+    heading: 'BAC Limits: 0.08% for Adults vs. 0.01% to 0.02% Under 21',
+    answer:
+      'In nearly all U.S. states, driving with a Blood Alcohol Concentration (BAC) of 0.08% or higher is illegal per se for drivers 21 and older (0.04% for commercial drivers; 0.05% in Utah). Under Zero Tolerance laws, drivers under 21 face license suspension at 0.01% (California, New Jersey) or 0.02% (Texas, Florida, New York, Pennsylvania, and most other states).',
+    whyMissed:
+      'Applicants frequently mix up the 0.08% adult threshold, the 0.04% CDL threshold, and state-specific Zero Tolerance cutoffs.',
+  },
+  {
+    num: 2,
+    heading: 'The 3-Second Following Distance Rule',
+    answer:
+      'Pick a fixed object ahead, such as a sign or overpass shadow. When the rear bumper of the vehicle in front passes it, count "one-thousand-one, one-thousand-two, one-thousand-three." If your front bumper reaches the object before you finish, you are following too closely. Increase to 4 seconds or more in rain, fog, snow, or behind motorcycles and large trucks.',
+    whyMissed:
+      'Many learners pick old "one car length per 10 mph" choices instead of the modern time-based rule used in 2026 state manuals.',
+  },
+  {
+    num: 3,
+    heading: 'Move Over Law for Emergency and Roadside Vehicles',
+    answer:
+      'When approaching a stopped police car, ambulance, fire truck, tow truck, or highway maintenance vehicle displaying flashing lights, you must move over one full lane away if safe. If you cannot change lanes due to traffic or a single-lane road, slow down well below the posted speed limit (many states specify 20 mph below the limit) and pass cautiously.',
+    whyMissed:
+      'Test takers often forget that Move Over laws in most states also cover tow trucks, utility vehicles, and disabled passenger cars with hazard lights.',
+  },
+  {
+    num: 4,
+    heading: 'Flashing Red vs. Flashing Yellow Traffic Signals',
+    answer:
+      'A flashing red signal means the exact same thing as a STOP sign: come to a complete stop, yield to cross traffic and pedestrians, and go only when clear. A flashing yellow signal means slow down, scan for hazards, and proceed with caution without stopping unless required to yield.',
+    whyMissed:
+      'Under time pressure, drivers confuse flashing yellow with a solid yellow light or assume both flashing lights require a stop.',
+  },
+  {
+    num: 5,
+    heading: 'When Can You Cross a Solid Double Yellow Line?',
+    answer:
+      'You may never cross a solid double yellow center line to overtake or pass another vehicle. However, most state handbooks allow crossing a solid double yellow line to make a left turn into or out of a driveway, private road, or alley, or when directed by a traffic officer or construction sign.',
+    whyMissed:
+      'The word "never" appears in trick choices. Passing is prohibited, but left turns into driveways are permitted unless posted otherwise.',
+  },
+  {
+    num: 6,
+    heading: 'School Bus Red Flashing Lights and Extended Stop Arm',
+    answer:
+      'When a school bus flashes red lights and extends its stop arm, all vehicles approaching from behind or from the opposite direction on an undivided road must stop and remain stopped until the red lights stop flashing and the arm retracts. On a highway divided by a raised physical median or barrier, oncoming traffic is generally not required to stop (note: New York requires stopping even on divided highways).',
+    whyMissed:
+      'Applicants confuse a painted center turn lane with a physical median, or forget state exceptions like New York.',
+  },
+  {
+    num: 7,
+    heading: 'Right-of-Way at a 4-Way Stop',
+    answer:
+      'The first vehicle to come to a complete stop at the intersection goes first. When two vehicles arrive at the exact same time, the driver on the left must yield to the driver on the right. If two vehicles face each other across the intersection, a vehicle turning left yields to an oncoming vehicle going straight.',
+    whyMissed:
+      'Many learners guess "yield to the left" or forget the left-turn tie-breaker when opposite drivers arrive together.',
+  },
+  {
+    num: 8,
+    heading: 'Uphill and Downhill Parking Wheel Curb Turn',
+    answer:
+      'Remember "Up, Up, and Away": when parking uphill next to a curb, turn your front wheels away from the curb (to the left) so the back of the tire rests against the curb if the brakes fail. For every other hill situation (downhill with a curb, downhill without a curb, or uphill without a curb), turn your front wheels toward the curb or right edge of the road.',
+    whyMissed:
+      'Drivers often reverse the uphill-with-curb and uphill-without-curb rules because both involve facing uphill.',
+  },
+  {
+    num: 9,
+    heading: 'How to Recover From Hydroplaning',
+    answer:
+      'Hydroplaning happens when tires ride on a thin layer of water instead of the pavement, often starting around 30 to 35 mph in heavy rain. Immediately ease your foot off the accelerator, hold the steering wheel steady in the direction you want to go, and avoid slamming the brakes or turning sharply until your tires regain traction.',
+    whyMissed:
+      'Instinct tells new drivers to brake hard or steer toward the dry shoulder, both of which trigger a spin.',
+  },
+  {
+    num: 10,
+    heading: 'Roundabout Yield and Lane Rules',
+    answer:
+      'Slow down before the yield line, look to your left, and yield to all traffic and pedestrians already inside the roundabout. Travel counterclockwise around the center island, do not stop inside the circle, and use your right turn signal before exiting.',
+    whyMissed:
+      'First-time drivers sometimes stop inside the roundabout to let waiting cars enter, which causes rear-end collisions.',
+  },
+  {
+    num: 11,
+    heading: 'Pedestrians in Unmarked Crosswalks',
+    answer:
+      'Every intersection where two streets meet has a legal crosswalk, even if there are no painted white lines on the pavement. Drivers must yield to pedestrians crossing inside both marked and unmarked crosswalks and must never pass a vehicle stopped at a crosswalk.',
+    whyMissed:
+      'Exam questions intentionally omit painted lines to test whether you know unmarked intersections still protect pedestrians.',
+  },
+  {
+    num: 12,
+    heading: 'Highway Merging and Acceleration Lanes',
+    answer:
+      'Use the entire acceleration lane to match the speed of highway traffic, signal early, check your mirrors and blind spot, and merge smoothly into an open gap. Vehicles already on the highway have the right-of-way.',
+    whyMissed:
+      'Test takers mistakenly pick answers that suggest stopping at the end of the ramp or forcing freeway traffic to yield.',
+  },
+  {
+    num: 13,
+    heading: 'High-Beam Headlight Dimming Distances',
+    answer:
+      'Switch from high beams to low beams within 500 feet when approaching an oncoming vehicle, and within 300 feet (200 to 300 feet in some states) when following another vehicle from behind. Use low beams in fog, heavy rain, or snow because high beams reflect glare back into your eyes.',
+    whyMissed:
+      'Learners frequently swap the 500-foot oncoming number with the 300-foot following number, or select high beams for dense fog.',
+  },
+  {
+    num: 14,
+    heading: 'Railroad Crossings and Never Stopping on Tracks',
+    answer:
+      'Never enter a railroad crossing unless you have enough space on the other side to clear the tracks completely without stopping. Stop at least 15 feet (and no more than 50 feet) from the nearest rail when warning lights flash, gates lower, or a train approaches, and never shift gears while crossing.',
+    whyMissed:
+      'Drivers forget the 15-to-50-foot stopping zone or stop on the tracks while waiting in backed-up traffic.',
+  },
+  {
+    num: 15,
+    heading: 'Semi-Truck Blind Spots (No-Zones)',
+    answer:
+      'Commercial trucks have large blind spots directly in front of the cab (about 20 feet), directly behind the trailer (about 30 feet), and along both sides, with the right-side blind spot extending across multiple lanes. If you cannot see the truck driver in their side mirror, they cannot see you.',
+    whyMissed:
+      'Applicants underestimate the right-side No-Zone and cut back in front of a heavy truck too soon after passing.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'What are the most missed questions on the 2026 DMV permit test?',
+    a: 'Across U.S. state handbooks, applicants most often miss numeric rules (0.08% adult BAC, 0.01% to 0.02% under-21 BAC, 3-second following distance, 500 ft / 300 ft headlight dimming) and situational right-of-way rules (school bus red lights, 4-way stops, uphill curb wheel direction, and roundabouts).',
+  },
+  {
+    q: 'How do you remember which way to turn your wheels on a hill?',
+    a: 'Use the phrase "Up, Up, and Away." Turn your front wheels away from the curb (left) only when parked uphill with a curb. In every other hill scenario (downhill with a curb, downhill without a curb, or uphill without a curb), turn your wheels toward the curb or right road edge.',
+  },
+  {
+    q: 'What should you do first if your car starts hydroplaning?',
+    a: 'Ease off the gas pedal, keep the steering wheel straight, and avoid slamming the brakes. Let the vehicle slow naturally until the tires cut through the water and regain contact with the pavement.',
+  },
+  {
+    q: 'Do DMV permit test rules change by state?',
+    a: 'Core safety rules like 0.08% adult BAC, the 3-second rule, and MUTCD road signs apply nationwide, but exact passing scores, exam lengths, Zero Tolerance BAC thresholds, and school bus divided-highway exceptions vary by state. Always practice with your state handbook simulator.',
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '15 Most Missed DMV Questions', item: pageUrl },
+  ],
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: '2026 DMV Permit Test: 15 Most Missed Official Handbook Questions',
+  description,
+  url: pageUrl,
+  inLanguage: 'en-US',
+  datePublished: '2026-04-01',
+  dateModified: SITE.lastVerified,
+  author: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+  mainEntityOfPage: pageUrl,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  locale="en"
+  jsonLd={[breadcrumbSchema, articleSchema, faqSchema]}
+>
+  <section class="legal-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Guides</span>
+        <span>/</span>
+        <span>15 Most Missed DMV Questions</span>
+      </nav>
+      <div class="legal-hero-top">
+        <span class="badge badge-emerald">2026 Official Handbook Study Guide · Free</span>
+        <span class="legal-date-chip">Verified {SITE.lastVerified} · 20 .gov State Manuals</span>
+      </div>
+      <h1>2026 DMV Permit Test: 15 Most Missed Official Handbook Questions</h1>
+
+      <div
+        class="panel"
+        style="margin-top: 20px; border-left: 4px solid var(--emerald); background: var(--emerald-soft);"
+      >
+        <p style="margin: 0; color: var(--ink); font-weight: 500;">
+          <strong>Quick Answer:</strong> The most missed 2026 DMV permit questions test exact numbers and right-of-way rules: 0.08% adult BAC (0.01% to 0.02% under 21), the 3-second following rule, Move Over laws, school bus red lights, 4-way stops, uphill wheel turns, hydroplaning, and roundabout yielding.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-surface">
+    <div class="container">
+      <div class="section-head-split" style="margin-bottom: 18px;">
+        <div style="max-width: 680px;">
+          <h2>2026 Official DMV Handbook Quick-Reference Table</h2>
+          <p style="margin-bottom: 0;">
+            Review the exact rule and common exam trap for all 15 high-miss topics before opening a timed simulator.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="/dashboard/" class="btn btn-coral btn-sm">Open Study Dashboard →</a>
+          <a href="/road-lab/" class="btn btn-outline btn-sm">Practice in Road Lab →</a>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>DMV Exam Topic</th>
+              <th>Official Handbook Rule</th>
+              <th>Common Test Trap</th>
+            </tr>
+          </thead>
+          <tbody>
+            {factsTable.map((row, idx) => (
+              <tr>
+                <td class="mono">{idx + 1}</td>
+                <td><strong>{row.topic}</strong></td>
+                <td>{row.rule}</td>
+                <td style="color: var(--ink-muted);">{row.trap}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint section-border">
+    <div class="container">
+      <h2 style="margin-bottom: 20px;">Breakdown of All 15 Most Missed Permit Questions</h2>
+      <div class="grid-2" style="gap: 20px;">
+        {questions.map((item) => (
+          <article class="panel">
+            <span class="badge badge-emerald" style="margin-bottom: 8px;">Question {item.num}</span>
+            <h3 style="margin-bottom: 8px;">{item.heading}</h3>
+            <p style="font-size: 0.94rem; margin-bottom: 10px;">{item.answer}</p>
+            <p style="font-size: 0.86rem; color: var(--ink-muted); margin-bottom: 0;">
+              <strong>Why applicants miss it:</strong> {item.whyMissed}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-surface section-border">
+    <div class="container">
+      <div class="prose" style="max-width: 820px;">
+        <h2>Frequently Asked Questions</h2>
+        {faqs.map((item) => (
+          <div style="margin-bottom: 20px;">
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-mint section-border">
+    <div class="container">
+      <div class="section-head-split" style="margin-bottom: 20px;">
+        <div style="max-width: 660px;">
+          <h2 style="margin-bottom: 6px;">Test Yourself on Your State Handbook</h2>
+          <p style="margin: 0;">
+            Turn these 15 rules into muscle memory with our free 20-state Study Dashboard, interactive 8-simulator Road Lab, and 45 federal MUTCD road signs chart.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="/dashboard/" class="btn btn-coral btn-sm">Open Study Dashboard →</a>
+          <a href="/road-lab/" class="btn btn-emerald btn-sm">Interactive Road Lab →</a>
+          <a href="/road-signs/" class="btn btn-outline btn-sm">45 MUTCD Road Signs →</a>
+        </div>
+      </div>
+
+      <div class="hero-state-chips">
+        {STATE_SPECS.map((st) => (
+          <a href={`/states/${st.slug}/`} class="hero-state-chip">
+            <span class="mono">{st.stateCode}</span>
+            <span>{st.stateName.en}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

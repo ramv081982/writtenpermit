@@ -207,7 +207,7 @@ describe('Simulator Engine & Bilingual Route Pairs', () => {
   });
 
   it('maps every EN/ES route symmetrically', () => {
-    expect(ROUTE_PAIRS.length).toBe(30);
+    expect(ROUTE_PAIRS.length).toBe(31);
     for (const pair of ROUTE_PAIRS) {
       expect(getAlternatePaths(pair.en)).toEqual(pair);
       expect(getAlternatePaths(pair.es)).toEqual(pair);
