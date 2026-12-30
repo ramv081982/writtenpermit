@@ -14,15 +14,57 @@ const isEs = locale === 'es';
 const homeHref = isEs ? '/es/' : '/';
 const dashHref = isEs ? '/es/panel/' : '/dashboard/';
 const signsHref = isEs ? '/es/senales/' : '/road-signs/';
+const guideHref = isEs
+  ? '/es/guias/preguntas-mas-falladas-examen-dmv/'
+  : '/guides/most-missed-dmv-permit-questions/';
 
 const title = isEs
-  ? 'Laboratorio Vial (8 Simuladores) | WrittenPermit'
-  : 'Interactive Road Lab (8 Simulators) | WrittenPermit';
+  ? 'Laboratorio Vial DMV (8 Simuladores) | Gratis Sin Registro'
+  : 'Interactive DMV Road Lab (8 Simulators) | Free, No Signup';
 const description = isEs
-  ? 'Domina visualmente 8 maniobras clave del examen de manejo: llantas en cuesta, autobús escolar, glorieta, flecha amarilla, puntos ciegos, frenado e hidrantes.'
-  : 'Master 8 key DMV driving maneuvers visually: hill parking, school buses, roundabouts, flashing yellow arrows, truck No-Zones, braking physics, and hydrants.';
+  ? 'Domina 8 maniobras clave del examen DMV gratis sin registro: llantas en cuesta, autobús escolar, glorieta, flecha amarilla, puntos ciegos y frenado.'
+  : 'Practice 8 tricky DMV maneuvers free with no signup: hill parking, school buses, roundabouts, flashing yellow arrows, truck No-Zones, and braking.';
 
 const labUrl = `${SITE.url}${isEs ? '/es/laboratorio/' : '/road-lab/'}`;
+
+const labFaqs = isEs
+  ? [
+      {
+        q: '¿Hacia dónde debes girar las llantas al estacionar en una cuesta?',
+        a: 'Cuesta arriba con banqueta, gira las llantas delanteras hacia afuera de la banqueta (izquierda). En los otros tres casos (bajada con banqueta, bajada sin banqueta o subida sin banqueta), gira las llantas hacia la banqueta o el borde derecho.',
+      },
+      {
+        q: '¿Cuándo debe detenerse el tráfico en sentido contrario por un autobús escolar?',
+        a: 'En vías sin división física o con solo un carril central pintado, ambos sentidos deben hacer alto total. Si existe un camellón físico elevado o franja sin pavimentar, la mayoría de los estados permiten continuar al sentido opuesto, excepto reglas estrictas como Nueva York (alto total) o Nueva Jersey (reducir a 10 mph).',
+      },
+      {
+        q: '¿Qué indica una flecha amarilla intermitente en un semáforo?',
+        a: 'Según el estándar federal MUTCD, el giro a la izquierda está permitido pero no es protegido: debes ceder el paso al tráfico que viene de frente y a los peatones antes de girar.',
+      },
+      {
+        q: '¿Cuál es el punto ciego más peligroso alrededor de un tráiler?',
+        a: 'El punto ciego derecho (lado del copiloto) es el más grande y cubre hasta dos carriles completos junto al camión, además de unos 20 pies al frente y 30 pies detrás. Si no ves al chofer en su espejo lateral, él no puede verte.',
+      },
+    ]
+  : [
+      {
+        q: 'Which way do you turn your wheels when parking on a hill?',
+        a: 'When parked uphill next to a curb, turn your front wheels away from the curb (left). In every other hill scenario (downhill with a curb, downhill without a curb, or uphill without a curb), turn your wheels toward the curb or right edge of the road.',
+      },
+      {
+        q: 'When must oncoming traffic stop for a school bus with flashing red lights?',
+        a: 'On any undivided road or a road with only a painted center turn lane, both directions must stop. When separated by a physical raised median or unpaved barrier, most states let oncoming traffic proceed, with stricter exceptions like New York (full stop) and New Jersey (slow to 10 mph).',
+      },
+      {
+        q: 'What does a Flashing Yellow Arrow mean at a traffic signal?',
+        a: 'Under the federal MUTCD, a Flashing Yellow Arrow allows a left turn only after you yield to oncoming traffic and crossing pedestrians. Unlike a solid green arrow, it is never a protected turn.',
+      },
+      {
+        q: 'Which commercial truck blind spot (No-Zone) is the largest?',
+        a: 'The right-side No-Zone stretches across up to two full lanes beside the cab and trailer, alongside roughly 20 feet directly in front and 30 feet behind. If you cannot see the driver in their side mirror, they cannot see you.',
+      },
+    ];
+
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -70,9 +112,22 @@ const webAppSchema = {
     url: SITE.url,
   },
 };
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: labFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
 ---
 
-<BaseLayout title={title} description={description} locale={locale} jsonLd={[breadcrumbSchema, labSchema, webAppSchema]}>
+<BaseLayout title={title} description={description} locale={locale} jsonLd={[breadcrumbSchema, labSchema, webAppSchema, faqSchema]}>
   <section class="legal-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label={isEs ? 'Ruta de navegación' : 'Breadcrumb'}>
@@ -84,7 +139,7 @@ const webAppSchema = {
         <span class="badge badge-emerald">
           {isEs ? '8 Simuladores Interactivos · 100% Gratis' : '8 Interactive Simulators · 100% Free'}
         </span>
-        <span class="legal-date-chip">FHWA MUTCD · FMCSA · 10 {isEs ? 'estados .gov' : '.gov states'}</span>
+        <span class="legal-date-chip">FHWA MUTCD · FMCSA · {STATE_SPECS.length} {isEs ? 'estados .gov' : '.gov states'}</span>
       </div>
       <h1>
         {isEs ? (
@@ -111,6 +166,20 @@ const webAppSchema = {
     </div>
   </section>
 
+  <section class="section section-surface section-border">
+    <div class="container">
+      <div class="prose" style="max-width: 820px;">
+        <h2>{isEs ? 'Preguntas frecuentes sobre maniobras del examen DMV' : 'DMV road maneuvers FAQ'}</h2>
+        {labFaqs.map((item) => (
+          <div style="margin-bottom: 18px;">
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <section class="section section-mint section-border">
     <div class="container">
       <div class="section-head-split" style="margin-bottom: 20px;">
@@ -130,6 +199,9 @@ const webAppSchema = {
           </a>
           <a href={signsHref} class="btn btn-outline btn-sm">
             {isEs ? `Ver ${ROAD_SIGNS.length} señales MUTCD →` : `View ${ROAD_SIGNS.length} MUTCD signs →`}
+          </a>
+          <a href={guideHref} class="btn btn-outline btn-sm">
+            {isEs ? '15 preguntas más falladas →' : '15 Most Missed Questions →'}
           </a>
         </div>
       </div>

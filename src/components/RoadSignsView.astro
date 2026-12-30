@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import RoadSignsQuiz from './RoadSignsQuiz';
 import RoadSignSvg from './RoadSignSvg';
 import { ROAD_SIGNS } from '../data/roadSigns';
-import type { Locale } from '../config/site';
+import { SITE, type Locale } from '../config/site';
 
 interface Props {
   locale: Locale;
@@ -13,6 +13,10 @@ const { locale } = Astro.props;
 const isEs = locale === 'es';
 const homeHref = isEs ? '/es/' : '/';
 const dashHref = isEs ? '/es/panel/' : '/dashboard/';
+const labHref = isEs ? '/es/laboratorio/' : '/road-lab/';
+const guideHref = isEs
+  ? '/es/guias/preguntas-mas-falladas-examen-dmv/'
+  : '/guides/most-missed-dmv-permit-questions/';
 
 const groups = [
   {
@@ -68,18 +72,58 @@ const groups = [
 ];
 
 const title = isEs
-  ? `${ROAD_SIGNS.length} Señales de Tránsito EE. UU. (MUTCD) | WrittenPermit`
-  : `${ROAD_SIGNS.length} U.S. Road Signs Chart & Quiz (MUTCD) | WrittenPermit`;
+  ? `${ROAD_SIGNS.length} Señales de Tránsito MUTCD | Quiz Visual Gratis Sin Registro`
+  : `${ROAD_SIGNS.length} MUTCD Road Signs Chart | Free Interactive Quiz, No Signup`;
 const description = isEs
-  ? `Estudia las ${ROAD_SIGNS.length} señales oficiales de tránsito en EE. UU. (MUTCD 11.ª ed.) por color y forma, con quiz visual bilingüe gratis.`
-  : `Master all ${ROAD_SIGNS.length} essential U.S. road signs from the federal MUTCD 11th Edition grouped by color and shape, with a free bilingual visual quiz.`;
+  ? `Domina las ${ROAD_SIGNS.length} señales de tránsito MUTCD de EE. UU. con un quiz visual gratis sin registro, cambio inglés/español y guía por color y forma.`
+  : `Master all ${ROAD_SIGNS.length} federal MUTCD road signs with a free interactive quiz, no signup, bilingual EN/ES toggle, and color-shape reference chart.`;
+
+const signsUrl = `${SITE.url}${isEs ? '/es/senales/' : '/road-signs/'}`;
+
+const signFaqs = isEs
+  ? [
+      {
+        q: '¿Qué significan los colores de las señales de tránsito según el MUTCD?',
+        a: 'Rojo indica alto, ceda el paso o prohibición; amarillo advierte peligros o cambios en la vía; amarillo-verde fluorescente señala escuelas, peatones y ciclistas; naranja marca zonas de obra; azul indica servicios para automovilistas y verde muestra rutas y salidas.',
+      },
+      {
+        q: '¿Qué formas de señales debes reconocer incluso sin leer el texto?',
+        a: 'El octágono es exclusivo de ALTO (STOP), el triángulo invertido es exclusivo de CEDA EL PASO (YIELD), el banderín amarillo señala zona de no rebasar, el pentágono marca zona escolar y el círculo amarillo o la cruz blanca advierten cruces de ferrocarril.',
+      },
+      {
+        q: '¿Cuántas preguntas de señales vienen en el examen escrito del DMV?',
+        a: 'Varía según el estado: en Texas, Ohio y Georgia las señales equivalen hasta a la mitad de la prueba, mientras que Virginia exige 10 de 10 aciertos en señales y Nueva York exige aprobar un mínimo específico dentro del examen de 20 preguntas.',
+      },
+      {
+        q: '¿Puedo practicar el quiz de señales MUTCD en español e inglés sin registro?',
+        a: `Sí. Nuestro quiz visual incluye las ${ROAD_SIGNS.length} señales oficiales del estándar federal FHWA MUTCD 11.ª edición, funciona gratis sin crear cuenta y permite alternar cada pregunta entre español e inglés al instante.`,
+      },
+    ]
+  : [
+      {
+        q: 'What do U.S. road sign colors mean under the federal MUTCD?',
+        a: 'Red means stop, yield, or prohibition; yellow warns of road hazards or layout changes; fluorescent yellow-green highlights school zones, pedestrians, and cyclists; orange marks temporary work zones; blue shows motorist services; and green provides route guidance.',
+      },
+      {
+        q: 'Which road sign shapes must you recognize without reading the text?',
+        a: 'An octagon always means STOP, a downward triangle always means YIELD, a yellow pennant marks a No Passing Zone, a five-sided pentagon marks a school zone, and a round yellow sign or white X crossbuck warns of a railroad crossing.',
+      },
+      {
+        q: 'How many road sign questions appear on the DMV written permit test?',
+        a: 'It varies by state: Texas, Ohio, and Georgia dedicate up to half the exam to signs, Virginia requires a 100% score (10/10) on its sign section, and New York requires a minimum number of correct sign answers inside its 20-question exam.',
+      },
+      {
+        q: 'Can I take the 45 MUTCD road signs quiz in both English and Spanish?',
+        a: `Yes. This interactive visual quiz covers all ${ROAD_SIGNS.length} federal FHWA MUTCD 11th Edition signs, runs 100% free with no signup, and includes an instant EN/ES toggle inside every sign question.`,
+      },
+    ];
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: isEs ? 'Inicio' : 'Home', item: `https://writtenpermit.com${homeHref}` },
-    { '@type': 'ListItem', position: 2, name: isEs ? 'Señales de tránsito' : 'Road Signs', item: `https://writtenpermit.com${isEs ? '/es/senales/' : '/road-signs/'}` },
+    { '@type': 'ListItem', position: 1, name: isEs ? 'Inicio' : 'Home', item: `${SITE.url}${homeHref}` },
+    { '@type': 'ListItem', position: 2, name: isEs ? 'Señales de tránsito' : 'Road Signs', item: signsUrl },
   ],
 };
 
@@ -92,9 +136,46 @@ const signsSchema = {
   isAccessibleForFree: true,
   inLanguage: locale === 'es' ? 'es-US' : 'en-US',
 };
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: isEs
+    ? 'Quiz Visual de 45 Señales MUTCD | WrittenPermit'
+    : 'WrittenPermit 45 MUTCD Road Signs Visual Quiz',
+  url: signsUrl,
+  description,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Any',
+  inLanguage: locale === 'es' ? 'es-US' : 'en-US',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  provider: {
+    '@type': 'EducationalOrganization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: signFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
 ---
 
-<BaseLayout title={title} description={description} locale={locale} jsonLd={[breadcrumbSchema, signsSchema]}>
+<BaseLayout title={title} description={description} locale={locale} jsonLd={[breadcrumbSchema, signsSchema, webAppSchema, faqSchema]}>
   <section class="legal-hero">
     <div class="container">
       <nav class="breadcrumbs" aria-label={isEs ? 'Ruta de navegación' : 'Breadcrumb'}>
@@ -188,6 +269,32 @@ const signsSchema = {
           </div>
         </div>
       ))}
+    </div>
+  </section>
+
+  <section class="section section-tint section-border">
+    <div class="container">
+      <div class="prose" style="max-width: 820px;">
+        <h2>{isEs ? 'Preguntas frecuentes sobre señales MUTCD' : 'MUTCD road signs FAQ'}</h2>
+        {signFaqs.map((item) => (
+          <div style="margin-bottom: 18px;">
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px;">
+        <a href={dashHref} class="btn btn-coral btn-sm">
+          {isEs ? 'Abrir Panel de Estudio (20 Estados) →' : 'Open 20-State Study Dashboard →'}
+        </a>
+        <a href={labHref} class="btn btn-emerald btn-sm">
+          {isEs ? 'Laboratorio Vial (8 simuladores) →' : 'Interactive Road Lab (8 sims) →'}
+        </a>
+        <a href={guideHref} class="btn btn-outline btn-sm">
+          {isEs ? '15 preguntas más falladas DMV →' : '15 Most Missed DMV Questions →'}
+        </a>
+      </div>
     </div>
   </section>
 </BaseLayout>

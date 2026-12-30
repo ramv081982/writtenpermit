@@ -11,14 +11,15 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
+const homeHref = isEs ? '/es/' : '/';
 const donateHref = isEs ? '/es/apoyar/' : '/donate/';
 
 const title = isEs
-  ? 'Panel de Estudio (20 Estados) | WrittenPermit'
-  : 'Study Dashboard (20 States) | WrittenPermit';
+  ? 'Panel de Estudio DMV (20 Estados) | Quiz Gratis Sin Registro'
+  : '20-State DMV Study Dashboard | Free Interactive Quiz, No Signup';
 const description = isEs
-  ? 'Organiza tu preparación para el examen escrito de manejo en 20 estados de EE. UU.: simuladores oficiales en superposición, quizzes por tema y banco de errores.'
-  : 'Track your driver permit readiness across 20 U.S. states: official exam simulators in focus overlay, manual topic quizzes, and personal mistake bank.';
+  ? 'Panel de estudio DMV 100% gratis sin registro para 20 estados: simuladores oficiales en español, quizzes por tema, señales MUTCD y banco de errores.'
+  : 'Free 20-state DMV permit study dashboard with no signup: official exam simulators, topic quizzes, 45 MUTCD signs, Road Lab, and mistake bank.';
 
 const dashboardStates: DashboardStateSpec[] = STATE_SPECS.map(({ questions, ...rest }) => ({
   ...rest,
@@ -26,6 +27,25 @@ const dashboardStates: DashboardStateSpec[] = STATE_SPECS.map(({ questions, ...r
 }));
 
 const pageUrl = `${SITE.url}${isEs ? '/es/panel/' : '/dashboard/'}`;
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: isEs ? 'Inicio' : 'Home',
+      item: `${SITE.url}${homeHref}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: isEs ? 'Panel de estudio' : 'Study Dashboard',
+      item: pageUrl,
+    },
+  ],
+};
+
 const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
@@ -51,7 +71,7 @@ const webAppSchema = {
 };
 ---
 
-<BaseLayout title={title} description={description} locale={locale} hideChrome jsonLd={webAppSchema}>
+<BaseLayout title={title} description={description} locale={locale} hideChrome jsonLd={[breadcrumbSchema, webAppSchema]}>
   <StudyDashboard
     client:load
     locale={locale}

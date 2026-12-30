@@ -13,21 +13,46 @@ interface Props {
 const { spec, locale } = Astro.props;
 const isEs = locale === 'es';
 const homeHref = isEs ? '/es/' : '/';
-const dashHref = isEs ? `/es/panel/?state=${spec.slug}` : `/dashboard/?state=${spec.slug}`;
+const dashRootHref = isEs ? '/es/panel/' : '/dashboard/';
+const dashHref = `${dashRootHref}?state=${spec.slug}`;
 const labHref = isEs ? '/es/laboratorio/' : '/road-lab/';
 const signsHref = isEs ? '/es/senales/' : '/road-signs/';
+const guideHref = isEs
+  ? '/es/guias/preguntas-mas-falladas-examen-dmv/'
+  : '/guides/most-missed-dmv-permit-questions/';
 const donateHref = isEs ? '/es/apoyar/' : '/donate/';
 const stateBase = isEs ? '/es/estados' : '/states';
+const altStateHref = isEs ? `/states/${spec.slug}/` : `/es/estados/${spec.slug}/`;
 
 const currentIdx = STATE_SPECS.findIndex((s) => s.slug === spec.slug);
 const relatedStates = Array.from({ length: 6 }, (_, i) => STATE_SPECS[(currentIdx + i + 1) % STATE_SPECS.length]);
 
-const title = isEs
-  ? `Examen de Manejo ${spec.stateName.es} (${spec.manualYear}) | Gratis`
-  : `${spec.stateName.en} Permit Practice Test (${spec.manualYear}) | Free`;
-const description = isEs
-  ? `Simulador gratis del examen escrito de ${spec.stateName.es} (${spec.agencyAcronym}): ${spec.questions.length} preguntas bilingües citadas al manual .gov.`
-  : `Free ${spec.stateName.en} (${spec.agencyAcronym}) written permit test: ${spec.questions.length} bilingual .gov-cited questions and mistake review.`;
+function buildStateTitle(): string {
+  if (isEs) {
+    const withNoSignup = `Examen Escrito DMV ${spec.stateName.es} ${spec.manualYear} en Español | Gratis Sin Registro`;
+    if (withNoSignup.length <= 65) return withNoSignup;
+    return `Examen Escrito DMV ${spec.stateName.es} ${spec.manualYear} en Español | Gratis`;
+  }
+  const full = `${spec.stateName.en} DMV Permit Practice Test (${spec.manualYear}) | Free, No Signup`;
+  if (full.length <= 65) return full;
+  const noDmv = `${spec.stateName.en} Permit Practice Test (${spec.manualYear}) | Free, No Signup`;
+  if (noDmv.length <= 65) return noDmv;
+  return `${spec.stateName.en} DMV Permit Test (${spec.manualYear}) | Free, No Signup`;
+}
+
+function buildStateDescription(): string {
+  if (isEs) {
+    const full = `Examen escrito DMV de ${spec.stateName.es} en español 100% gratis sin registro: ${spec.questions.length} preguntas del manual .gov (${spec.agencyAcronym}), señales MUTCD y banco de errores.`;
+    if (full.length <= 158) return full;
+    return `Examen escrito DMV ${spec.stateName.es} en español 100% gratis sin registro: ${spec.questions.length} preguntas .gov (${spec.agencyAcronym}), señales MUTCD y banco de errores.`;
+  }
+  const full = `Free ${spec.stateName.en} DMV permit practice test (no signup or paywall): ${spec.questions.length} official ${spec.agencyAcronym} .gov questions, EN/ES switch, and instant mistake review.`;
+  if (full.length <= 158) return full;
+  return `Free ${spec.stateName.en} DMV permit practice test with no signup: ${spec.questions.length} ${spec.agencyAcronym} .gov-cited questions, EN/ES toggle, and instant mistake review.`;
+}
+
+const title = buildStateTitle();
+const description = buildStateDescription();
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -151,6 +176,39 @@ const quizSchema = {
         donationHref={donateHref}
         questions={spec.questions}
       />
+
+      <aside class="study-funnel-strip" aria-label={isEs ? 'Herramientas de estudio gratis sin registro' : 'Free study tools with no signup'}>
+        <div class="study-funnel-head">
+          <h2>{isEs ? 'Herramientas de Estudio Gratis (Sin Registro)' : 'Free Study Tools (No Signup)'}</h2>
+          <a href={altStateHref} class="study-funnel-bilingual" hreflang={isEs ? 'en' : 'es'}>
+            {isEs
+              ? `Practice ${spec.stateName.en} in English →`
+              : `¿Prefieres practicar en español? Abre el examen de ${spec.stateName.es} en Español →`}
+          </a>
+        </div>
+        <div class="study-funnel-grid">
+          <a href={signsHref} class="study-funnel-card">
+            <span class="study-funnel-tag mono">MUTCD</span>
+            <strong>{isEs ? 'Quiz Visual de 45 Señales' : '45 MUTCD Road Signs Quiz'}</strong>
+            <span>{isEs ? 'Formas, colores y señales oficiales →' : 'Shapes, colors & visual sign drill →'}</span>
+          </a>
+          <a href={labHref} class="study-funnel-card">
+            <span class="study-funnel-tag mono">8 SIMS</span>
+            <strong>{isEs ? 'Laboratorio Vial Interactivo' : 'Interactive Road Lab'}</strong>
+            <span>{isEs ? 'Cuestas, autobús escolar y glorietas →' : 'Hill parking, school buses & roundabouts →'}</span>
+          </a>
+          <a href={guideHref} class="study-funnel-card">
+            <span class="study-funnel-tag mono">2026</span>
+            <strong>{isEs ? '15 Preguntas Más Falladas DMV' : '15 Most Missed DMV Questions'}</strong>
+            <span>{isEs ? 'Cifras clave y trampas frecuentes →' : 'Exact numbers & common handbook traps →'}</span>
+          </a>
+          <a href={dashRootHref} class="study-funnel-card">
+            <span class="study-funnel-tag mono">{isEs ? 'PANEL' : 'HUB'}</span>
+            <strong>{isEs ? 'Panel y Banco de Errores' : 'Study Dashboard & Mistake Bank'}</strong>
+            <span>{isEs ? 'Avance por tema en 20 estados →' : 'Track readiness across all 20 states →'}</span>
+          </a>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -211,17 +269,6 @@ const quizSchema = {
             </li>
           ))}
         </ul>
-
-        <p style="margin-top: 24px;">
-          {isEs ? 'Complementa tu estudio:' : 'Boost your readiness:'}{' '}
-          <a href={signsHref} style="font-weight: 700;">
-            {isEs ? 'Quiz Visual de 45 Señales (MUTCD)' : '45-Sign Visual Quiz (MUTCD)'}
-          </a>
-          {' · '}
-          <a href={labHref} style="font-weight: 700;">
-            {isEs ? 'Laboratorio Vial (8 simuladores)' : 'Interactive Road Lab (8 simulators)'}
-          </a>
-        </p>
       </div>
 
       <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--rule);">

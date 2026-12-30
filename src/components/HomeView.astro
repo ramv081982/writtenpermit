@@ -6,7 +6,7 @@ import RoadScenarioLab from './RoadScenarioLab';
 import RoadSignSvg from './RoadSignSvg';
 import { STATE_SPECS } from '../data/states';
 import { ROAD_SIGNS } from '../data/roadSigns';
-import type { Locale } from '../config/site';
+import { SITE, type Locale } from '../config/site';
 
 interface Props {
   locale: Locale;
@@ -52,23 +52,83 @@ const quickItems = [
 ];
 
 const title = isEs
-  ? 'WrittenPermit | Examen de Manejo Gratis (20 Estados)'
-  : 'WrittenPermit | Free U.S. Permit Practice Tests (20 States)';
+  ? 'Examen Escrito DMV 2026 en Español | 20 Estados Gratis'
+  : 'Free 2026 DMV Permit Practice Tests (20 States, No Signup)';
 const description = isEs
-  ? `Practica gratis el examen escrito de manejo en 20 estados de EE. UU.: ${totalQuestions} preguntas .gov, 45 señales MUTCD y Laboratorio Vial.`
-  : `Free U.S. written driving permit practice across 20 states: ${totalQuestions} .gov-cited bilingual questions, 45 MUTCD signs, and interactive Road Lab.`;
+  ? `Practica el examen escrito DMV 2026 en español 100% gratis sin registro: 20 estados, ${totalQuestions} preguntas .gov, 45 señales MUTCD y Laboratorio Vial.`
+  : `Free 2026 DMV permit practice tests across 20 states with no signup: ${totalQuestions} .gov-cited EN/ES questions, 45 MUTCD road signs, and Road Lab.`;
+
+const homeFaqs = isEs
+  ? [
+      {
+        q: '¿Los exámenes de práctica DMV 2026 son gratis y sin registro?',
+        a: `Sí. Todos los simuladores de los ${STATE_SPECS.length} estados, las ${totalQuestions} preguntas citadas a manuales .gov, las ${ROAD_SIGNS.length} señales MUTCD y los 8 escenarios del Laboratorio Vial son 100% gratis y no requieren cuenta ni tarjeta.`,
+      },
+      {
+        q: '¿Puedo estudiar el examen escrito DMV en español y cambiar a inglés?',
+        a: 'Sí. Toda la plataforma es bilingüe en español e inglés, y cada pregunta incluye un botón instantáneo para ver la redacción en inglés sin perder tu progreso, ideal en estados como Florida donde el examen oficial se presenta en inglés.',
+      },
+      {
+        q: '¿De dónde salen las preguntas de práctica de WrittenPermit?',
+        a: 'Las preguntas oficiales en ventanilla son confidenciales. Redactamos cada reactivo desde cero basándonos en los manuales públicos .gov 2026 de cada estado y en el estándar federal FHWA MUTCD 11.ª edición, con enlace directo a la sección oficial.',
+      },
+    ]
+  : [
+      {
+        q: 'Are the 2026 DMV permit practice tests really free with no signup?',
+        a: `Yes. Every simulator across all ${STATE_SPECS.length} states, all ${totalQuestions} .gov-cited questions, the ${ROAD_SIGNS.length} MUTCD road signs quiz, and all 8 Road Lab scenarios are 100% free with no account, login, or paywall.`,
+      },
+      {
+        q: 'Can I switch between English and Spanish inside every DMV practice test?',
+        a: 'Yes. WrittenPermit is 100% bilingual across all 20 states. You can toggle any question between English and Spanish on the spot without losing progress, including official English terms for states like Florida.',
+      },
+      {
+        q: 'Where do the 1,118 WrittenPermit practice questions come from?',
+        a: 'Live state exam banks are confidential. Every question on WrittenPermit is written fresh from public 2026 state .gov driver handbooks and the federal FHWA MUTCD 11th Edition, with direct section citations on every explanation.',
+      },
+    ];
 
 const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'WrittenPermit',
-  url: isEs ? 'https://writtenpermit.com/es/' : 'https://writtenpermit.com/',
+  name: SITE.name,
+  url: isEs ? `${SITE.url}/es/` : `${SITE.url}/`,
   inLanguage: locale === 'es' ? 'es-US' : 'en-US',
   description,
 };
+
+const stateListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: isEs
+    ? 'Exámenes Escritos DMV 2026 por Estado (20 Estados)'
+    : '2026 State DMV Permit Practice Tests (20 States)',
+  numberOfItems: STATE_SPECS.length,
+  itemListElement: STATE_SPECS.map((st, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: isEs
+      ? `Examen Escrito DMV de ${st.stateName.es} (${st.agencyAcronym})`
+      : `${st.stateName.en} DMV Permit Practice Test (${st.agencyAcronym})`,
+    url: `${SITE.url}${stateBase}/${st.slug}/`,
+  })),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
 ---
 
-<BaseLayout title={title} description={description} locale={locale} jsonLd={websiteSchema}>
+<BaseLayout title={title} description={description} locale={locale} jsonLd={[websiteSchema, stateListSchema, faqSchema]}>
   {/* CHAPTER 1: DAYLIGHT LAYERED EDITORIAL HERO COLLAGE */}
   <section class="home-hero-layered">
     <div class="container home-hero-grid">
@@ -170,7 +230,7 @@ const websiteSchema = {
           <p style="margin-bottom: 0;">
             {isEs
               ? 'Cada estado cambia sus reglas, puntajes mínimos y secciones especiales. Pasa el cursor o haz clic sobre cualquiera de los 20 estados activos para ver su tarjeta flotante y tu avance guardado.'
-              : 'Every state enforces distinct traffic laws, pass marks, and exam sections. Hover or click any of the 10 active states to inspect its live telemetry card and your saved readiness ring.'}
+              : 'Every state enforces distinct traffic laws, pass marks, and exam sections. Hover or click any of the 20 active states to inspect its live telemetry card and your saved readiness ring.'}
           </p>
         </div>
         <a href={dashBase} class="btn btn-emerald btn-sm">
@@ -246,7 +306,7 @@ const websiteSchema = {
       <div class="section-head-split" style="margin-bottom: 22px;">
         <div style="max-width: 640px;">
           <h2 style="margin-bottom: 6px;">
-            {isEs ? 'Comparativa oficial de los 10 exámenes' : 'Official exam rules across all 20 states'}
+            {isEs ? 'Comparativa oficial de los 20 exámenes' : 'Official exam rules across all 20 states'}
           </h2>
           <p style="margin-bottom: 0;">
             {isEs
@@ -340,6 +400,20 @@ const websiteSchema = {
             <a href={methHref}>{isEs ? 'Fuentes y metodología →' : 'Sources & methodology →'}</a>
             <a href={donateHref}>{isEs ? 'Apoyar (opcional)' : 'Support this site'}</a>
           </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top: 24px;">
+        <h2 style="font-size: 1.35rem; margin-bottom: 14px;">
+          {isEs ? 'Preguntas frecuentes sobre WrittenPermit' : 'Frequently asked questions'}
+        </h2>
+        <div class="grid-3" style="gap: 18px;">
+          {homeFaqs.map((item) => (
+            <div>
+              <h3 style="font-size: 1rem; margin-bottom: 6px;">{item.q}</h3>
+              <p style="font-size: 0.9rem; margin-bottom: 0;">{item.a}</p>
+            </div>
+          ))}
         </div>
       </div>
     </div>

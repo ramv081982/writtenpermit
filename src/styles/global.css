@@ -4332,3 +4332,117 @@ code {
     display: none;
   }
 }
+
+/* Contextual Free Study Tools Funnel Strip (State Pages) */
+.study-funnel-strip {
+  margin-top: 28px;
+  padding: 20px 22px;
+  border-radius: var(--radius-md);
+  background: var(--mint-band);
+  border: 1px solid #d5e7e1;
+}
+
+.study-funnel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.study-funnel-head h2 {
+  font-size: 1.05rem;
+  margin: 0;
+  color: var(--ink);
+}
+
+.study-funnel-bilingual {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--emerald);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.3;
+  transition: background-color 0.14s ease, transform 0.14s ease;
+}
+
+.study-funnel-bilingual:hover {
+  background: var(--emerald-dark);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.study-funnel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.study-funnel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
+}
+
+.study-funnel-card:hover {
+  border-color: var(--emerald);
+  box-shadow: var(--shadow-subtle);
+  transform: translateY(-1px);
+  color: var(--ink);
+}
+
+.study-funnel-tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--emerald-dark);
+  background: var(--emerald-soft);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.study-funnel-card strong {
+  font-size: 0.9rem;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.study-funnel-card span:last-child {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+@media (max-width: 960px) {
+  .study-funnel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .study-funnel-strip {
+    padding: 16px;
+  }
+  .study-funnel-grid {
+    grid-template-columns: 1fr;
+  }
+  .study-funnel-bilingual {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}
