@@ -13,7 +13,7 @@ export const CALIFORNIA_SPEC: StateExamSpec = {
     es: 'Departamento de Vehículos Motorizados de California',
   },
   agencyAcronym: 'CA DMV',
-  officialPortalUrl: 'https://www.dmv.ca.gov/portal/handbooks/',
+  officialPortalUrl: 'https://www.dmv.ca.gov/portal/handbook/california-driver-handbook/',
   officialHandbookUrl: { en: CA_EN_URL, es: CA_ES_URL },
   officialHandbookLabel: {
     en: 'California Driver’s Handbook (dmv.ca.gov)',

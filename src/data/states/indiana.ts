@@ -1,6 +1,6 @@
 import type { StateExamSpec } from '../../types/permit';
 
-const IN_MANUAL_URL = 'https://www.in.gov/bmv/licenses-permits-ids/learners-permits-and-drivers-licenses-overview/drivers-manual/';
+const IN_MANUAL_URL = 'https://www.in.gov/bmv/';
 const IN_PORTAL_URL = 'https://www.in.gov/bmv/licenses-permits-ids/learners-permits-and-drivers-licenses-overview/learners-permit/';
 const VERIFIED = '2026-12-25';
 

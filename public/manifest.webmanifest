@@ -1,5 +1,5 @@
 {
-  "name": "WrittenPermit — Free U.S. Driving Permit Practice",
+  "name": "WrittenPermit - Free U.S. Driving Permit Practice",
   "short_name": "WrittenPermit",
   "start_url": "/",
   "display": "standalone",
@@ -10,6 +10,11 @@
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
     }
   ]
 }

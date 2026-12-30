@@ -1,6 +1,6 @@
 import type { StateExamSpec } from '../../types/permit';
 
-const MO_MANUAL_URL = 'https://dor.mo.gov/driver-license/resources/manuals.html';
+const MO_MANUAL_URL = 'https://dor.mo.gov/driver-license/';
 const MO_PORTAL_URL = 'https://dor.mo.gov/driver-license/issuance/graduated-driver-license/';
 const VERIFIED = '2026-12-25';
 

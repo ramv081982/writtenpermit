@@ -1,6 +1,6 @@
 import type { StateExamSpec } from '../../types/permit';
 
-const TN_MANUAL_URL = 'https://www.tn.gov/safety/driver-services/classd/dlmanuals.html';
+const TN_MANUAL_URL = 'https://www.tn.gov/safety/driver-services.html';
 const TN_PORTAL_URL = 'https://www.tn.gov/safety/driver-services/classd/dlnew.html';
 const VERIFIED = '2026-12-25';
 

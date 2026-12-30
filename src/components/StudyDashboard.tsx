@@ -471,7 +471,7 @@ export default function StudyDashboard({
           </header>
 
           {/* WORKSPACE CANVAS */}
-          <main className="wp-canvas">
+          <div className="wp-canvas">
             {navSection === 'overview' && (
               <>
                 {/* 1. DARK HERO BANNER + HONEST SVG SCORE TREND CHART */}
@@ -648,7 +648,7 @@ export default function StudyDashboard({
                       <span style={{ width: `${bestExam ? bestExam.scorePercent : 0}%` }} />
                     </div>
                     <div className="wp-kpi-foot">
-                      <strong className="wp-kpi-num">{bestExam ? `${bestExam.scorePercent}%` : '—'}</strong>
+                      <strong className="wp-kpi-num">{bestExam ? `${bestExam.scorePercent}%` : '--'}</strong>
                       <span className="wp-kpi-unit">
                         {bestExam
                           ? `${bestExam.correctCount}/${bestExam.totalQuestions}`
@@ -940,7 +940,7 @@ export default function StudyDashboard({
                 )}
               </section>
             )}
-          </main>
+          </div>
         </div>
       </div>
 

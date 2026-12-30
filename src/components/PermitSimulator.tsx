@@ -267,6 +267,7 @@ export default function PermitSimulator({
     6,
     Math.round(((currentIndex + 1) / Math.max(1, activeQuestions.length)) * 100)
   );
+  const PromptHeading = inOverlay ? 'h3' : 'h2';
 
   return (
     <div id="simulator" aria-label={isEs ? `Simulador de ${stateName}` : `${stateName} practice simulator`}>
@@ -558,9 +559,9 @@ export default function PermitSimulator({
               </div>
             </div>
 
-            <h3 style={{ fontSize: '1.2rem', lineHeight: 1.38, marginBottom: '18px' }}>
+            <PromptHeading style={{ fontSize: '1.2rem', lineHeight: 1.38, marginBottom: '18px' }}>
               {currentQuestion.prompt[viewLocale]}
-            </h3>
+            </PromptHeading>
 
             {currentQuestion.signCode && (
               <div className="sign-stage" style={{ marginBottom: '18px', minHeight: '180px' }}>
@@ -666,9 +667,9 @@ export default function PermitSimulator({
           <aside style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="panel sim-nav-panel">
               <div className="q-nav-head">
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '0.94rem', margin: 0 }}>
+                <p style={{ fontFamily: 'var(--font-display)', fontSize: '0.94rem', fontWeight: 700, color: 'var(--ink)', margin: 0 }}>
                   {isEs ? `Navegador (${activeQuestions.length})` : `Navigator (${activeQuestions.length})`}
-                </h3>
+                </p>
                 <span className="q-nav-pct mono">
                   {answeredPct}% {isEs ? 'avance' : 'done'}
                 </span>
@@ -712,9 +713,9 @@ export default function PermitSimulator({
 
             {history.length > 0 && (
               <div className="panel" style={{ padding: '16px' }}>
-                <h3 style={{ fontFamily: 'var(--font-sans)', fontSize: '0.9rem', marginBottom: '8px' }}>
+                <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.9rem', fontWeight: 700, color: 'var(--ink)', margin: '0 0 8px' }}>
                   {isEs ? 'Tus puntajes guardados' : 'Recent local scores'}
-                </h3>
+                </p>
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '6px' }}>
                   {history.map((h, i) => (
                     <li

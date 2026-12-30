@@ -83,6 +83,7 @@ export default function RoadSignsQuiz({ locale, signs, inOverlay = false, onClos
   }
 
   const pctScore = Math.round((correctCount / Math.max(1, pool.length)) * 100);
+  const PromptHeading = inOverlay ? 'h3' : 'h2';
 
   return (
     <div>
@@ -198,9 +199,9 @@ export default function RoadSignsQuiz({ locale, signs, inOverlay = false, onClos
             </div>
 
             <div>
-              <h3 style={{ fontSize: '1.18rem', marginBottom: '14px' }}>
+              <PromptHeading style={{ fontSize: '1.18rem', marginBottom: '14px' }}>
                 {isEsView ? '¿Qué significa esta señal y qué debes hacer?' : 'What does this sign mean and require?'}
-              </h3>
+              </PromptHeading>
               <div
                 style={{ display: 'grid', gap: '8px' }}
                 role="radiogroup"
