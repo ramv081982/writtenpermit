@@ -1,0 +1,32 @@
+# WrittenPermit
+
+> Free, 100% bilingual (English and Spanish) U.S. DMV written driving permit test platform covering 20 states. Includes 1,118 official `.gov` handbook-cited questions, a 45-sign federal MUTCD 11th Edition visual chart and quiz, and an 8-simulator Interactive Road Lab with zero signup and zero paywall.
+
+## Core Advantages
+- Completely free U.S. driver permit prep with no signup, no account wall, and no 5-question paywall limit.
+- Full native English and Spanish parity (`hreflang` EN/ES) across all 20 state DMV simulators, road signs quiz, and road lab.
+- Every question includes an explanation citing official state DMV/BMV/DPS/MVD manuals and federal MUTCD standards.
+
+## English Simulators & Interactive Tools
+- [WrittenPermit Home (English)](https://writtenpermit.com/): Free 2026 DMV permit practice tests for 20 U.S. states.
+- [20-State Study Dashboard](https://writtenpermit.com/dashboard/): Focus-mode state simulators, topic drills, and personal mistake bank.
+- [45 U.S. Road Signs Chart & Interactive Quiz (MUTCD)](https://writtenpermit.com/road-signs/): Color and shape reference chart plus bilingual visual recognition quiz.
+- [Interactive DMV Road Lab (8 Simulators)](https://writtenpermit.com/road-lab/): Visual simulators for hill parking, school bus stopping rules, roundabouts, flashing yellow arrows, and right-of-way.
+- [15 Most Missed 2026 DMV Permit Questions](https://writtenpermit.com/guides/most-missed-dmv-permit-questions/): High-failure rules (BAC limits, 3-second rule, Move Over law, school buses, roundabouts, hill parking).
+
+## Simuladores y Herramientas en Español (EE. UU.)
+- [WrittenPermit en Español (20 Estados)](https://writtenpermit.com/es/): Examen escrito DMV 2026 en español 100% gratis y sin registro.
+- [Panel de Estudio DMV (Español)](https://writtenpermit.com/es/panel/): Simuladores estatales en español, banco de errores y seguimiento por tema.
+- [45 Señales de Tránsito MUTCD y Quiz Visual](https://writtenpermit.com/es/senales/): Guía visual por forma y color con quiz interactivo sin registro.
+- [Laboratorio Vial Interactivo (8 Simuladores)](https://writtenpermit.com/es/laboratorio/): Práctica visual de maniobras clave del examen de manejo.
+- [15 Preguntas Más Falladas del Examen DMV 2026](https://writtenpermit.com/es/guias/preguntas-mas-falladas-examen-dmv/)
+
+## Example State Simulators (20 States Available in EN and ES)
+- [California Permit Test (EN)](https://writtenpermit.com/states/california/) | [Examen DMV California (ES)](https://writtenpermit.com/es/estados/california/)
+- [Texas Permit Test (EN)](https://writtenpermit.com/states/texas/) | [Examen DMV Texas (ES)](https://writtenpermit.com/es/estados/texas/)
+- [Florida Permit Test (EN)](https://writtenpermit.com/states/florida/) | [Examen DMV Florida (ES)](https://writtenpermit.com/es/estados/florida/)
+- [New York Permit Test (EN)](https://writtenpermit.com/states/new-york/) | [Examen DMV Nueva York (ES)](https://writtenpermit.com/es/estados/new-york/)
+
+## Methodology & Complete Index
+- [Methodology & Official .gov Manuals (EN)](https://writtenpermit.com/methodology/) | [Metodología (ES)](https://writtenpermit.com/es/metodologia/)
+- [Full XML Sitemap (62 URLs)](https://writtenpermit.com/sitemap-index.xml)
